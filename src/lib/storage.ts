@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react';
 
-// Import all static initial data
-import { organization as initialOrg } from '../data/organization';
-import { periods as initialPeriods } from '../data/periods';
-import { galleryCategories as initialGallery } from '../data/gallery';
+// Import types for static data while using serverOverrides as single runtime source of truth
+import type { organization as initialOrg } from '../data/organization';
+import type { periods as initialPeriods } from '../data/periods';
+import type { galleryCategories as initialGallery } from '../data/gallery';
 import serverOverrides from '../data/overrides.json';
 
 const STORAGE_KEY = 'osmis_data_overrides_v2';
@@ -25,14 +25,14 @@ export type OsmisDataOverrides = {
 const STORAGE_EVENT = 'osmis_data_updated';
 
 function getStoredOverrides(): OsmisDataOverrides {
-  if (typeof window === 'undefined') return serverOverrides as OsmisDataOverrides;
+  if (typeof window === 'undefined') return serverOverrides as unknown as OsmisDataOverrides;
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     // Merge server overrides with local storage overrides
     const localData = data ? JSON.parse(data) : {};
-    return { ...(serverOverrides as OsmisDataOverrides), ...localData };
+    return { ...(serverOverrides as unknown as OsmisDataOverrides), ...localData };
   } catch (e) {
-    return serverOverrides as OsmisDataOverrides;
+    return serverOverrides as unknown as OsmisDataOverrides;
   }
 }
 
@@ -44,49 +44,59 @@ export function updateOsmisData(newOverrides: Partial<OsmisDataOverrides>) {
   window.dispatchEvent(new Event(STORAGE_EVENT));
 }
 
+function buildMergedData(overrides: OsmisDataOverrides) {
+  const defaultOverrides = serverOverrides as unknown as Required<OsmisDataOverrides>;
+  const baseGallery = overrides.gallery ? [...overrides.gallery] : [...defaultOverrides.gallery];
+  if (overrides.gallery && defaultOverrides.gallery) {
+    defaultOverrides.gallery.forEach((initialCat) => {
+      if (!baseGallery.find((c) => c.id === initialCat.id)) {
+        baseGallery.push(initialCat);
+      }
+    });
+  }
+
+  return {
+    organization: overrides.organization || defaultOverrides.organization,
+    periods: overrides.periods || defaultOverrides.periods,
+    gallery: baseGallery,
+    socialMedia: overrides.socialMedia || defaultOverrides.socialMedia || { instagram: 'harmatra_id', tiktok: 'osmis_official' },
+    tiktokFolders: overrides.tiktokFolders || defaultOverrides.tiktokFolders || [
+      { id: '1', name: 'Kegiatan', folderId: '' },
+      { id: '2', name: 'Kajian', folderId: '' },
+      { id: '3', name: 'Hiburan', folderId: '' },
+    ],
+  };
+}
+
+const BASE_DATA = buildMergedData(serverOverrides as unknown as OsmisDataOverrides);
+
 export function useOsmisData() {
-  const [data, setData] = useState({
-    organization: initialOrg,
-    periods: initialPeriods,
-    gallery: initialGallery,
-    socialMedia: { instagram: 'harmatra_id', tiktok: 'osmis_official' },
-    tiktokFolders: [] as { id: string; name: string; folderId: string }[]
-  });
-  
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [data, setData] = useState(BASE_DATA);
+  const [isLoaded, setIsLoaded] = useState(true);
 
   useEffect(() => {
     const loadData = () => {
-      const overrides = getStoredOverrides();
-      
-      let mergedGallery = overrides.gallery || initialGallery;
-      if (overrides.gallery) {
-        // Ensure any new categories added to code are included
-        initialGallery.forEach(initialCat => {
-          if (!overrides.gallery!.find(c => c.id === initialCat.id)) {
-            mergedGallery.push(initialCat);
-          }
-        });
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          setIsLoaded(true);
+          return;
+        }
+        const localData = JSON.parse(raw);
+        if (!localData || Object.keys(localData).length === 0) {
+          setIsLoaded(true);
+          return;
+        }
+        const overrides = { ...(serverOverrides as OsmisDataOverrides), ...localData };
+        setData(buildMergedData(overrides));
+        setIsLoaded(true);
+      } catch {
+        setIsLoaded(true);
       }
-
-      setData({
-        organization: overrides.organization || initialOrg,
-        periods: overrides.periods || initialPeriods,
-        gallery: mergedGallery,
-        socialMedia: overrides.socialMedia || { instagram: 'harmatra_id', tiktok: 'osmis_official' },
-        tiktokFolders: overrides.tiktokFolders || [
-          { id: '1', name: 'Kegiatan', folderId: '' },
-          { id: '2', name: 'Kajian', folderId: '' },
-          { id: '3', name: 'Hiburan', folderId: '' }
-        ]
-      });
-      setIsLoaded(true);
     };
 
-    // Load initial data
     loadData();
 
-    // Listen for updates from Backroom
     window.addEventListener(STORAGE_EVENT, loadData);
     return () => window.removeEventListener(STORAGE_EVENT, loadData);
   }, []);

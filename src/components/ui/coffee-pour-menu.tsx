@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Maximize2, ClipboardList, Sparkles } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -29,6 +29,8 @@ export interface CoffeeItem {
   blend?: number;
   /** Portrait image for Pengurus Inti */
   image?: string;
+  /** Optional smaller thumbnail image for 54x54 menu avatar */
+  avatar?: string;
   /** Badge label e.g. "BPH INTI #01" */
   badgeText?: string;
   /** CTA label to view work programs */
@@ -69,6 +71,8 @@ export function CoffeePourMenu({
   onValueChange,
   className,
 }: CoffeePourMenuProps) {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const [inView, setInView] = React.useState(false);
   const [inner, setInner] = React.useState(defaultValue ?? items[0]?.id);
   const selectedId = value ?? inner;
   const selectedIndex = Math.max(
@@ -79,6 +83,25 @@ export function CoffeePourMenu({
   const reduce = useReducedMotion() ?? false;
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const btns = React.useRef<(HTMLButtonElement | null)[]>([]);
+
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const select = (itemId: string) => {
     if (itemId === selectedId) return;
@@ -101,7 +124,7 @@ export function CoffeePourMenu({
   };
 
   return (
-    <div className={`cpm-root ${className ?? ""}`}>
+    <div ref={rootRef} className={`cpm-root ${className ?? ""}`}>
       <style>{`
         .cpm-root {
           position: relative;
@@ -715,8 +738,12 @@ export function CoffeePourMenu({
                     title="Klik untuk memperbesar foto"
                   >
                     <img
-                      src={it.image}
+                      src={inView ? (it.avatar || it.image) : "/logo_utama.png"}
                       alt={it.name}
+                      width={54}
+                      height={54}
+                      loading="lazy"
+                      decoding="async"
                       draggable={false}
                       referrerPolicy="no-referrer"
                       onError={(e) => {
@@ -753,6 +780,10 @@ export function CoffeePourMenu({
               <img
                 src="/logo_utama.png"
                 alt="OSMIS"
+                width={34}
+                height={36}
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 className="cpm-stage-logo"
               />
@@ -809,8 +840,12 @@ export function CoffeePourMenu({
               >
                 <div className="cpm-portrait-inner">
                   <img
-                    src={selected.image || "/logo_utama.png"}
+                    src={inView ? (selected.image || "/logo_utama.png") : "/logo_utama.png"}
                     alt={selected.name}
+                    width={540}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                     referrerPolicy="no-referrer"
                     onError={(e) => {

@@ -88,7 +88,7 @@ export default function Gallery() {
         return {
           name: `${displayName} #${language === 'ar' ? toArabicNumerals(numStr) : numStr}`,
           meta: 'DRIVE · FOTO',
-          image: getImageUrl(driveId, 's600'),
+          image: getImageUrl(driveId, 's400'),
         };
       });
 
@@ -99,7 +99,7 @@ export default function Gallery() {
             ? `${validIds.length} Photos`
             : `${validIds.length} Foto Dokumentasi`;
 
-      const coverImage = validIds[0] ? getImageUrl(validIds[0], 's800') : undefined;
+      const coverImage = validIds[0] ? getImageUrl(validIds[0], 's600') : undefined;
 
       return {
         id: cat.id,

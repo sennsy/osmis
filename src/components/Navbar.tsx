@@ -23,6 +23,16 @@ export default function Navbar() {
     setMounted(true);
     const sectionIds = ['history', 'organization', 'divisions', 'gallery', 'features'];
     let ticking = false;
+    let cachedOffsets: number[] = [];
+    let lastMeasureTime = 0;
+
+    const measureOffsets = () => {
+      lastMeasureTime = performance.now();
+      cachedOffsets = sectionIds.map((id) => {
+        const el = document.getElementById(id);
+        return el ? el.offsetTop : Infinity;
+      });
+    };
 
     const updateOnScroll = () => {
       ticking = false;
@@ -30,11 +40,15 @@ export default function Navbar() {
       const isScrolledNow = y > 50;
       setScrolled((prev) => (prev === isScrolledNow ? prev : isScrolledNow));
 
-      // Update active section indicator based on scroll position on homepage
+      const now = performance.now();
+      if (cachedOffsets.length === 0 || now - lastMeasureTime > 2000) {
+        measureOffsets();
+      }
+
+      // Update active section indicator based on cached scroll positions
       const scrollPos = y + 240;
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sectionIds[i]);
-        if (el && el.offsetTop <= scrollPos) {
+      for (let i = cachedOffsets.length - 1; i >= 0; i--) {
+        if (cachedOffsets[i] <= scrollPos) {
           setActiveNavIdx((prev) => (prev === i ? prev : i));
           break;
         }
@@ -47,7 +61,11 @@ export default function Navbar() {
         requestAnimationFrame(updateOnScroll);
       }
     };
+    const handleResize = () => {
+      cachedOffsets = [];
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     
     // Visit Tracking Simulator
     const lastVisit = sessionStorage.getItem('session_visited');
@@ -57,7 +75,10 @@ export default function Navbar() {
       localStorage.setItem('osmis_visits', (currentVisits + 1).toString());
     }
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+    };
   }, []);
 
   const navLinks = useMemo(() => [
@@ -117,9 +138,11 @@ export default function Navbar() {
             <img
               src="/logo_utama.png"
               alt="OSMIS Logo"
-              width={34}
+              width={32}
               height={34}
-              style={{ verticalAlign: 'middle', marginRight: '10px' }}
+              fetchPriority="high"
+              decoding="async"
+              style={{ verticalAlign: 'middle', marginRight: '10px', objectFit: 'contain' }}
             />
             <span>OSMIS</span>
           </Link>
@@ -169,6 +192,7 @@ export default function Navbar() {
                 alt="Matra AI"
                 width={26}
                 height={26}
+                decoding="async"
                 className={styles.matraNavLogo}
                 draggable={false}
               />

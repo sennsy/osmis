@@ -11,12 +11,30 @@ export default function LiveClock() {
 
   useEffect(() => {
     setMounted(true);
-    const timer = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(timer);
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const mq = window.matchMedia('(min-width: 1025px)');
+
+    const syncTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (mq.matches) {
+        setTime(new Date());
+        timer = setInterval(() => setTime(new Date()), 1000);
+      }
+    };
+
+    syncTimer();
+    mq.addEventListener('change', syncTimer);
+    return () => {
+      mq.removeEventListener('change', syncTimer);
+      if (timer) clearInterval(timer);
+    };
   }, []);
 
   if (!mounted) {
-    return <div style={{ height: '100px' }}></div>; // Placeholder to prevent layout shift
+    return <div style={{ height: '32px' }}></div>;
   }
 
   // Format time (HH:mm:ss)

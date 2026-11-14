@@ -337,7 +337,7 @@ export default function DivisionCards() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 20, opacity: 0 }}
             >
-              <button className={styles.closeBtn} onClick={() => setModalDivId(null)}>
+              <button className={styles.closeBtn} onClick={() => setModalDivId(null)} aria-label="Close">
                 <X size={24} />
               </button>
               <h3 className={`${styles.modalTitle} display-font`}>

@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from './LanguageProvider';
 import { useTheme } from 'next-themes';
-import { organization } from '../data/organization';
 import { toArabicNumerals } from '../utils/arabicNumerals';
 import { HalftoneWordmarkFooter } from './ui/halftone-wordmark-footer';
 import styles from './Hero.module.css';
@@ -15,22 +14,36 @@ interface DivisionItem {
   icon?: string;
 }
 
+const HERO_DIVISIONS: DivisionItem[] = [
+  { id: 'keamanan', nameKey: 'divKeamanan', name: 'Keamanan', icon: '/amn.png' },
+  { id: 'ibadah', nameKey: 'divIbadah', name: 'Ibadah', icon: '/ibadah.png' },
+  { id: 'kebersihan_olahraga', nameKey: 'divKebersihan', name: 'Kebersihan dan Olahraga', icon: '/kebersihan dan olahraga.png' },
+  { id: 'kesehatan_dapur', nameKey: 'divKesehatan', name: 'Kesehatan dan Dapur', icon: '/kesehatan dan dapur.png' },
+  { id: 'bahasa', nameKey: 'divBahasa', name: 'Bahasa', icon: '/bahasa.png' },
+  { id: 'sarpras', nameKey: 'divSarpras', name: 'Sarana dan Prasarana', icon: '/sarpras.png' },
+];
+
 export default function Hero() {
   const { t, language } = useLanguage();
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [showAnimation, setShowAnimation] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     setMounted(true);
+    const idleTimer = setTimeout(() => {
+      setVideoReady(true);
+    }, 600);
+    return () => clearTimeout(idleTimer);
   }, []);
 
   const isDark = mounted && resolvedTheme === 'dark';
 
   useEffect(() => {
-    if (isDark) {
+    if (isDark || !videoReady) {
       setShowAnimation(false);
       return;
     }
@@ -58,7 +71,7 @@ export default function Hero() {
       observer.disconnect();
       clearTimeout(timer);
     };
-  }, [isDark]);
+  }, [isDark, videoReady]);
 
   const scrollToSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
@@ -69,19 +82,19 @@ export default function Hero() {
 
   const estYear = language === 'ar' ? '٢٠١٧' : '2017';
   const periodLabel = language === 'ar' ? toArabicNumerals('26 — 27') : '26 — 27';
-  const divisions = organization.divisions as DivisionItem[];
+  const divisions = HERO_DIVISIONS;
 
   return (
     <section id="hero" ref={heroRef} className={styles.hero}>
       {/* Background Watermark Layer (Original behavior: 5s video intro -> static logo watermark) */}
-      {!isDark && (
+      {!isDark && videoReady && (
         <video
           ref={videoRef}
           src="/video_utama.webm"
           autoPlay
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           aria-hidden="true"
           className={styles.videoWatermark}
           style={{ opacity: showAnimation ? 0.16 : 0 }}
@@ -92,11 +105,15 @@ export default function Hero() {
       <img
         src="/logo_utama.png"
         alt="Watermark OSMIS"
+        width={281}
+        height={300}
+        fetchPriority="high"
+        decoding="async"
         aria-hidden="true"
         className={styles.watermark}
         draggable={false}
         onContextMenu={(e) => e.preventDefault()}
-        style={{ opacity: isDark ? 0.08 : showAnimation ? 0 : 0.12 }}
+        style={{ opacity: isDark ? 0.08 : showAnimation ? 0.02 : 0.12 }}
       />
 
       {/* Monumental Arch / Dome Gateway Portal */}
@@ -219,6 +236,9 @@ export default function Hero() {
                 <img
                   src={div.icon}
                   alt={label}
+                  width={42}
+                  height={42}
+                  decoding="async"
                   className={styles.divLogo}
                   draggable={false}
                 />

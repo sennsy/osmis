@@ -5,73 +5,79 @@ import Link from 'next/link';
 import { useLanguage } from './LanguageProvider';
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { useOsmisData } from '../lib/storage';
 import { DoodleCrewFooter, type FooterColumn } from './ui/doodle-crew-footer-sunny';
 import styles from './Footer.module.css';
 
-export default function Footer() {
-  const { t, language } = useLanguage();
-  const { theme, resolvedTheme } = useTheme();
-  const pathname = usePathname();
-  const { data } = useOsmisData();
-  const [mounted, setMounted] = React.useState(false);
+const QUOTES = [
+  { text: "“Tidak semua yang dicintai harus berakhir dengan memiliki.”", isArabic: false },
+  { text: "“Mungkin aku datang hanya untuk mengenalkanmu pada rasa, lalu pergi untuk belajar merelakan.”", isArabic: false },
+  { text: "“Kita pernah sedekat itu, sebelum akhirnya menjadi dua orang asing.”", isArabic: false },
+  { text: "“Aku memilih melepaskanmu, bukan karena berhenti mencintai.”", isArabic: false },
+  { text: "“Ada rasa yang cukup disimpan, tanpa harus diperjuangkan.”", isArabic: false },
+  { text: "“Barangkali kita memang ditakdirkan bertemu, bukan untuk bersama.”", isArabic: false },
+  { text: "“Aku pernah menunggumu, sampai akhirnya sadar bahwa kamu tidak sedang menuju ke arahku.”", isArabic: false },
+  { text: "“Mencintaimu adalah bahagiaku; merelakanmu adalah caraku mencintaimu untuk terakhir kali.”", isArabic: false },
+  { text: "“Tidak semua cerita yang indah harus memiliki akhir berupa ‘kita’.”", isArabic: false },
+  { text: "“Pergilah menemukan bahagiamu, sementara aku belajar berdamai dengan kehilanganmu.”", isArabic: false },
+  { text: "مَنْ أَحَبَّ شَيْئًا أَكْثَرَ مِنْ ذِكْرِهِ\nMan ahabba syai’an aktsara min dzikrihi\n“Barang siapa mencintai sesuatu, ia akan banyak menyebutnya.”", isArabic: true },
+  { text: "الْحُبُّ أَعْمَى\nAl-hubbu a‘mā\n“Cinta itu buta.”", isArabic: true },
+  { text: "مَنِ اسْتَرَاحَ إِلَى حُبِّهِ اسْتَرَاحَ قَلْبُهُ\nMan istarāha ilā hubbihi istarāha qalbuhu\n“Siapa yang menemukan ketenangan dalam cintanya, hatinya pun akan tenang.”", isArabic: true },
+  { text: "الْقُلُوبُ جُنُودٌ مُجَنَّدَةٌ\nAl-qulūbu junūdun mujannadah\n“Hati-hati itu seperti pasukan yang telah dipertemukan.”", isArabic: true },
+  { text: "مَنْ أَحَبَّكَ أَكْرَمَكَ\nMan ahabbaka akramaka\n“Siapa yang mencintaimu, akan memuliakanmu.”", isArabic: true },
+  { text: "الْمَرْءُ مَعَ مَنْ أَحَبَّ\nAl-mar’u ma‘a man ahabb\n“Seseorang akan bersama dengan siapa yang ia cintai.”", isArabic: true },
+  { text: "الحُبُّ لَا يُخْفَى\nAl-hubbu lā yukhfā\n“Cinta tidak dapat disembunyikan.”", isArabic: true },
+  { text: "إِذَا أَحْبَبْتَ شَيْئًا فَاتْرُكْهُ\nIdzā ahbabta syai’an fatrukhu\n“Jika engkau mencintai sesuatu, lepaskanlah.”", isArabic: true },
+  { text: "مَا أَجْمَلَ الْحُبَّ إِذَا كَانَ فِي اللَّهِ\nMā ajmala al-hubba idzā kāna fillāh\n“Betapa indah cinta jika ia karena Allah.”", isArabic: true },
+  { text: "لَيْسَ الْحُبُّ بِالْكَلَامِ، وَلَكِنْ بِالْأَفْعَالِ\nLaisal-hubbu bil-kalām, walākin bil-af‘āl\n“Cinta bukan sekadar kata-kata, melainkan perbuatan.”", isArabic: true }
+];
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Quotes data (20 original Indonesian & Arabic quotes)
-  const quotes = React.useMemo(() => [
-    { text: "“Tidak semua yang dicintai harus berakhir dengan memiliki.”", isArabic: false },
-    { text: "“Mungkin aku datang hanya untuk mengenalkanmu pada rasa, lalu pergi untuk belajar merelakan.”", isArabic: false },
-    { text: "“Kita pernah sedekat itu, sebelum akhirnya menjadi dua orang asing.”", isArabic: false },
-    { text: "“Aku memilih melepaskanmu, bukan karena berhenti mencintai.”", isArabic: false },
-    { text: "“Ada rasa yang cukup disimpan, tanpa harus diperjuangkan.”", isArabic: false },
-    { text: "“Barangkali kita memang ditakdirkan bertemu, bukan untuk bersama.”", isArabic: false },
-    { text: "“Aku pernah menunggumu, sampai akhirnya sadar bahwa kamu tidak sedang menuju ke arahku.”", isArabic: false },
-    { text: "“Mencintaimu adalah bahagiaku; merelakanmu adalah caraku mencintaimu untuk terakhir kali.”", isArabic: false },
-    { text: "“Tidak semua cerita yang indah harus memiliki akhir berupa ‘kita’.”", isArabic: false },
-    { text: "“Pergilah menemukan bahagiamu, sementara aku belajar berdamai dengan kehilanganmu.”", isArabic: false },
-    { text: "مَنْ أَحَبَّ شَيْئًا أَكْثَرَ مِنْ ذِكْرِهِ\nMan ahabba syai’an aktsara min dzikrihi\n“Barang siapa mencintai sesuatu, ia akan banyak menyebutnya.”", isArabic: true },
-    { text: "الْحُبُّ أَعْمَى\nAl-hubbu a‘mā\n“Cinta itu buta.”", isArabic: true },
-    { text: "مَنِ اسْتَرَاحَ إِلَى حُبِّهِ اسْتَرَاحَ قَلْبُهُ\nMan istarāha ilā hubbihi istarāha qalbuhu\n“Siapa yang menemukan ketenangan dalam cintanya, hatinya pun akan tenang.”", isArabic: true },
-    { text: "الْقُلُوبُ جُنُودٌ مُجَنَّدَةٌ\nAl-qulūbu junūdun mujannadah\n“Hati-hati itu seperti pasukan yang telah dipertemukan.”", isArabic: true },
-    { text: "مَنْ أَحَبَّكَ أَكْرَمَكَ\nMan ahabbaka akramaka\n“Siapa yang mencintaimu, akan memuliakanmu.”", isArabic: true },
-    { text: "الْمَرْءُ مَعَ مَنْ أَحَبَّ\nAl-mar’u ma‘a man ahabb\n“Seseorang akan bersama dengan siapa yang ia cintai.”", isArabic: true },
-    { text: "الحُبُّ لَا يُخْفَى\nAl-hubbu lā yukhfā\n“Cinta tidak dapat disembunyikan.”", isArabic: true },
-    { text: "إِذَا أَحْبَبْتَ شَيْئًا فَاتْرُكْهُ\nIdzā ahbabta syai’an fatrukhu\n“Jika engkau mencintai sesuatu, lepaskanlah.”", isArabic: true },
-    { text: "مَا أَجْمَلَ الْحُبَّ إِذَا كَانَ فِي اللَّهِ\nMā ajmala al-hubba idzā kāna fillāh\n“Betapa indah cinta jika ia karena Allah.”", isArabic: true },
-    { text: "لَيْسَ الْحُبُّ بِالْكَلَامِ، وَلَكِنْ بِالْأَفْعَالِ\nLaisal-hubbu bil-kalām, walākin bil-af‘āl\n“Cinta bukan sekadar kata-kata, melainkan perbuatan.”", isArabic: true }
-  ], []);
-
+const FooterQuoteRotator = React.memo(function FooterQuoteRotator() {
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const [inView, setInView] = React.useState(false);
   const [quoteIndex, setQuoteIndex] = React.useState(0);
   const [charIndex, setCharIndex] = React.useState(0);
   const [phase, setPhase] = React.useState<'typing' | 'idle' | 'lineOut' | 'textOut'>('typing');
   const [textOpacity, setTextOpacity] = React.useState(1);
   const [isLineVisible, setIsLineVisible] = React.useState(false);
   const [lineActive, setLineActive] = React.useState(false);
-  const [isDetailOpen, setIsDetailOpen] = React.useState(false);
-  const [isWebLinksOpen, setIsWebLinksOpen] = React.useState(false);
-
-  const currentQuote = quotes[quoteIndex];
 
   React.useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { rootMargin: '120px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const currentQuote = QUOTES[quoteIndex];
+
+  React.useEffect(() => {
+    if (!inView) return;
     if (phase === 'typing') {
       setTextOpacity(1);
       setLineActive(false);
       setIsLineVisible(false);
       if (charIndex < currentQuote.text.length) {
         const timeout = setTimeout(() => {
-          setCharIndex(prev => prev + 1);
+          setCharIndex((prev) => prev + 1);
         }, 40);
         return () => clearTimeout(timeout);
       } else {
         setPhase('idle');
       }
     }
-  }, [charIndex, phase, currentQuote]);
+  }, [charIndex, phase, currentQuote, inView]);
 
   React.useEffect(() => {
+    if (!inView) return;
     if (phase === 'idle') {
       setIsLineVisible(true);
       const lineAnimTimeout = setTimeout(() => {
@@ -85,9 +91,10 @@ export default function Footer() {
         clearTimeout(idleTimeout);
       };
     }
-  }, [phase]);
+  }, [phase, inView]);
 
   React.useEffect(() => {
+    if (!inView) return;
     if (phase === 'lineOut') {
       setLineActive(false);
       const lineOutTimeout = setTimeout(() => {
@@ -95,19 +102,69 @@ export default function Footer() {
       }, 500);
       return () => clearTimeout(lineOutTimeout);
     }
-  }, [phase]);
+  }, [phase, inView]);
 
   React.useEffect(() => {
+    if (!inView) return;
     if (phase === 'textOut') {
       setTextOpacity(0);
       const textOutTimeout = setTimeout(() => {
-        setQuoteIndex(prev => (prev + 1) % quotes.length);
+        setQuoteIndex((prev) => (prev + 1) % QUOTES.length);
         setCharIndex(0);
         setPhase('typing');
       }, 500);
       return () => clearTimeout(textOutTimeout);
     }
-  }, [phase, quotes.length]);
+  }, [phase, inView]);
+
+  return (
+    <div ref={boxRef} className={styles.quoteBox} style={{ margin: 0, minHeight: 84 }}>
+      <div className={styles.quoteWrapper}>
+        <p
+          className={`${styles.quoteText} mono-font`}
+          style={{
+            opacity: textOpacity,
+            textAlign: 'center',
+            unicodeBidi: 'plaintext',
+          }}
+        >
+          {currentQuote.text.slice(0, charIndex)}
+        </p>
+        <div
+          className={`${styles.underline} ${lineActive ? styles.lineActive : ''}`}
+          style={{ visibility: isLineVisible ? 'visible' : 'hidden' }}
+        />
+      </div>
+    </div>
+  );
+});
+
+export default function Footer() {
+  const { t, language } = useLanguage();
+  const { theme, resolvedTheme } = useTheme();
+  const pathname = usePathname();
+  const [mounted, setMounted] = React.useState(false);
+  const [instagramHandle, setInstagramHandle] = React.useState('harmatra_id');
+  const [isDetailOpen, setIsDetailOpen] = React.useState(false);
+  const [isWebLinksOpen, setIsWebLinksOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+    const syncSocial = () => {
+      try {
+        const raw = localStorage.getItem('osmis_data_overrides');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.socialMedia?.instagram) {
+            setInstagramHandle(parsed.socialMedia.instagram);
+          }
+        }
+      } catch {}
+    };
+    syncSocial();
+    window.addEventListener('osmis-data-updated', syncSocial);
+    return () => window.removeEventListener('osmis-data-updated', syncSocial);
+  }, []);
 
   if (pathname === '/gallery' || pathname?.startsWith('/backroom')) {
     return null;
@@ -157,7 +214,15 @@ export default function Footer() {
     <div className={styles.topSlotCard}>
       {/* Brand + Logo */}
       <div className={styles.topSlotBrand}>
-        <img src="/logo_utama.png" alt="OSMIS Logo" width={48} height={48} />
+        <img
+          src="/logo_utama.png"
+          alt="OSMIS Logo"
+          width={45}
+          height={48}
+          loading="lazy"
+          decoding="async"
+          style={{ objectFit: 'contain' }}
+        />
         <div>
           <h3 className="display-font" style={{ margin: 0, fontSize: '1.5rem' }}>{t.osmisName}</h3>
           <p className="mono-font" style={{ fontSize: '0.75rem', opacity: 0.7, margin: 0 }}>
@@ -167,24 +232,7 @@ export default function Footer() {
       </div>
 
       {/* EFEK KETIK KATA-KATA (20 Quotes) */}
-      <div className={styles.quoteBox} style={{ margin: 0, minHeight: 84 }}>
-        <div className={styles.quoteWrapper}>
-          <p 
-            className={`${styles.quoteText} mono-font`}
-            style={{ 
-              opacity: textOpacity,
-              textAlign: 'center',
-              unicodeBidi: 'plaintext'
-            }}
-          >
-            {currentQuote.text.slice(0, charIndex)}
-          </p>
-          <div 
-            className={`${styles.underline} ${lineActive ? styles.lineActive : ''}`}
-            style={{ visibility: isLineVisible ? 'visible' : 'hidden' }}
-          />
-        </div>
-      </div>
+      <FooterQuoteRotator />
 
       {/* Social Media & Modal Trigger Icons */}
       <ul className={styles.socialList}>
@@ -204,7 +252,7 @@ export default function Footer() {
         </li>
         <li>
           <a
-            href={`https://instagram.com/${data.socialMedia.instagram}`}
+            href={`https://instagram.com/${instagramHandle}`}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.socialIconBtn}

@@ -641,6 +641,9 @@ function Tray({
             <img
               src={it.src}
               alt={it.alt ?? it.title}
+              width={1280}
+              height={960}
+              loading="lazy"
               draggable={false}
               decoding="async"
               referrerPolicy="no-referrer"

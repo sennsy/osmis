@@ -83,6 +83,8 @@ export default function HistoryTimeline() {
                 <img
                   src={PHOTO_2026_2027}
                   alt={`Foto Pengurus OSMIS ${period.year}`}
+                  width={1280}
+                  height={960}
                   draggable={false}
                   loading="lazy"
                   decoding="async"

@@ -424,24 +424,28 @@ export default function HalftoneWordmarkFooter({
 
     layout()
     draw(performance.now())
-    wake()
 
-    root.addEventListener("pointermove", onMove)
-    root.addEventListener("pointerleave", onLeave)
-    root.addEventListener("pointerdown", onDown)
-    const ro = new ResizeObserver(() => {
+    root.addEventListener("pointermove", onMove, { passive: true })
+    root.addEventListener("pointerleave", onLeave, { passive: true })
+    root.addEventListener("pointerdown", onDown, { passive: true })
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect
+      if (cr && Math.abs(Math.round(cr.width) - w) < 2 && Math.abs(Math.round(cr.height) - h) < 2) {
+        return
+      }
       layout()
-      wake()
+      draw(performance.now())
     })
     ro.observe(root)
     const io = new IntersectionObserver((entries) => {
+      const wasVisible = visible
       visible = entries[0] ? entries[0].isIntersecting : true
-      if (visible) wake()
+      if (visible && !wasVisible && awake) wake()
     })
     io.observe(root)
     const mo = new MutationObserver(() => {
       syncCssVarColors()
-      wake()
+      draw(performance.now())
     })
     mo.observe(document.documentElement, {
       attributes: true,
@@ -452,7 +456,7 @@ export default function HalftoneWordmarkFooter({
       document.fonts.ready.then(() => {
         if (!alive) return
         layout()
-        wake()
+        draw(performance.now())
       })
     }
 

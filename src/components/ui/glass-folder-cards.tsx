@@ -560,9 +560,30 @@ export default function GlassFolder({
   )
   const [menuOpen, setMenuOpen] = React.useState(false)
   const [entered, setEntered] = React.useState(!appear)
+  const [nearViewport, setNearViewport] = React.useState(false)
 
   const k = width / W
   const density = Math.min(1.5, Math.max(1, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)) * k
+
+  // ---- near-viewport image gate (prevents Slow-4G 3000px eager lazy-load) --
+  React.useEffect(() => {
+    const el = rootRef.current
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNearViewport(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNearViewport(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: "500px 0px" },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   // ---- entrance: assemble the first time the folder is on screen ----------
   React.useEffect(() => {
@@ -712,17 +733,19 @@ export default function GlassFolder({
           {/* back panel and its artwork */}
           <div className="gf-back" style={{ clipPath: "path('" + BACK_PATH + "')" }} aria-hidden="true">
             {image ? (
-              <img
-                className="gf-art"
-                src={image}
-                alt=""
-                width={W + 24}
-                height={H + 24}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                referrerPolicy="no-referrer"
-              />
+              nearViewport ? (
+                <img
+                  className="gf-art"
+                  src={image}
+                  alt=""
+                  width={W + 24}
+                  height={H + 24}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                />
+              ) : null
             ) : art !== "none" ? (
               <ArtCanvas className="gf-art" art={art} seed={seed} w={W + 24} h={H + 24} density={density} priority={0} />
             ) : null}
@@ -780,17 +803,19 @@ export default function GlassFolder({
                 <>
                   {picture ? (
                     file.image ? (
-                      <img
-                        className="gf-sheet-art"
-                        src={file.image}
-                        alt=""
-                        width={SHEET_W}
-                        height={SHEET_H}
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                        referrerPolicy="no-referrer"
-                      />
+                      nearViewport ? (
+                        <img
+                          className="gf-sheet-art"
+                          src={file.image}
+                          alt=""
+                          width={SHEET_W}
+                          height={SHEET_H}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : null
                     ) : (
                       <ArtCanvas
                         className="gf-sheet-art"

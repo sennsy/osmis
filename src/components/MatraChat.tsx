@@ -3,15 +3,23 @@
 import React, { useState, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { useOsmisData } from '../lib/storage';
 import styles from './MatraChat.module.css';
-import { ThinkingOrb } from './ui/ai-thiking-orb-and-input';
-import { GlowCard } from './ui/spotlight-card';
-import { PromptInputBox } from './ui/ai-prompt-box';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageSquare } from 'lucide-react';
 
 const MatrixEasterEgg = dynamic(() => import('./MatrixEasterEgg'), { ssr: false });
+const ThinkingOrb = dynamic(
+  () => import('./ui/ai-thiking-orb-and-input').then((m) => m.ThinkingOrb),
+  { ssr: false }
+);
+const GlowCard = dynamic(
+  () => import('./ui/spotlight-card').then((m) => m.GlowCard),
+  { ssr: false }
+);
+const PromptInputBox = dynamic(
+  () => import('./ui/ai-prompt-box').then((m) => m.PromptInputBox),
+  { ssr: false }
+);
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
@@ -20,7 +28,6 @@ interface Message {
 
 export default function MatraChat() {
   const pathname = usePathname();
-  const { data: activeOsmisData } = useOsmisData();
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [showPromptBox, setShowPromptBox] = useState(false);
@@ -62,8 +69,9 @@ export default function MatraChat() {
 
   // Close prompt box with Escape key
   useEffect(() => {
+    if (!showPromptBox) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && showPromptBox) {
+      if (e.key === 'Escape') {
         setShowPromptBox(false);
       }
     };
@@ -90,12 +98,18 @@ export default function MatraChat() {
     setMessages(newMessages);
 
     try {
+      let localData: unknown = undefined;
+      try {
+        const raw = localStorage.getItem('osmis_data_overrides');
+        if (raw) localData = JSON.parse(raw);
+      } catch {}
+
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: newMessages,
-          localData: activeOsmisData,
+          localData,
         }),
       });
 
@@ -178,6 +192,9 @@ export default function MatraChat() {
                     <img
                       src="/matra_logo.jpg"
                       alt="Matra AI"
+                      width={32}
+                      height={32}
+                      decoding="async"
                       className={styles.promptModalLogo}
                     />
                     <span className={styles.promptModalStatusDot} />
@@ -261,7 +278,14 @@ export default function MatraChat() {
             <div className={styles.panelInner}>
               <div className={styles.header}>
                 <div className={styles.headerInfo}>
-                  <img src="/matra_logo.jpg" alt="Matra AI Logo" className={styles.headerLogo} />
+                  <img
+                    src="/matra_logo.jpg"
+                    alt="Matra AI Logo"
+                    width={24}
+                    height={24}
+                    decoding="async"
+                    className={styles.headerLogo}
+                  />
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span className={styles.headerTitle}>Matra AI</span>
                     <span style={{ fontSize: '0.68rem', opacity: 0.65, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--osmis-green, #2e5942)' }}>

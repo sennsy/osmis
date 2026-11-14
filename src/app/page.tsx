@@ -3,17 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Hero from '../components/Hero';
-import PricingSection4 from '../components/ui/pricing-section-3';
 import { useLanguage } from '../components/LanguageProvider';
 import styles from './page.module.css';
 
 import { Camera, Sparkles, Gamepad2, Languages, Film } from 'lucide-react';
-import { DotTiles, type DotTileData } from '../components/ui/dot-tiles';
+import type { DotTileData } from '../components/ui/dot-tiles';
 
+const PricingSection4 = dynamic(() => import('../components/ui/pricing-section-3'));
 const HistoryTimeline = dynamic(() => import('../components/HistoryTimeline'));
 const OrganizationChart = dynamic(() => import('../components/OrganizationChart'));
 const DivisionCards = dynamic(() => import('../components/DivisionCards'));
 const Gallery = dynamic(() => import('../components/Gallery'));
+const DotTiles = dynamic(() => import('../components/ui/dot-tiles').then((m) => m.DotTiles));
 
 export default function Home() {
   const { t } = useLanguage();

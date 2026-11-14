@@ -108,6 +108,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
   opacity: 0.82;
   transition: opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease;
   font-size: 0.76rem;

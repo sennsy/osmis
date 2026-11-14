@@ -1136,8 +1136,8 @@ export function DotTiles({
   return (
     <StyleCtx.Provider value>
       <style>{CSS}</style>
-      <div className={`lsdt-grid${className ? ` ${className}` : ""}`} style={style} role="list">
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap }}>
+      <div className={`lsdt-grid${className ? ` ${className}` : ""}`} style={style}>
+        <div role="list" style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap }}>
           {tiles.map((t, i) => (
             <div role="listitem" key={t.id ?? `${t.title}-${i}`}>
               <DotTile {...t} index={i} dotColor={dotColor} tileColor={tileColor} animate={animate} delay={i * stagger} replayEvery={replayEvery} />

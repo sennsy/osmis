@@ -154,11 +154,11 @@ const CSS =
   ".dsh-btn{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer}" +
   ".dsh-btn:focus-visible{outline:2px solid var(--color-primary,#2e5942);outline-offset:3px;border-radius:10px}" +
   ".dsh-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}" +
-  ".dsh-pager{position:absolute;left:76px;top:172px;display:flex;flex-direction:column;align-items:center;gap:7px}" +
-  ".dsh-dot{width:14px;height:10px;display:grid;place-items:center}" +
+  ".dsh-pager{position:absolute;left:71px;top:165px;display:flex;flex-direction:column;align-items:center;gap:0px}" +
+  ".dsh-dot{width:24px;height:24px;display:grid;place-items:center}" +
   ".dsh-dot i{display:block;width:3px;height:3px;border-radius:3px;background:var(--color-foreground,#1a1a1a);opacity:.45;transition:height .45s cubic-bezier(.3,.7,.2,1),opacity .3s}" +
-  ".dsh-dot[aria-current] i{height:22px;opacity:.9}" +
-  ".dsh-dot[aria-current]{height:26px}" +
+  ".dsh-dot[aria-selected=true] i{height:22px;opacity:.9}" +
+  ".dsh-dot[aria-selected=true]{height:26px}" +
   ".dsh-dot{transition:height .45s cubic-bezier(.3,.7,.2,1)}" +
   ".dsh-plates{position:absolute;left:124px;top:82px;width:245px;height:245px;touch-action:pan-y}" +
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
@@ -228,7 +228,7 @@ const CSS =
   ".dsh-pager{left:10px;top:110px;z-index:5;gap:6px}" +
   ".dsh-dot{width:24px;height:20px}" +
   ".dsh-dot i{width:4px;height:4px;border-radius:99px}" +
-  ".dsh-dot[aria-current] i{height:18px;width:4px;background:var(--osmis-green,#2e5942)}" +
+  ".dsh-dot[aria-selected=true] i{height:18px;width:4px;background:var(--osmis-green,#2e5942)}" +
   ".dsh-plates{position:relative;left:auto;top:auto;width:min(30vw,116px);height:min(30vw,116px);margin-top:0;flex-shrink:0}" +
   ".dsh-orbit>img{width:100%;height:100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.16))}" +
   ".dsh-head{position:relative;left:auto;top:auto;width:100%;max-width:100%;height:70px;margin-top:4px;flex-shrink:0}" +
@@ -521,7 +521,7 @@ export function DishOrbitCarousel({
         <div className="dsh-pager" role="tablist" aria-label="Pilih Bagian">
           {dishes.map((d, i) => (
             <button key={i} type="button" role="tab" className="dsh-btn dsh-dot" aria-selected={i === index}
-              aria-current={i === index ? "true" : undefined} aria-label={(d.eyebrow ?? "") + " " + d.title} onClick={() => go(i)}>
+              aria-label={(d.eyebrow ?? "") + " " + d.title} onClick={() => go(i)}>
               <i />
             </button>
           ))}
@@ -530,7 +530,7 @@ export function DishOrbitCarousel({
         <div className="dsh-plates" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)}>
           {dishes.map((d, i) => (
             <div key={i} ref={(el) => { orbits.current[i] = el }} className="dsh-orbit" aria-hidden={i !== index}>
-              <img src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={245} height={245} draggable={false} />
+              <img src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={245} height={245} loading="lazy" decoding="async" draggable={false} />
             </div>
           ))}
         </div>
@@ -630,7 +630,7 @@ export function DishOrbitCarousel({
               {dishes.map((d, i) => (
                 <div key={i} className="dsh-th">
                   <button type="button" className="dsh-btn" aria-current={i === index ? "true" : undefined} onClick={() => go(i)}>
-                    <img src={d.image} alt="" width={54} height={54} draggable={false} />
+                    <img src={d.image} alt="" width={54} height={54} loading="lazy" decoding="async" draggable={false} />
                     <span>{d.label ?? d.title + " " + d.subtitle}</span>
                   </button>
                 </div>

@@ -88,6 +88,9 @@ export default function OrganizationChart() {
           const imgSrc = m.image
             ? getImageUrl(m.image, 's800')
             : '/logo_utama.png';
+          const avatarSrc = m.image
+            ? getImageUrl(m.image, 's160')
+            : '/logo_utama.png';
           const preset = DRINK_PRESETS[personIndex % DRINK_PRESETS.length];
           personIndex++;
 
@@ -97,6 +100,7 @@ export default function OrganizationChart() {
             subtitle: roleTitle,
             description: `${displayName} — ${roleTitle}`,
             image: imgSrc,
+            avatar: avatarSrc,
             actionLabel,
             onImageClick: () =>
               setPhotoModalData({
@@ -116,6 +120,9 @@ export default function OrganizationChart() {
         const imgSrc = leader.image
           ? getImageUrl(leader.image, 's800')
           : '/logo_utama.png';
+        const avatarSrc = leader.image
+          ? getImageUrl(leader.image, 's160')
+          : '/logo_utama.png';
         const preset = DRINK_PRESETS[personIndex % DRINK_PRESETS.length];
         personIndex++;
 
@@ -125,6 +132,7 @@ export default function OrganizationChart() {
           subtitle: roleTitle,
           description: `${displayName} — ${roleTitle}`,
           image: imgSrc,
+          avatar: avatarSrc,
           actionLabel,
           onImageClick: () =>
             setPhotoModalData({
@@ -193,6 +201,7 @@ export default function OrganizationChart() {
               <button
                 className={styles.closeBtn}
                 onClick={() => setModalLeaderIdx(null)}
+                aria-label="Close modal"
               >
                 <X size={24} />
               </button>
