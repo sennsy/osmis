@@ -68,7 +68,7 @@ export function Gallery({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Responsive Masonry Grid
+ * Responsive Masonry Grid (Row-ordered 1, 2, 3, 4 across columns)
  */
 export function GalleryGrid({
   children,
@@ -77,14 +77,45 @@ export function GalleryGrid({
   children: React.ReactNode;
   className?: string;
 }) {
+  const [numCols, setNumCols] = React.useState<number>(4);
+
+  React.useEffect(() => {
+    const updateCols = () => {
+      const vw = window.innerWidth;
+      if (vw < 768) {
+        setNumCols(2);
+      } else if (vw < 1024) {
+        setNumCols(3);
+      } else {
+        setNumCols(4);
+      }
+    };
+    updateCols();
+    window.addEventListener("resize", updateCols, { passive: true });
+    return () => window.removeEventListener("resize", updateCols);
+  }, []);
+
+  const itemsArray = React.Children.toArray(children);
+  const columns = React.useMemo(() => {
+    const cols: React.ReactNode[][] = Array.from({ length: numCols }, () => []);
+    itemsArray.forEach((child, idx) => {
+      cols[idx % numCols].push(child);
+    });
+    return cols;
+  }, [itemsArray, numCols]);
+
   return (
     <div
       className={cn(
-        "seg-masonry-grid columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-4",
+        "seg-masonry-grid",
         className
       )}
     >
-      {children}
+      {columns.map((colItems, colIdx) => (
+        <div key={colIdx} className="seg-masonry-col">
+          {colItems}
+        </div>
+      ))}
     </div>
   );
 }
@@ -291,26 +322,30 @@ function GalleryModal() {
 
 const SHARED_GALLERY_CSS = `
 .seg-masonry-grid {
-  column-count: 2;
-  column-gap: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
   width: 100%;
+}
+.seg-masonry-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 @media (min-width: 640px) {
   .seg-masonry-grid {
-    column-count: 2;
-    column-gap: 1.25rem;
+    gap: 1.25rem;
   }
 }
 @media (min-width: 768px) {
   .seg-masonry-grid {
-    column-count: 3;
-    column-gap: 1.35rem;
+    gap: 1.35rem;
   }
 }
 @media (min-width: 1024px) {
   .seg-masonry-grid {
-    column-count: 4;
-    column-gap: 1.5rem;
+    gap: 1.5rem;
   }
 }
 

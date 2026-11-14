@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../components/LanguageProvider';
 import { useOsmisData } from '../../lib/storage';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown } from 'lucide-react';
 import { toArabicNumerals } from '../../utils/arabicNumerals';
 import { getImageUrl, getHighResImageUrl } from '../../utils/driveImages';
 import {
@@ -21,12 +21,26 @@ import styles from './page.module.css';
 
 const Lightbox = dynamic(() => import('../../components/Lightbox'), { ssr: false });
 
+// Chronological order of categories from oldest event (2025) to newest event (2026-2027)
+const CHRONOLOGICAL_CATEGORY_ORDER: string[] = [
+  'classmeetings1', // Agustusan 2025
+  'isfc2025', // ISFC 2025
+  'classmeeting-s1-25-26-', // Classmeeting S1 (25/26)
+  'dokumentasiosmis', // Dokumentasi OSMIS
+  'pelantikan2627', // Pelantikan OSMIS 26-27
+  'latihan-dasar-kepemimpinan-siswa-ldks-', // LDKS
+  'classmeetings2', // Classmeeting S2 (25/26)
+  'agustusan', // Agustusan 2026
+  'dokumentasi-osmis-26-27', // Dokumentasi OSMIS 26-27
+];
+
 export default function FullGalleryPage() {
   const { t, language } = useLanguage();
   const { data } = useOsmisData();
   const galleryCategories = data.gallery;
 
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<'oldest' | 'newest'>('oldest');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(28);
   const [showAllFilters, setShowAllFilters] = useState<boolean>(false);
@@ -35,13 +49,23 @@ export default function FullGalleryPage() {
   const fullGallerySectionRef = useRef<HTMLDivElement | null>(null);
 
   const displayedIds = useMemo(() => {
-    const rawIds =
-      activeCategory === 'all'
-        ? galleryCategories.flatMap((c) => c.ids)
-        : galleryCategories.find((c) => c.id === activeCategory)?.ids || [];
+    let rawIds: string[] = [];
+    if (activeCategory === 'all') {
+      const sortedCats = [...galleryCategories].sort((a, b) => {
+        const idxA = CHRONOLOGICAL_CATEGORY_ORDER.indexOf(a.id);
+        const idxB = CHRONOLOGICAL_CATEGORY_ORDER.indexOf(b.id);
+        const rankA = idxA === -1 ? CHRONOLOGICAL_CATEGORY_ORDER.length : idxA;
+        const rankB = idxB === -1 ? CHRONOLOGICAL_CATEGORY_ORDER.length : idxB;
+        return rankA - rankB;
+      });
+      rawIds = sortedCats.flatMap((c) => c.ids || []);
+    } else {
+      rawIds = galleryCategories.find((c) => c.id === activeCategory)?.ids || [];
+    }
     // Deduplicate IDs so layoutId is always unique in the shared-element gallery
-    return Array.from(new Set(rawIds.filter(Boolean)));
-  }, [activeCategory, galleryCategories]);
+    const uniqueIds = Array.from(new Set(rawIds.filter(Boolean)));
+    return sortOrder === 'newest' ? [...uniqueIds].reverse() : uniqueIds;
+  }, [activeCategory, galleryCategories, sortOrder]);
 
   // Build 3D Tunnel images from the website's Google Drive gallery IDs
   const tunnelData = useMemo(() => {
@@ -326,6 +350,64 @@ export default function FullGalleryPage() {
                   : t.showMore || '+ Lainnya'}
               </button>
             </div>
+
+            {/* Sort by Date Controls (Oldest -> Newest / Newest -> Oldest) */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '0.6rem',
+                marginTop: '1rem',
+              }}
+            >
+              <span
+                className="mono-font"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontSize: '0.75rem',
+                  opacity: 0.7,
+                  marginRight: '0.25rem',
+                }}
+              >
+                <ArrowUpDown size={13} />
+                {language === 'ar'
+                  ? 'الترتيب:'
+                  : language === 'en'
+                    ? 'SORT BY DATE:'
+                    : 'URUTKAN TANGGAL:'}
+              </span>
+              <button
+                type="button"
+                className={`${styles.tabBtn} ${
+                  sortOrder === 'oldest' ? styles.activeTab : ''
+                } mono-font`}
+                style={{ padding: '0.38rem 0.95rem', fontSize: '0.75rem' }}
+                onClick={() => setSortOrder('oldest')}
+              >
+                {language === 'ar'
+                  ? 'الأقدم ← الأحدث'
+                  : language === 'en'
+                    ? 'Oldest → Newest'
+                    : 'Terlama → Terbaru'}
+              </button>
+              <button
+                type="button"
+                className={`${styles.tabBtn} ${
+                  sortOrder === 'newest' ? styles.activeTab : ''
+                } mono-font`}
+                style={{ padding: '0.38rem 0.95rem', fontSize: '0.75rem' }}
+                onClick={() => setSortOrder('newest')}
+              >
+                {language === 'ar'
+                  ? 'الأحدث ← الأقدم'
+                  : language === 'en'
+                    ? 'Newest → Oldest'
+                    : 'Terbaru → Terlama'}
+              </button>
+            </div>
           </header>
 
           {/* Gallery Grid — clicking any image opens Fullscreen MorphGallery */}
@@ -338,8 +420,8 @@ export default function FullGalleryPage() {
                     : (idx + 1).toString().padStart(2, '0');
                 return (
                   <GalleryImage
-                    key={`${activeCategory}-${driveId}`}
-                    id={`${activeCategory}-${driveId}`}
+                    key={`${activeCategory}-${sortOrder}-${driveId}`}
+                    id={`${activeCategory}-${sortOrder}-${driveId}`}
                     src={getImageUrl(driveId, 's800')}
                     downloadUrl={getHighResImageUrl(driveId)}
                     badge={numLabel}

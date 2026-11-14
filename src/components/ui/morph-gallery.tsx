@@ -258,12 +258,20 @@ const loadRawImage = (src: string) =>
     img.src = src
   })
 
-const loadImage = (src: string) =>
+const loadSingleImage = (src: string) =>
   loadRawImage(src).catch(() => {
     if (src.startsWith("http://") || src.startsWith("https://")) {
       return loadRawImage(`/api/image-proxy?url=${encodeURIComponent(src)}`)
     }
     return Promise.reject(new Error("could not load " + src))
+  })
+
+const loadImage = (src: string, thumb?: string) =>
+  loadSingleImage(src).catch((err) => {
+    if (thumb && thumb !== src) {
+      return loadSingleImage(thumb)
+    }
+    return Promise.reject(err)
   })
 
 export function MorphGallery({
@@ -288,6 +296,8 @@ export function MorphGallery({
     wrapIndex(defaultIndex, items.length, loop),
   )
   const active = index === undefined ? uncontrolled : wrapIndex(index, items.length, loop)
+  const latestTargetRef = React.useRef(active)
+  latestTargetRef.current = active
 
   const [failed, setFailed] = React.useState(false)
   const [ready, setReady] = React.useState(false)
@@ -306,10 +316,18 @@ export function MorphGallery({
   const go = React.useCallback(
     (next: number) => {
       const wrapped = wrapIndex(next, items.length, loop)
+      latestTargetRef.current = wrapped
       if (index === undefined) setUncontrolled(wrapped)
       onIndexChange?.(wrapped)
     },
     [index, items.length, loop, onIndexChange],
+  )
+
+  const goStep = React.useCallback(
+    (delta: number) => {
+      go(latestTargetRef.current + delta)
+    },
+    [go],
   )
 
   // Scroll active thumbnail into view smoothly
@@ -366,6 +384,7 @@ export function MorphGallery({
     let progress = 1
     let startedAt = 0
     let direction = 1
+    let waitingForTo = false
 
     const onLost = (e: Event) => {
       e.preventDefault()
@@ -376,7 +395,7 @@ export function MorphGallery({
     canvas.addEventListener("webglcontextrestored", onRestored)
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 3)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const w = Math.round(canvas.clientWidth * dpr)
       const h = Math.round(canvas.clientHeight * dpr)
       if (w === 0 || h === 0 || (canvas.width === w && canvas.height === h)) return
@@ -389,29 +408,42 @@ export function MorphGallery({
 
     const uniforms: Record<string, WebGLUniformLocation | null> = {}
 
-    const pick = (i: number) => textures[i] ?? textures.find((t) => t) ?? null
-
     const inFlight: boolean[] = items.map(() => false)
     let running = false
-    let refused = 0
-    const maxTexSize = (gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) || 4096
+    const hwMaxTexSize = (gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) || 4096
+    const maxTexSize = Math.min(hwMaxTexSize, 2048)
     const anisoExt =
       gl.getExtension("EXT_texture_filter_anisotropic") ||
       gl.getExtension("MOZ_EXT_texture_filter_anisotropic") ||
       gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic")
+
+    const evictDistantTextures = (center: number) => {
+      const n = items.length
+      if (n <= 16) return
+      for (let idx = 0; idx < n; idx++) {
+        if (!textures[idx] || idx === from || idx === to) continue
+        const directDist = Math.abs(idx - center)
+        const dist = loop ? Math.min(directDist, n - directDist) : directDist
+        if (dist > 6) {
+          gl.deleteTexture(textures[idx])
+          textures[idx] = null
+          inFlight[idx] = false
+        }
+      }
+    }
 
     const ensureTexture = (i: number): Promise<void> => {
       if (disposed || i < 0 || i >= items.length) return Promise.resolve()
       if (textures[i] || inFlight[i]) return Promise.resolve()
       inFlight[i] = true
       const item = items[i]
-      return loadImage(item.src).then(
+      return loadImage(item.src, item.thumb).then(
         (img) => {
+          inFlight[i] = false
           if (disposed) return
           let uploadSource: TexImageSource = img
           const nw = img.naturalWidth || img.width
           const nh = img.naturalHeight || img.height
-          // Only scale if the original image exceeds hardware MAX_TEXTURE_SIZE
           if (nw > maxTexSize || nh > maxTexSize) {
             const ratio = Math.min(maxTexSize / nw, maxTexSize / nh)
             const offscreen = document.createElement("canvas")
@@ -451,8 +483,8 @@ export function MorphGallery({
           }
         },
         () => {
-          refused += 1
-          if ((i === active && !running) || refused === items.length) {
+          inFlight[i] = false
+          if (i === to || (i === active && !running)) {
             if (!disposed) setFailed(true)
           }
         },
@@ -462,6 +494,7 @@ export function MorphGallery({
     const ensureWindow = (center: number) => {
       const n = items.length
       if (n === 0) return
+      evictDistantTextures(center)
       void ensureTexture(center)
       for (const offset of [1, -1, 2, -2, 3, -3]) {
         const idx = wrapIndex(center + offset, n, loop)
@@ -477,10 +510,16 @@ export function MorphGallery({
       if (pending) {
         request.current = null
         if (pending.from !== pending.to) {
-          from = pending.from
+          // If a previous morph had already completed or target texture was ready, advance `from` cleanly
+          if (textures[to] && progress > 0.35) {
+            from = to
+          } else if (textures[pending.from]) {
+            from = pending.from
+          }
           to = pending.to
           progress = 0
           startedAt = performance.now()
+          waitingForTo = !textures[to]
           const n = items.length
           const forward = loop
             ? ((pending.to - pending.from + n) % n) * 2 <= n
@@ -490,15 +529,30 @@ export function MorphGallery({
         }
       }
 
-      if (progress < 1) {
+      // Wait until the destination texture is actually loaded before running the morph timer
+      // so we NEVER morph an image into itself (`fromTex -> fromTex`).
+      if (waitingForTo) {
+        if (textures[to]) {
+          waitingForTo = false
+          startedAt = performance.now()
+          progress = 0
+        } else {
+          startedAt = performance.now()
+          progress = 0
+        }
+      } else if (progress < 1) {
         const span = t.reduced ? 0 : Math.max(t.duration, 1)
         const elapsed = performance.now() - startedAt
         progress = span === 0 ? 1 : easeInOutQuint(Math.min(elapsed / span, 1))
       }
 
-      const fromTex = pick(from)
-      const toTex = pick(to)
+      const fromTex = textures[from] ?? textures[to] ?? textures.find((tex) => tex) ?? null
+      const toTex = textures[to] ?? fromTex
       if (!fromTex || !toTex) return
+
+      const effectiveProgress = textures[to] ? progress : 0
+      const effectiveFromAspect = aspects[from] ?? aspects[to] ?? 1
+      const effectiveToAspect = textures[to] ? (aspects[to] ?? 1) : effectiveFromAspect
 
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, fromTex)
@@ -507,10 +561,10 @@ export function MorphGallery({
       gl.bindTexture(gl.TEXTURE_2D, toTex)
       gl.uniform1i(uniforms.to, 1)
 
-      gl.uniform1f(uniforms.progress, progress)
+      gl.uniform1f(uniforms.progress, effectiveProgress)
       gl.uniform2f(uniforms.resolution, canvas.width, canvas.height)
-      gl.uniform1f(uniforms.fromAspect, aspects[from] ?? 1)
-      gl.uniform1f(uniforms.toAspect, aspects[to] ?? 1)
+      gl.uniform1f(uniforms.fromAspect, effectiveFromAspect)
+      gl.uniform1f(uniforms.toAspect, effectiveToAspect)
       gl.uniform1f(uniforms.scale, t.noiseScale)
       gl.uniform1f(uniforms.direction, direction)
       gl.uniform1f(uniforms.edge, Math.max(t.edge, 0.001))
@@ -573,9 +627,9 @@ export function MorphGallery({
   // ---- autoplay ------------------------------------------------------------
   React.useEffect(() => {
     if (!autoplay || reduced || paused || items.length < 2) return
-    const id = window.setInterval(() => go(active + 1), Math.max(autoplay, 600))
+    const id = window.setInterval(() => goStep(1), Math.max(autoplay, 600))
     return () => window.clearInterval(id)
-  }, [autoplay, reduced, paused, active, go, items.length])
+  }, [autoplay, reduced, paused, goStep, items.length])
 
   React.useEffect(() => {
     const sync = () => setPaused(document.hidden)
@@ -593,15 +647,15 @@ export function MorphGallery({
     swipe.current = null
     if (startX === null) return
     const dx = e.clientX - startX
-    if (Math.abs(dx) > 48) go(active + (dx < 0 ? 1 : -1))
+    if (Math.abs(dx) > 40) goStep(dx < 0 ? 1 : -1)
   }
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault()
-      go(active - 1)
+      goStep(-1)
     } else if (e.key === "ArrowRight") {
       e.preventDefault()
-      go(active + 1)
+      goStep(1)
     }
   }
 
@@ -678,7 +732,7 @@ export function MorphGallery({
             className="mg-arrow mg-arrow-left"
             onClick={(e) => {
               e.stopPropagation()
-              go(active - 1)
+              goStep(-1)
             }}
             disabled={atStart}
             aria-label="Previous image"
@@ -692,7 +746,7 @@ export function MorphGallery({
             className="mg-arrow mg-arrow-right"
             onClick={(e) => {
               e.stopPropagation()
-              go(active + 1)
+              goStep(1)
             }}
             disabled={atEnd}
             aria-label="Next image"
@@ -759,6 +813,7 @@ const MORPH_GALLERY_CSS = `
   outline: none;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: pan-y;
 }
 
 .mg-canvas {

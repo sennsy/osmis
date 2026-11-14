@@ -42,10 +42,10 @@ export default function Lightbox({
 
   const morphItems: MorphItem[] = useMemo(() => {
     return ids.map((id, idx) => {
-      const highResUrl = getHighResImageUrl(id);
-      const thumbUrl = getImageUrl(id, 's400');
+      const displayUrl = getImageUrl(id, 's1600');
+      const thumbUrl = getImageUrl(id, 's600');
       return {
-        src: highResUrl,
+        src: displayUrl,
         thumb: thumbUrl,
         alt: `Galeri OSMIS ${idx + 1}`,
       };
