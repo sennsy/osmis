@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Sun, Moon, Globe } from 'lucide-react';
 import LiveClock from './LiveClock';
 import { LiquidNavbar, NimbusIcons, type LiquidNavItem } from './ui/liquid-glass-navbar';
+import { useLenis } from './SmoothScrollProvider';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
@@ -18,6 +19,7 @@ export default function Navbar() {
   const { language, setLanguage, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
+  const { lenis } = useLenis();
 
   useEffect(() => {
     setMounted(true);
@@ -102,7 +104,11 @@ export default function Navbar() {
     if (pathname === '/' && targetSection) {
       const el = document.getElementById(targetSection);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        if (lenis) {
+          lenis.scrollTo(el, { duration: 1.15 });
+        } else {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
         return;
       }
     }

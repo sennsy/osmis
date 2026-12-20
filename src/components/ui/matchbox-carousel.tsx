@@ -40,6 +40,7 @@ export type MatchboxCarouselProps = Omit<React.HTMLAttributes<HTMLDivElement>, "
   /** Seconds between moves when autoplaying. */
   interval?: number;
   defaultIndex?: number;
+  activeIndex?: number;
   onIndexChange?: (index: number) => void;
   showControls?: boolean;
   /** Accessible name for the carousel. */
@@ -69,6 +70,7 @@ export function MatchboxCarousel({
   autoplay = false,
   interval = 5,
   defaultIndex = 0,
+  activeIndex,
   onIndexChange,
   showControls = true,
   label = "Projects",
@@ -154,6 +156,14 @@ export function MatchboxCarousel({
   );
   const next = React.useCallback(() => go(1), [go]);
   const prev = React.useCallback(() => go(-1), [go]);
+
+  React.useEffect(() => {
+    if (typeof activeIndex !== "number" || N < 2) return;
+    const target = mod(activeIndex, N);
+    if (target !== indexRef.current) {
+      go(target > indexRef.current ? 1 : -1, target);
+    }
+  }, [activeIndex, N, go]);
 
   React.useEffect(() => {
     if (!autoplay) return;

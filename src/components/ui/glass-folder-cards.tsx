@@ -785,7 +785,7 @@ export default function GlassFolder({
               }}
             />
             <div className="gf-label">
-              <span className="gf-title">{label}</span>
+              <span className="gf-title">{label}</span>{" "}
               <span className="gf-meta" key={metaLine}>
                 {metaLine}
               </span>
@@ -1208,12 +1208,13 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-width: 215px;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 225px;
   pointer-events: none;
   color: var(--gf-ink);
 }
-.gf-root[data-place="bottom-left"] .gf-label { left: 28px; bottom: 32px; }
+.gf-root[data-place="bottom-left"] .gf-label { left: 28px; bottom: 28px; }
 .gf-root[data-place="top-left"] .gf-label { left: 28px; top: 34px; }
 .gf-root[data-place="top-right"] .gf-label { right: 32px; top: 52px; align-items: flex-start; }
 .gf-title {
@@ -1224,11 +1225,18 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
 .gf-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  background: rgba(255, 255, 255, 0.14);
   font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  letter-spacing: .03em;
+  font-size: 11px;
+  letter-spacing: .04em;
   color: var(--gf-ink-soft);
   white-space: nowrap;
   animation: gf-roll .5s var(--gf-ease) both;

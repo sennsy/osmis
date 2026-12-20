@@ -7,6 +7,8 @@ import CustomCursor from '../components/CustomCursor';
 import Footer from '../components/Footer';
 import MatraChat from '../components/MatraChat';
 import ImageProtection from '../components/ImageProtection';
+import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
+import Preloader from '../components/Preloader';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -17,7 +19,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { Analytics } from '@vercel/analytics/next';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -68,16 +69,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false}>
           <LanguageProvider>
-            <ImageProtection />
-            <div className="paper-texture"></div>
-            <CustomCursor />
-            <Navbar />
-            <main>
-              {children}
-            </main>
-            <Footer />
-            <MatraChat />
-            {process.env.VERCEL === '1' && <Analytics />}
+            <SmoothScrollProvider>
+              <Preloader />
+              <ImageProtection />
+              <div className="paper-texture"></div>
+              <CustomCursor />
+              <Navbar />
+              <main>
+                {children}
+              </main>
+              <Footer />
+              <MatraChat />
+            </SmoothScrollProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

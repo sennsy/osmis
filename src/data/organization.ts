@@ -412,7 +412,7 @@ export const organization = {
       name: "KEAMANAN",
       icon: "/amn.png",
       heads: [
-        { name: "Khadafi Agista Musyafa", nameAr: "قذافي أغيستا مشفع", image: "" }
+        { name: "Khadafi Agista Musyaffa", nameAr: "قذافي أغيستا مشفع", image: "" }
       ],
       members: [
         { name: "Faqihuddin Rahman", nameAr: "فقيه الدين رحمن", image: "" },
@@ -443,7 +443,7 @@ export const organization = {
             "Memberikan konsumsi bagi yang jaga siang di hari Rabu.",
             "Mendata santri yang ingin mencuci (di jam istirahat).",
             "Mengadakan pemeriksaan lingkungan pondok pada waktu kegiatan Kesantrian dan Ibadah.",
-            "Menjadi suritaulandan bagi santri dalam hal kebaikan."
+            "Menjadi suritauladan bagi santri dalam hal kebaikan."
           ]
         },
         {
@@ -691,10 +691,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
           items: [
             "Membuat Laporan Umum Pertanggung Jawaban.",
             "Bertanggung jawab atas terlaksananya program kerja.",
-            "Membuat SOP bagian ibadah.",
-            "Membuat jadwal Muadzin.",
-            "Mengadakan bagi santri pengecekan buku Doa dan hadist harian.",
-            "Mengadakan ujian doa dan hadits yang sudah disetorkan."
+            "Membuat SOP bagian ibadah."
           ]
         }
       ],
@@ -749,10 +746,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
           items: [
             "Make a General Accountability Report.",
             "Be responsible for the implementation of work programs.",
-            "Create SOPs for the worship division.",
-            "Make a schedule for the Muezzin.",
-            "Conduct checks on students' daily prayer and hadith books.",
-            "Conduct exams on prayers and hadiths that have been memorized."
+            "Create SOPs for the worship division."
           ]
         }
       ],
@@ -807,10 +801,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
           items: [
             "إعداد تقرير المساءلة العام.",
             "تحمل مسؤولية تنفيذ برامج العمل.",
-            "إنشاء إجراءات التشغيل الموحدة (SOP) لقسم العبادة.",
-            "إنشاء جدول زمني للمؤذن.",
-            "إجراء فحوصات على كتب الأدعية والأحاديث اليومية للطلاب.",
-            "إجراء امتحانات في الأدعية والأحاديث التي تم حفظها."
+            "إنشاء إجراءات التشغيل الموحدة (SOP) لقسم العبادة."
           ]
         }
       ],
@@ -854,7 +845,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
       id: "03",
       nameKey: "divKebersihanOlahraga",
       name: "KEBERSIHAN & OLAHRAGA",
-      icon: "/kebersihan dan olahraga.png",
+      icon: "/kebersihan-olahraga.png",
       heads: [
         { name: "Raykhan Dwi Fardani", nameAr: "ريحان دوي فرداني", image: "" }
       ],
@@ -883,10 +874,10 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
             "Mewajibkan menjemur pakaian dengan memakai hanger.",
             "Mengadakan piket pagi dan piket kebersihan lingkungan pondok.",
             "Menyediakan alat-alat olahraga guna kelancaran kegiatan olahraga.",
-            "Menegur dan member sanksi bagi santri yang melanggar disiplin bagian olahraga.",
+            "Menegur dan memberi sanksi bagi santri yang melanggar disiplin bagian olahraga.",
             "Merawat dan menjaga barang inventaris Olahraga.",
             "Melarang bagi santri menaruh pakaian sembarangan.",
-            "Menindak santri yang mengghosob peralatan KEBERSIHAN.",
+            "Menindak santri yang meng-ghasab peralatan KEBERSIHAN.",
             "Memeriksa/menyita barang yang diletakkan di kamar mandi (seperti Alat mandi, pakaian, handuk, dll).",
             "Menyita barang barang berserakan yang tidak memiliki identitas.",
             "Menjadi suritauladan bagi santri dalam hal kebaikan."
@@ -904,7 +895,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
             "Berkonsultasi dengan pembimbing.",
             "Mengadakan rapat mingguan.",
             "Menegakkan konsekuensi bagi santri yang melanggar.",
-            "Merekap para pelanggar bagian bagian kebersihan dan olahraga.",
+            "Merekap para pelanggar bagian kebersihan dan olahraga.",
             "Menghukum para pelanggar bagian kebersihan dan olahraga.",
             "Mengadakan program pengosongan jemuran."
           ]
@@ -1110,7 +1101,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
       id: "04",
       nameKey: "divDapurKesehatan",
       name: "DAPUR & KESEHATAN",
-      icon: "/kesehatan dan dapur.png",
+      icon: "/kesehatan-dapur.png",
       heads: [
         { name: "Muhammad Azzam Tsabit", nameAr: "محمد عزام ثابت", image: "" }
       ],
@@ -1129,7 +1120,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
             "Mendata santri yang makan mie.",
             "Mendata santri yang sakit.",
             "Mengontrol santri dalam adab makan dan minum.",
-            "Menegur dan memberi sanksi bagi santri yang melanggar dislipin bagian dapur.",
+            "Menegur dan memberi sanksi bagi santri yang melanggar disiplin bagian dapur.",
             "Membuatkan surat sakit kepada santri yang sakit.",
             "Membagi makan santri dengan adil.",
             "Membantu mengobati santri yang sakit.",
@@ -1339,7 +1330,7 @@ Malam: 45 menit setelah qism dapur mulai membagikan makan (minggu: 16.50-17.20)`
           category: "IV. Program Kerja Tahunan",
           items: [
             "Membuat Laporan Umum Pertanggung Jawaban.",
-            "Bertanggung jawab atas terlaksananya program",
+            "Bertanggung jawab atas terlaksananya program kerja.",
             "Membuat SOP Bagian Bahasa.",
             "Mensosialisasikan program kerja.",
             "Menjaga dan memperbaiki alat inventaris yang rusak.",
@@ -1487,7 +1478,7 @@ Malam: 45 menit setelah qism dapur mulai membagikan makan (minggu: 16.50-17.20)`
       name: "SARANA & PRASARANA",
       icon: "/sarpras.png",
       heads: [
-        { name: "Simbian Mahesa Naszhwi", nameAr: "سيمبيان ماهيسا ناشوي", image: "" }
+        { name: "Simbian Mahesa Nazhwi", nameAr: "سيمبيان ماهيسا ناشوي", image: "" }
       ],
       members: [
         { name: "Faishal Syarif Putra Aji", nameAr: "فيصل شريف فوترا آجي", image: "" }

@@ -738,7 +738,7 @@ export function CoffeePourMenu({
                     title="Klik untuk memperbesar foto"
                   >
                     <img
-                      src={inView ? (it.avatar || it.image) : "/logo_utama.png"}
+                      src={it.avatar || it.image || "/logo_utama.png"}
                       alt={it.name}
                       width={54}
                       height={54}
@@ -747,7 +747,9 @@ export function CoffeePourMenu({
                       draggable={false}
                       referrerPolicy="no-referrer"
                       onError={(e) => {
-                        e.currentTarget.src = "/logo_utama.png";
+                        if (!e.currentTarget.src.endsWith("/logo_utama.png")) {
+                          e.currentTarget.src = "/logo_utama.png";
+                        }
                       }}
                       className="cpm-avatar-img"
                     />
@@ -840,7 +842,7 @@ export function CoffeePourMenu({
               >
                 <div className="cpm-portrait-inner">
                   <img
-                    src={inView ? (selected.image || "/logo_utama.png") : "/logo_utama.png"}
+                    src={selected.image || "/logo_utama.png"}
                     alt={selected.name}
                     width={540}
                     height={600}
@@ -849,7 +851,9 @@ export function CoffeePourMenu({
                     draggable={false}
                     referrerPolicy="no-referrer"
                     onError={(e) => {
-                      e.currentTarget.src = "/logo_utama.png";
+                      if (!e.currentTarget.src.endsWith("/logo_utama.png")) {
+                        e.currentTarget.src = "/logo_utama.png";
+                      }
                     }}
                     className="cpm-portrait-img"
                   />

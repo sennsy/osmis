@@ -74,7 +74,7 @@ export default function DivisionCards() {
       return {
         id: `${activeDivForMembers.id}-head-${idx}`,
         name: displayName,
-        role: 'KETUA-ne',
+        role: language === 'ar' ? 'رئيس القسم' : language === 'en' ? 'HEAD' : 'KETUA',
         team: `OSMIS · ${divName}`,
         image: h.image ? getImageUrl(h.image, 's800') : qismLogo,
         bio:
@@ -83,7 +83,7 @@ export default function DivisionCards() {
             : language === 'en'
               ? `Head of ${divName} Division — OSMIS Cabinet 2026/2027.`
               : `Ketua Bagian ${divName} — Pengurus OSMIS Masa Bakti 2026/2027.`,
-        tags: ['KETUA-ne', divName, 'OSMIS 26/27'],
+        tags: [language === 'ar' ? 'رئيس القسم' : language === 'en' ? 'HEAD' : 'KETUA', divName, 'OSMIS 26/27'],
         tone: 1,
         mainLogo,
         qismLogo,
@@ -184,8 +184,7 @@ export default function DivisionCards() {
         eyebrow: `#${badgeStr} ${divName}`,
         // 2. Char grill -> diganti nama ketua (misal raykhan dwi f.)
         title: shortHeadName,
-        // 3. Ribeye -> diganti "KETUA-ne"
-        subtitle: 'KETUA-ne',
+        subtitle: language === 'ar' ? 'رئيس القسم' : language === 'en' ? 'HEAD' : 'KETUA',
         image:
           div.icon ||
           (primaryHead?.image ? getImageUrl(primaryHead.image) : '/logo_utama.png'),

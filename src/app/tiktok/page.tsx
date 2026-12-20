@@ -57,7 +57,11 @@ export default function TikTokPage() {
         </p>
 
         <div className={styles.actionButtons}>
-          <a href={`https://instagram.com/${data.socialMedia?.instagram}`} target="_blank" rel="noopener noreferrer" className={styles.followBtn}>Ikuti di Instagram</a>
+          <a href={`https://instagram.com/${data.socialMedia?.instagram}`} target="_blank" rel="noopener noreferrer" className={styles.followBtn}>
+            {data.socialMedia?.instagram === 'harmatra_id'
+              ? 'Instagram Angkatan (@harmatra_id)'
+              : `Ikuti Instagram (@${data.socialMedia?.instagram})`}
+          </a>
         </div>
       </div>
 

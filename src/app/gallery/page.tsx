@@ -323,7 +323,7 @@ export default function FullGalleryPage() {
                 const catKey = `cat${
                   cat.id.charAt(0).toUpperCase() + cat.id.slice(1)
                 }`;
-                let displayName = (t as any)[catKey] || cat.name.toUpperCase();
+                let displayName = (t as any)[catKey] || cat.name;
                 if (language === 'en' && (cat as any).customNameEn)
                   displayName = (cat as any).customNameEn;
                 if (language === 'ar' && (cat as any).customNameAr)

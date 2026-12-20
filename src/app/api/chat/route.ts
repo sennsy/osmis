@@ -56,7 +56,7 @@ function buildLocalFallbackReply(lastUserMessage: string, localData: any, search
     if (matchedDiv) {
       const heads = (matchedDiv.heads || []).map((h: any) => h.name).join(' & ');
       const members = (matchedDiv.members || []).map((m: any) => m.name).join(', ');
-      return `Bagian ${matchedDiv.name} dipimpin oleh KETUA-ne ${heads}, bersama anggota: ${members}.`;
+      return `Bagian ${matchedDiv.name} dipimpin oleh Ketua ${heads}, bersama anggota: ${members}.`;
     }
     if (divs.length > 0) {
       const divNames = divs.map((d: any) => `${d.id}. ${d.name}`).join(', ');

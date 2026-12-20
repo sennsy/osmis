@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from './LanguageProvider';
 import { useTheme } from 'next-themes';
 import { toArabicNumerals } from '../utils/arabicNumerals';
 import { HalftoneWordmarkFooter } from './ui/halftone-wordmark-footer';
+import { useLenis } from './SmoothScrollProvider';
 import styles from './Hero.module.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface DivisionItem {
   id: string;
@@ -17,8 +22,8 @@ interface DivisionItem {
 const HERO_DIVISIONS: DivisionItem[] = [
   { id: 'keamanan', nameKey: 'divKeamanan', name: 'Keamanan', icon: '/amn.png' },
   { id: 'ibadah', nameKey: 'divIbadah', name: 'Ibadah', icon: '/ibadah.png' },
-  { id: 'kebersihan_olahraga', nameKey: 'divKebersihan', name: 'Kebersihan dan Olahraga', icon: '/kebersihan dan olahraga.png' },
-  { id: 'kesehatan_dapur', nameKey: 'divKesehatan', name: 'Kesehatan dan Dapur', icon: '/kesehatan dan dapur.png' },
+  { id: 'kebersihan_olahraga', nameKey: 'divKebersihan', name: 'Kebersihan dan Olahraga', icon: '/kebersihan-olahraga.png' },
+  { id: 'kesehatan_dapur', nameKey: 'divKesehatan', name: 'Kesehatan dan Dapur', icon: '/kesehatan-dapur.png' },
   { id: 'bahasa', nameKey: 'divBahasa', name: 'Bahasa', icon: '/bahasa.png' },
   { id: 'sarpras', nameKey: 'divSarpras', name: 'Sarana dan Prasarana', icon: '/sarpras.png' },
 ];
@@ -26,57 +31,125 @@ const HERO_DIVISIONS: DivisionItem[] = [
 export default function Hero() {
   const { t, language } = useLanguage();
   const { resolvedTheme } = useTheme();
+  const { lenis } = useLenis();
   const [mounted, setMounted] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const [showAnimation, setShowAnimation] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const watermarkRef = useRef<HTMLImageElement>(null);
+  const titleRevealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
-    const idleTimer = setTimeout(() => {
-      setVideoReady(true);
-    }, 600);
-    return () => clearTimeout(idleTimer);
   }, []);
 
   const isDark = mounted && resolvedTheme === 'dark';
 
   useEffect(() => {
-    if (isDark || !videoReady) {
-      setShowAnimation(false);
-      return;
-    }
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
 
-    let timer: ReturnType<typeof setTimeout>;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setShowAnimation(true);
-          if (videoRef.current) {
-            videoRef.current.currentTime = 0;
-            videoRef.current.play().catch(() => {});
-          }
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            setShowAnimation(false);
-          }, 5000);
+    let revealPlayed = false;
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    let onPreloaderDone: (() => void) | undefined;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const setupHeroMotion = (isMobile: boolean) => {
+        // Watermark slow scroll parallax (preserve CSS translate(-50%, -50%) centering)
+        if (watermarkRef.current) {
+          gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+          gsap.to(watermarkRef.current, {
+            y: isMobile ? 55 : 130,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
         }
-      },
-      { threshold: 0.3 }
-    );
 
-    if (heroRef.current) observer.observe(heroRef.current);
+        // 6 division icons parallax with different speeds and subtle rotation (transform only)
+        const iconEls = heroEl.querySelectorAll<HTMLImageElement>('[data-hero-icon]');
+        const desktopY = [-44, 32, -26, 40, -48, 28];
+        const desktopRot = [-10, 8, -7, 11, -9, 6];
+        const mobileY = [-14, 10, -8, 12, -16, 9];
+        const mobileRot = [-4, 3, -3, 4, -4, 2];
+
+        iconEls.forEach((iconEl, idx) => {
+          const targetY = isMobile ? (mobileY[idx] ?? 10) : (desktopY[idx] ?? 30);
+          const targetRot = isMobile ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 6);
+          gsap.to(iconEl, {
+            y: targetY,
+            rotate: targetRot,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        });
+
+        // OSMIS wordmark bottom-up mask reveal (separate inner wrapper so CSS float stays intact)
+        if (titleRevealRef.current) {
+          const playReveal = () => {
+            if (revealPlayed || !titleRevealRef.current) return;
+            revealPlayed = true;
+            if (fallbackTimer) clearTimeout(fallbackTimer);
+            gsap.to(titleRevealRef.current, {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              y: 0,
+              opacity: 1,
+              duration: isMobile ? 0.85 : 1.15,
+              ease: 'expo.out',
+            });
+          };
+
+          gsap.set(titleRevealRef.current, {
+            clipPath: 'inset(100% 0% 0% 0%)',
+            y: isMobile ? 18 : 28,
+            opacity: 0.001,
+          });
+
+          if (window.__osmisPreloaderDone) {
+            playReveal();
+          } else {
+            onPreloaderDone = () => playReveal();
+            window.addEventListener('osmis:preloader-done', onPreloaderDone, { once: true });
+            fallbackTimer = setTimeout(playReveal, 2500);
+          }
+        }
+      };
+
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        setupHeroMotion(false);
+      });
+
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        setupHeroMotion(true);
+      });
+    }, heroRef);
+
     return () => {
-      observer.disconnect();
-      clearTimeout(timer);
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      if (onPreloaderDone) {
+        window.removeEventListener('osmis:preloader-done', onPreloaderDone);
+      }
+      ctx.revert();
     };
-  }, [isDark, videoReady]);
+  }, []);
 
   const scrollToSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.15 });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   };
 
@@ -86,23 +159,9 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={heroRef} className={styles.hero}>
-      {/* Background Watermark Layer (Original behavior: 5s video intro -> static logo watermark) */}
-      {!isDark && videoReady && (
-        <video
-          ref={videoRef}
-          src="/video_utama.webm"
-          autoPlay
-          muted
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-          className={styles.videoWatermark}
-          style={{ opacity: showAnimation ? 0.16 : 0 }}
-          onContextMenu={(e) => e.preventDefault()}
-          onError={() => setShowAnimation(false)}
-        />
-      )}
+      {/* Background Watermark Layer (Static PNG logo — video disabled per no-video rule) */}
       <img
+        ref={watermarkRef}
         src="/logo_utama.png"
         alt="Watermark OSMIS"
         width={281}
@@ -113,7 +172,7 @@ export default function Hero() {
         className={styles.watermark}
         draggable={false}
         onContextMenu={(e) => e.preventDefault()}
-        style={{ opacity: isDark ? 0.08 : showAnimation ? 0.02 : 0.12 }}
+        style={{ opacity: isDark ? 0.08 : 0.12 }}
       />
 
       {/* Monumental Arch / Dome Gateway Portal */}
@@ -179,16 +238,18 @@ export default function Hero() {
             className={styles.halftoneContainer}
             title="Sentuh atau klik tulisan OSMIS"
           >
-            <HalftoneWordmarkFooter
-              heroMode={true}
-              wordmark={t.osmisName || 'OSMIS'}
-              dotGap={5}
-              radius={85}
-              crop={0.92}
-              grain={0}
-              interactive={true}
-              height="clamp(110px, 15vw, 180px)"
-            />
+            <div ref={titleRevealRef}>
+              <HalftoneWordmarkFooter
+                heroMode={true}
+                wordmark={t.osmisName || 'OSMIS'}
+                dotGap={5}
+                radius={85}
+                crop={0.92}
+                grain={0}
+                interactive={true}
+                height="clamp(110px, 15vw, 180px)"
+              />
+            </div>
           </div>
 
           {/* Architectural Divider Rule */}
@@ -239,6 +300,7 @@ export default function Hero() {
                   width={42}
                   height={42}
                   decoding="async"
+                  data-hero-icon=""
                   className={styles.divLogo}
                   draggable={false}
                 />

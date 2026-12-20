@@ -493,7 +493,7 @@ export default function HalftoneWordmarkFooter({
       >
         <style>{HWF_CSS}</style>
         <canvas ref={canvasRef} aria-hidden="true" />
-        <h1 className="hwf-sr">{wordmark}</h1>
+        <span className="hwf-sr">{wordmark}</span>
       </div>
     )
   }
