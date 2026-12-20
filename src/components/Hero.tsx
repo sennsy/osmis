@@ -47,10 +47,6 @@ export default function Hero() {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
-    let revealPlayed = false;
-    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
-    let onPreloaderDone: (() => void) | undefined;
-
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -59,13 +55,30 @@ export default function Hero() {
         if (watermarkRef.current) {
           gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
           gsap.to(watermarkRef.current, {
-            y: isMobile ? 55 : 130,
+            y: isMobile ? 60 : 160,
+            scale: isMobile ? 1.04 : 1.08,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: true,
+              scrub: 0.6,
+            },
+          });
+        }
+
+        // Gentle depth parallax on the OSMIS wordmark as you scroll down (ALWAYS visible on load)
+        if (titleRevealRef.current) {
+          gsap.set(titleRevealRef.current, { clearProps: 'clipPath,opacity' });
+          gsap.to(titleRevealRef.current, {
+            y: isMobile ? -22 : -48,
+            scale: isMobile ? 0.97 : 0.94,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6,
             },
           });
         }
@@ -88,40 +101,10 @@ export default function Hero() {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: true,
+              scrub: 0.6,
             },
           });
         });
-
-        // OSMIS wordmark bottom-up mask reveal (separate inner wrapper so CSS float stays intact)
-        if (titleRevealRef.current) {
-          const playReveal = () => {
-            if (revealPlayed || !titleRevealRef.current) return;
-            revealPlayed = true;
-            if (fallbackTimer) clearTimeout(fallbackTimer);
-            gsap.to(titleRevealRef.current, {
-              clipPath: 'inset(0% 0% 0% 0%)',
-              y: 0,
-              opacity: 1,
-              duration: isMobile ? 0.85 : 1.15,
-              ease: 'expo.out',
-            });
-          };
-
-          gsap.set(titleRevealRef.current, {
-            clipPath: 'inset(100% 0% 0% 0%)',
-            y: isMobile ? 18 : 28,
-            opacity: 0.001,
-          });
-
-          if (window.__osmisPreloaderDone) {
-            playReveal();
-          } else {
-            onPreloaderDone = () => playReveal();
-            window.addEventListener('osmis:preloader-done', onPreloaderDone, { once: true });
-            fallbackTimer = setTimeout(playReveal, 2500);
-          }
-        }
       };
 
       mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
@@ -134,10 +117,6 @@ export default function Hero() {
     }, heroRef);
 
     return () => {
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-      if (onPreloaderDone) {
-        window.removeEventListener('osmis:preloader-done', onPreloaderDone);
-      }
       ctx.revert();
     };
   }, []);

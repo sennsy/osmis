@@ -8,7 +8,6 @@ import Footer from '../components/Footer';
 import MatraChat from '../components/MatraChat';
 import ImageProtection from '../components/ImageProtection';
 import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
-import Preloader from '../components/Preloader';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -70,7 +69,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false}>
           <LanguageProvider>
             <SmoothScrollProvider>
-              <Preloader />
               <ImageProtection />
               <div className="paper-texture"></div>
               <CustomCursor />

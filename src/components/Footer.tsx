@@ -344,7 +344,13 @@ export default function Footer() {
         statusText={`${t.craftedBy} IMMSZKYY (${t.sekben} ${language === 'ar' ? '٢٦-٢٧' : '26-27'})`}
         copyright={`© ${language === 'ar' ? '٢٠٢٦' : '2026'} ${t.osmisName} - ${t.orgNameLong}`}
         ctaLabel="Kembali ke Atas ↑"
-        onCtaClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onCtaClick={() => {
+          if (window.__lenis) {
+            window.__lenis.scrollTo(0, { duration: 1.25 });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
         hideTopSection={true}
         palette={
           isDark

@@ -22,7 +22,6 @@ export function useLenis() {
 declare global {
   interface Window {
     __lenis?: Lenis | null;
-    __osmisPreloaderDone?: boolean;
   }
 }
 
@@ -50,9 +49,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
 
     const instance = new Lenis({
-      duration: isMobile ? 0.9 : 1.15,
+      duration: isMobile ? 0.95 : 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 0.95,
       syncTouch: false,
       touchMultiplier: 1.5,
     });

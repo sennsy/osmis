@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Hero from '../components/Hero';
+import ScrollChoreography from '../components/ScrollChoreography';
 import { useLanguage } from '../components/LanguageProvider';
 import styles from './page.module.css';
 
@@ -118,6 +119,7 @@ export default function Home() {
 
   return (
     <div className={styles.page}>
+      <ScrollChoreography />
       <Hero />
       
       {/* Vision & Mission Section */}
