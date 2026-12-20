@@ -274,48 +274,6 @@ export default function HistoryTimeline() {
           <p className="mono-font">{t.archiveSubtitle}</p>
         </div>
 
-        <div
-          aria-label={language === 'ar' ? 'اختر الفترة' : language === 'en' ? 'Select Period' : 'Pilih Periode'}
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: '0.45rem',
-            maxWidth: '920px',
-            margin: '0 auto 1.25rem',
-            padding: '0 1rem',
-          }}
-        >
-          {periods.map((period: any, idx: number) => {
-            const isActive = idx === selectedIdx;
-            const yearLabel = language === 'ar' ? toArabicNumerals(period.year) : period.year;
-            return (
-              <button
-                key={period.year}
-                type="button"
-                onClick={() => setSelectedIdx(idx)}
-                className="mono-font"
-                aria-pressed={isActive}
-                style={{
-                  padding: '0.35rem 0.72rem',
-                  borderRadius: '999px',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  cursor: 'pointer',
-                  border: isActive ? '1px solid var(--osmis-green)' : '1px solid var(--border-color)',
-                  background: isActive ? 'var(--osmis-green)' : 'var(--card-bg)',
-                  color: isActive ? 'var(--bg-color)' : 'var(--text-color)',
-                  opacity: isActive ? 1 : 0.78,
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                {yearLabel}
-              </button>
-            );
-          })}
-        </div>
-
         <div className={styles.desktopTimeline}>
           <MatchboxCarousel
             items={matchboxItems}
