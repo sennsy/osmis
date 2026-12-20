@@ -1,6 +1,7 @@
 .section {
   padding: 8rem 0;
   position: relative;
+  overflow-x: clip;
 }
 
 .container {

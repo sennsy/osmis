@@ -328,6 +328,7 @@
   position: relative;
   background-color: transparent;
   text-align: center;
+  overflow-x: clip;
 }
 
 .featuresContainer {

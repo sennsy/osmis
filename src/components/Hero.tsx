@@ -38,6 +38,9 @@ export default function Hero() {
   const archWrapperRef = useRef<HTMLDivElement>(null);
   const titleRevealRef = useRef<HTMLDivElement>(null);
   const scrollBtnRef = useRef<HTMLButtonElement>(null);
+  const mouseFarRef = useRef<HTMLDivElement>(null);
+  const mouseMidRef = useRef<HTMLDivElement>(null);
+  const mouseNearRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -55,106 +58,234 @@ export default function Hero() {
       const setupHeroMotion = (isMobile: boolean) => {
         const isLite = Boolean(window.__osmisLowEnd) || isMobile;
 
-        // Watermark deep parallax sink + gentle rotation (preserve CSS translate(-50%, -50%) centering)
+        // ─── 1. IDLE SINE DRIFT (decorative words + division icon wrappers) ───
+        const idleWords = heroEl.querySelectorAll<HTMLElement>('[data-idle-word]');
+        idleWords.forEach((wordEl, idx) => {
+          const amp = isMobile ? 6 : 12;
+          gsap.to(wordEl, {
+            y: idx % 2 === 0 ? -amp : amp,
+            duration: 6.5 + (idx % 4) * 1.1,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            delay: idx * 0.4,
+            force3D: true,
+          });
+        });
+
+        const idleIcons = heroEl.querySelectorAll<HTMLElement>('[data-idle-icon]');
+        idleIcons.forEach((wrapEl, idx) => {
+          const amp = isMobile ? 4 : 9;
+          gsap.to(wrapEl, {
+            y: idx % 2 === 0 ? -amp : amp,
+            duration: 5.8 + (idx % 3) * 1.2,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            delay: idx * 0.35,
+            force3D: true,
+          });
+        });
+
+        // ─── 2. WATERMARK DEEP PARALLAX (FAR LAYER data-speed="0.65") ───
         if (watermarkRef.current) {
-          gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotate: 0, scale: 1, force3D: true });
+          gsap.set(watermarkRef.current, {
+            xPercent: -50,
+            yPercent: -50,
+            x: 0,
+            y: 0,
+            rotate: 0,
+            scale: 1,
+            force3D: true,
+          });
           gsap.to(watermarkRef.current, {
-            y: isMobile ? 72 : 200,
-            scale: isMobile ? 1.06 : 1.16,
-            rotate: isLite ? 4 : 14,
+            y: isMobile ? 120 : 280,
+            scale: isMobile ? 1.1 : 1.26,
+            rotate: isLite ? 5 : 18,
             force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: true,
+              scrub: 1,
+              onToggle: (self) => {
+                if (watermarkRef.current) {
+                  watermarkRef.current.style.willChange = self.isActive ? 'transform' : 'auto';
+                }
+              },
             },
           });
         }
 
-        // Arch portal gently recedes as Visi & Misi rises below
-        if (archWrapperRef.current) {
-          gsap.to(archWrapperRef.current, {
-            y: isMobile ? 24 : 70,
-            scale: isMobile ? 0.95 : 0.89,
-            opacity: 0.35,
+        // ─── 3. FLOATING DECORATIVE WORDS (3 DEPTH LAYERS: 0.65, 1.1, 1.65) ───
+        const floatWordScrubs = heroEl.querySelectorAll<HTMLElement>('[data-hero-word]');
+        const wordYDesktop = [-220, 260, -340, 310];
+        const wordXDesktop = [-120, 140, -160, 150];
+        const wordRotDesktop = [-14, 12, -16, 14];
+        const wordYMobile = [-110, 130, -150, 140];
+
+        floatWordScrubs.forEach((el, idx) => {
+          gsap.to(el, {
+            y: isMobile ? (wordYMobile[idx] ?? -100) : (wordYDesktop[idx] ?? -220),
+            x: isMobile ? 0 : (wordXDesktop[idx] ?? 0),
+            rotate: isLite ? 0 : (wordRotDesktop[idx] ?? 10),
+            opacity: 0.04,
             force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: true,
-            },
-          });
-        }
-
-        // OSMIS wordmark counter-drifts subtly for layered depth (ALWAYS 100% visible at scroll 0)
-        if (titleRevealRef.current) {
-          gsap.set(titleRevealRef.current, { clearProps: 'clipPath,opacity', force3D: true });
-          gsap.to(titleRevealRef.current, {
-            y: isMobile ? -22 : -62,
-            scale: isMobile ? 0.96 : 0.92,
-            force3D: true,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroEl,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
-            },
-          });
-        }
-
-        // 6 division icons fan outward horizontally + float vertically at different speeds (transform only)
-        const iconEls = heroEl.querySelectorAll<HTMLImageElement>('[data-hero-icon]');
-        const desktopX = [-54, -30, -10, 12, 32, 56];
-        const desktopY = [-64, 44, -46, 52, -68, 38];
-        const desktopRot = [-16, 12, -10, 15, -14, 11];
-        const mobileX = [-12, -4, 4, -4, 8, 12];
-        const mobileY = [-16, 12, -12, 14, -18, 10];
-        const mobileRot = [-5, 4, -3, 5, -4, 3];
-
-        iconEls.forEach((iconEl, idx) => {
-          gsap.to(iconEl, {
-            x: isMobile ? (mobileX[idx] ?? 0) : (desktopX[idx] ?? 0),
-            y: isMobile ? (mobileY[idx] ?? 10) : (desktopY[idx] ?? 30),
-            rotate: isLite ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 6),
-            force3D: true,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroEl,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
+              scrub: 1,
+              onToggle: (self) => {
+                el.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+              },
             },
           });
         });
 
-        // Scroll cue gracefully exits as user starts scrolling down
+        // ─── 4. ARCH PORTAL & OSMIS WORDMARK COUNTER-DRIFT ───
+        if (archWrapperRef.current) {
+          gsap.to(archWrapperRef.current, {
+            y: isMobile ? 42 : 115,
+            scale: isMobile ? 0.94 : 0.85,
+            opacity: 0.25,
+            force3D: true,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          });
+        }
+
+        if (titleRevealRef.current) {
+          gsap.set(titleRevealRef.current, { clearProps: 'clipPath,opacity', force3D: true });
+          gsap.to(titleRevealRef.current, {
+            y: isMobile ? -55 : -150,
+            scale: isMobile ? 0.94 : 0.88,
+            force3D: true,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          });
+        }
+
+        // ─── 5. SIX DIVISION ICONS SCATTER DRAMATICALLY (x/y ±300px, rotate ±25°, scale 0.8–1.2) ───
+        const iconEls = heroEl.querySelectorAll<HTMLElement>('[data-hero-icon]');
+        const desktopX = [-320, -205, -90, 95, 210, 325];
+        const desktopY = [-285, 220, -240, 260, -310, 210];
+        const desktopRot = [-25, 22, -19, 24, -22, 18];
+        const desktopScale = [1.2, 0.82, 1.14, 0.84, 1.22, 0.86];
+
+        const mobileX = [-95, -55, -22, 22, 58, 95];
+        const mobileY = [-115, 95, -105, 110, -125, 90];
+        const mobileRot = [-5, 4, -4, 5, -5, 4];
+
+        iconEls.forEach((iconEl, idx) => {
+          gsap.to(iconEl, {
+            x: isMobile ? (mobileX[idx] ?? 0) : (desktopX[idx] ?? 0),
+            y: isMobile ? (mobileY[idx] ?? 0) : (desktopY[idx] ?? 0),
+            rotate: isLite ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 18),
+            scale: isMobile ? 0.94 : (desktopScale[idx] ?? 1.1),
+            opacity: 0.12,
+            force3D: true,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1,
+              onToggle: (self) => {
+                iconEl.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+              },
+            },
+          });
+        });
+
+        // ─── 6. SCROLL CUE EXIT ───
         if (scrollBtnRef.current) {
           gsap.to(scrollBtnRef.current, {
-            y: 26,
+            y: 36,
             opacity: 0,
             force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
-              end: '35% top',
-              scrub: true,
+              end: '30% top',
+              scrub: 1,
             },
           });
+        }
+
+        // ─── 7. DESKTOP MOUSE PARALLAX (≤ 20px, disabled on mobile/touch) ───
+        if (!isMobile && !isLite) {
+          const farX = mouseFarRef.current
+            ? gsap.quickTo(mouseFarRef.current, 'x', { duration: 0.8, ease: 'power3.out' })
+            : null;
+          const farY = mouseFarRef.current
+            ? gsap.quickTo(mouseFarRef.current, 'y', { duration: 0.8, ease: 'power3.out' })
+            : null;
+          const midX = mouseMidRef.current
+            ? gsap.quickTo(mouseMidRef.current, 'x', { duration: 0.65, ease: 'power3.out' })
+            : null;
+          const midY = mouseMidRef.current
+            ? gsap.quickTo(mouseMidRef.current, 'y', { duration: 0.65, ease: 'power3.out' })
+            : null;
+          const nearX = mouseNearRef.current
+            ? gsap.quickTo(mouseNearRef.current, 'x', { duration: 0.5, ease: 'power3.out' })
+            : null;
+          const nearY = mouseNearRef.current
+            ? gsap.quickTo(mouseNearRef.current, 'y', { duration: 0.5, ease: 'power3.out' })
+            : null;
+
+          const handlePointerMove = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return;
+            const rect = heroEl.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+
+            farX?.(nx * 10);
+            farY?.(ny * 8);
+            midX?.(nx * -14);
+            midY?.(ny * -10);
+            nearX?.(nx * 20);
+            nearY?.(ny * 16);
+          };
+
+          const handlePointerLeave = () => {
+            farX?.(0);
+            farY?.(0);
+            midX?.(0);
+            midY?.(0);
+            nearX?.(0);
+            nearY?.(0);
+          };
+
+          heroEl.addEventListener('pointermove', handlePointerMove, { passive: true });
+          heroEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+
+          return () => {
+            heroEl.removeEventListener('pointermove', handlePointerMove);
+            heroEl.removeEventListener('pointerleave', handlePointerLeave);
+          };
         }
       };
 
       mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-        setupHeroMotion(false);
+        return setupHeroMotion(false);
       });
 
       mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-        setupHeroMotion(true);
+        return setupHeroMotion(true);
       });
     }, heroRef);
 
@@ -177,27 +308,107 @@ export default function Hero() {
   const estYear = language === 'ar' ? '٢٠١٧' : '2017';
   const periodLabel = language === 'ar' ? toArabicNumerals('26 — 27') : '26 — 27';
   const divisions = HERO_DIVISIONS;
+  const word1 = t.mottoWords?.[0]?.word || 'MEMBINA';
+  const word2 = t.mottoWords?.[1]?.word || 'MENJAGA';
+  const word3 = t.mottoWords?.[2]?.word || 'MENGABDI';
+  const word4 = t.values?.amanah || 'AMANAH';
 
   return (
     <section id="hero" ref={heroRef} className={styles.hero}>
-      {/* Background Watermark Layer (Static PNG logo — video disabled per no-video rule) */}
-      <img
-        ref={watermarkRef}
-        src="/logo_utama.png"
-        alt="Watermark OSMIS"
-        width={281}
-        height={300}
-        fetchPriority="high"
-        decoding="async"
+      {/* Far Depth Layer (data-speed 0.65): Watermark + subtle blurred ghost words */}
+      <div
+        ref={mouseFarRef}
+        className={`${styles.depthLayer} ${styles.depthLayerFar}`}
         aria-hidden="true"
-        className={styles.watermark}
-        draggable={false}
-        onContextMenu={(e) => e.preventDefault()}
-        style={{ opacity: isDark ? 0.08 : 0.12 }}
-      />
+      >
+        <img
+          ref={watermarkRef}
+          src="/logo_utama.png"
+          alt="Watermark OSMIS"
+          width={281}
+          height={300}
+          fetchPriority="high"
+          decoding="async"
+          aria-hidden="true"
+          data-speed="0.65"
+          data-speed-manual=""
+          className={styles.watermark}
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
+          style={{ opacity: isDark ? 0.08 : 0.12 }}
+        />
+
+        <span
+          className={`${styles.floatingWordWrap} ${styles.fwTopRight}`}
+          data-hero-word=""
+          data-speed="0.68"
+          data-speed-manual=""
+        >
+          <span
+            data-idle-word=""
+            className={`${styles.floatingWord} ${styles.floatingWordBlur}`}
+          >
+            {word2}
+          </span>
+        </span>
+      </div>
+
+      {/* Mid Depth Layer (data-speed 0.88–1.15): Floating outline words */}
+      <div
+        ref={mouseMidRef}
+        className={`${styles.depthLayer} ${styles.depthLayerMid}`}
+        aria-hidden="true"
+      >
+        <span
+          className={`${styles.floatingWordWrap} ${styles.fwTopLeft}`}
+          data-hero-word=""
+          data-speed="1.15"
+          data-speed-manual=""
+        >
+          <span
+            data-idle-word=""
+            className={`${styles.floatingWord} ${styles.floatingWordOutline}`}
+          >
+            {word1}
+          </span>
+        </span>
+
+        <span
+          className={`${styles.floatingWordWrap} ${styles.fwBottomLeft}`}
+          data-hero-word=""
+          data-speed="1.55"
+          data-speed-manual=""
+        >
+          <span
+            data-idle-word=""
+            className={styles.floatingWord}
+          >
+            {word3}
+          </span>
+        </span>
+
+        <span
+          className={`${styles.floatingWordWrap} ${styles.fwBottomRight}`}
+          data-hero-word=""
+          data-speed="1.7"
+          data-speed-manual=""
+        >
+          <span
+            data-idle-word=""
+            className={`${styles.floatingWord} ${styles.floatingWordOutline}`}
+          >
+            {word4}
+          </span>
+        </span>
+      </div>
 
       {/* Monumental Arch / Dome Gateway Portal */}
-      <div ref={archWrapperRef} className={styles.archWrapper}>
+      <div
+        ref={archWrapperRef}
+        data-speed="0.88"
+        data-speed-manual=""
+        className={styles.archWrapper}
+      >
         <div className={styles.archDome} aria-hidden="true">
           {/* Architectural 1px SVG Arch Frame (Outer & Inner Gateway Lines) */}
           <svg
@@ -259,7 +470,7 @@ export default function Hero() {
             className={styles.halftoneContainer}
             title="Sentuh atau klik tulisan OSMIS"
           >
-            <div ref={titleRevealRef}>
+            <div ref={titleRevealRef} data-speed="1.25" data-speed-manual="">
               <HalftoneWordmarkFooter
                 heroMode={true}
                 wordmark={t.osmisName || 'OSMIS'}
@@ -294,42 +505,53 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Division Icons Row (Kufic Calligraphy) below the Arch */}
-      <nav
-        className={styles.divisionLogos}
-        aria-label="Divisi OSMIS"
-      >
-        {divisions.map((div) => {
-          const translationKey = div.nameKey as keyof typeof t | undefined;
-          const label =
-            translationKey && typeof t[translationKey] === 'string'
-              ? (t[translationKey] as string)
-              : div.name;
-          return (
-            <button
-              key={div.id}
-              type="button"
-              className={styles.divLogoButton}
-              title={label}
-              aria-label={label}
-              onClick={() => scrollToSection('divisions')}
-            >
-              {div.icon && (
-                <img
-                  src={div.icon}
-                  alt={label}
-                  width={42}
-                  height={42}
-                  decoding="async"
-                  data-hero-icon=""
-                  className={styles.divLogo}
-                  draggable={false}
-                />
-              )}
-            </button>
-          );
-        })}
-      </nav>
+      {/* Near Depth Layer: Division Icons Row (Kufic Calligraphy) below the Arch */}
+      <div ref={mouseNearRef} style={{ position: 'relative', zIndex: 5 }}>
+        <nav
+          className={styles.divisionLogos}
+          aria-label="Divisi OSMIS"
+        >
+          {divisions.map((div, idx) => {
+            const translationKey = div.nameKey as keyof typeof t | undefined;
+            const label =
+              translationKey && typeof t[translationKey] === 'string'
+                ? (t[translationKey] as string)
+                : div.name;
+            const speeds = [1.7, 0.72, 1.5, 0.8, 1.75, 0.68];
+            return (
+              <span
+                key={div.id}
+                data-hero-icon=""
+                data-speed={speeds[idx] ?? 1.2}
+                data-speed-manual=""
+                className={styles.iconScrollWrap}
+              >
+                <span data-idle-icon="" className={styles.iconIdleWrap}>
+                  <button
+                    type="button"
+                    className={styles.divLogoButton}
+                    title={label}
+                    aria-label={label}
+                    onClick={() => scrollToSection('divisions')}
+                  >
+                    {div.icon && (
+                      <img
+                        src={div.icon}
+                        alt={label}
+                        width={42}
+                        height={42}
+                        decoding="async"
+                        className={styles.divLogo}
+                        draggable={false}
+                      />
+                    )}
+                  </button>
+                </span>
+              </span>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Scroll CTA: + [ GULIR KE BAWAH ] + */}
       <button

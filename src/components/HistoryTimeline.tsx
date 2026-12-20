@@ -1,11 +1,16 @@
 "use client";
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from './LanguageProvider';
 import { useOsmisData } from '../lib/storage';
 import styles from './HistoryTimeline.module.css';
 import { toArabicNumerals } from '../utils/arabicNumerals';
 import { MatchboxCarousel, type MatchboxItem } from './ui/matchbox-carousel';
+import { bindWordScatterReveal } from '../lib/scrollMotion';
+
+gsap.registerPlugin(ScrollTrigger);
 
 type StructureRow = { role: string; roleAr?: string; members: string[] };
 
@@ -36,10 +41,173 @@ export default function HistoryTimeline() {
   }, [periods]);
 
   const [selectedIdx, setSelectedIdx] = useState(defaultIdx);
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const yearBackdropRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSelectedIdx(defaultIdx);
   }, [defaultIdx]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const setupHistory = (isMobile: boolean) => {
+        const cleanups: Array<() => void> = [];
+
+        if (headingRef.current) {
+          const revert = bindWordScatterReveal(headingRef.current, isMobile, undefined, {
+            trigger: section,
+            start: 'top 92%',
+            end: isMobile ? 'top 52%' : 'top 38%',
+            seedOffset: 7,
+          });
+          if (revert) cleanups.push(revert);
+        }
+
+        const yearEl = yearBackdropRef.current;
+        const stageEl = stageRef.current;
+
+        if (!isMobile && yearEl && stageEl) {
+          // Desktop: brief pin with giant year & archive card moving in OPPOSITE directions
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: section,
+              start: 'top top+=30',
+              end: '+=85%',
+              pin: true,
+              pinSpacing: true,
+              anticipatePin: 1,
+              scrub: 1,
+            },
+          });
+
+          tl.fromTo(
+            yearEl,
+            { x: -240, y: -40, rotate: -4, opacity: 0.08, force3D: true },
+            { x: 240, y: 40, rotate: 4, opacity: 0.2, ease: 'none', force3D: true },
+            0
+          );
+
+          tl.fromTo(
+            stageEl,
+            { x: 140, y: 90, scale: 0.88, opacity: 0.65, force3D: true },
+            { x: 0, y: 0, scale: 1, opacity: 1, ease: 'power3.out', force3D: true },
+            0
+          );
+        } else {
+          if (yearEl) {
+            gsap.fromTo(
+              yearEl,
+              { x: -90, opacity: 0.08, force3D: true },
+              {
+                x: 90,
+                opacity: 0.16,
+                ease: 'none',
+                force3D: true,
+                scrollTrigger: {
+                  trigger: section,
+                  start: 'top 92%',
+                  end: 'bottom 20%',
+                  scrub: 1,
+                },
+              }
+            );
+          }
+          if (stageEl) {
+            gsap.fromTo(
+              stageEl,
+              { x: 40, y: 40, scale: 0.94, opacity: 0.72, force3D: true },
+              {
+                x: 0,
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                  trigger: stageEl,
+                  start: 'top 94%',
+                  end: 'top 42%',
+                  scrub: 1,
+                },
+              }
+            );
+          }
+        }
+
+        // 2026–2027 board photo: scale 0.7, tilt -6°, clip-path reveal & internal parallax
+        const photoBoxes = section.querySelectorAll<HTMLElement>('[data-board-photo]');
+        photoBoxes.forEach((box) => {
+          const innerImg = box.querySelector<HTMLImageElement>('img');
+          gsap.fromTo(
+            box,
+            {
+              scale: isMobile ? 0.86 : 0.7,
+              rotate: isMobile ? -2 : -6,
+              clipPath: 'inset(16% 12% 16% 12% round 16px)',
+              opacity: 0.45,
+              force3D: true,
+            },
+            {
+              scale: 1,
+              rotate: 0,
+              clipPath: 'inset(0% 0% 0% 0% round 10px)',
+              opacity: 1,
+              duration: 1.25,
+              ease: 'expo.out',
+              force3D: true,
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 80%',
+                end: 'top 25%',
+                scrub: 1,
+              },
+            }
+          );
+
+          if (innerImg) {
+            gsap.fromTo(
+              innerImg,
+              { scale: 1.2, y: isMobile ? -12 : -26, force3D: true },
+              {
+                scale: 1.04,
+                y: isMobile ? 12 : 26,
+                ease: 'none',
+                force3D: true,
+                scrollTrigger: {
+                  trigger: section,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: 1,
+                },
+              }
+            );
+          }
+        });
+
+        return () => {
+          cleanups.forEach((fn) => fn());
+        };
+      };
+
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => setupHistory(false));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => setupHistory(true));
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [periods.length, t.historyJourney]);
+
+  const activePeriodYear = useMemo(() => {
+    const p = periods[selectedIdx] || periods[defaultIdx];
+    const raw = p?.year || '2026-2027';
+    return language === 'ar' ? toArabicNumerals(raw) : raw;
+  }, [periods, selectedIdx, defaultIdx, language]);
 
   const matchboxItems: MatchboxItem[] = useMemo(() => {
     return periods.map((period: any, pIndex: number) => {
@@ -75,15 +243,8 @@ export default function HistoryTimeline() {
             {/* Khusus 2026-2027: foto dibuat penuh (full width tanpa sisa ruang hijau di kiri/kanan) */}
             {periodIs2627 && (
               <div
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  borderRadius: '10px',
-                  overflow: 'hidden',
-                  border: '1.5px solid rgba(22, 56, 40, 0.18)',
-                  flexShrink: 0,
-                  boxSizing: 'border-box',
-                }}
+                data-board-photo=""
+                className={styles.photoRevealBox}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -267,14 +428,23 @@ export default function HistoryTimeline() {
   }, [periods, language, t]);
 
   return (
-    <section id="history" className={styles.section}>
-      <div className={styles.outerWrap}>
+    <section ref={sectionRef} id="history" className={styles.section}>
+      {/* Giant opposing year watermark driven by pinned scrub */}
+      <div
+        ref={yearBackdropRef}
+        aria-hidden="true"
+        className={styles.giantYearBackdrop}
+      >
+        {activePeriodYear}
+      </div>
+
+      <div className={styles.outerWrap} style={{ position: 'relative', zIndex: 2 }}>
         <div className={styles.header}>
-          <h2 className="display-font">{t.historyJourney}</h2>
+          <h2 ref={headingRef} className="display-font">{t.historyJourney}</h2>
           <p className="mono-font">{t.archiveSubtitle}</p>
         </div>
 
-        <div className={styles.desktopTimeline}>
+        <div ref={stageRef} className={styles.desktopTimeline}>
           <MatchboxCarousel
             items={matchboxItems}
             defaultIndex={defaultIdx}

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import gsap from 'gsap';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useLanguage } from './LanguageProvider';
@@ -10,6 +11,7 @@ import styles from './OrganizationChart.module.css';
 import { getImageUrl } from '../utils/driveImages';
 import { toArabicNumerals } from '../utils/arabicNumerals';
 import { CoffeePourMenu, type CoffeeItem } from './ui/coffee-pour-menu';
+import { bindWordScatterReveal } from '../lib/scrollMotion';
 
 const PhotoModal = dynamic(() => import('./PhotoModal'), { ssr: false });
 
@@ -60,6 +62,30 @@ export default function OrganizationChart() {
     name: string;
     role: string;
   } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !headingRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      const bind = (isMobile: boolean) => {
+        if (!headingRef.current) return;
+        return bindWordScatterReveal(headingRef.current, isMobile, undefined, {
+          trigger: section,
+          start: 'top 92%',
+          end: isMobile ? 'top 52%' : 'top 38%',
+          seedOffset: 11,
+        }) || undefined;
+      };
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => bind(false));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => bind(true));
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [t.currentPeriod]);
 
   const activeLeader =
     modalLeaderIdx !== null ? organization.leadership[modalLeaderIdx] : null;
@@ -151,7 +177,7 @@ export default function OrganizationChart() {
   }, [organization.leadership, language, t]);
 
   return (
-    <section id="organization" className={styles.section}>
+    <section ref={sectionRef} id="organization" className={styles.section}>
       <div className={styles.container}>
         <div className={styles.header}>
           <div className={styles.headerTop}>
@@ -160,7 +186,7 @@ export default function OrganizationChart() {
             </span>
             <div className={styles.line}></div>
           </div>
-          <h2 className="display-font">{t.currentPeriod}</h2>
+          <h2 ref={headingRef} className="display-font">{t.currentPeriod}</h2>
           <h3 className="mono-font">{t.theCurrentGeneration}</h3>
           <p
             style={{

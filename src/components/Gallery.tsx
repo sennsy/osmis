@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from './LanguageProvider';
 import { useOsmisData } from '../lib/storage';
 import { toArabicNumerals } from '../utils/arabicNumerals';
@@ -12,8 +14,11 @@ import GlassFolder, {
   type ArtPreset,
   type FolderFile,
 } from './ui/glass-folder-cards';
+import { bindWordScatterReveal } from '../lib/scrollMotion';
 import { ArrowUpRight, FolderOpen } from 'lucide-react';
 import styles from './Gallery.module.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Lightbox = dynamic(() => import('./Lightbox'), { ssr: false });
 
@@ -33,6 +38,9 @@ export default function Gallery() {
     ids: string[];
     index: number;
   } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const checkTheme = () => {
@@ -121,11 +129,83 @@ export default function Gallery() {
         ? 'Hover to lean · Click folder to open · Click any photo for fullscreen'
         : 'Arahkan kursor untuk mengintip · Klik folder untuk membuka · Klik foto untuk layar penuh';
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const setupGallery = (isMobile: boolean) => {
+        const cleanups: Array<() => void> = [];
+
+        if (headingRef.current) {
+          const revert = bindWordScatterReveal(headingRef.current, isMobile, undefined, {
+            trigger: section,
+            start: 'top 92%',
+            end: isMobile ? 'top 52%' : 'top 38%',
+            seedOffset: 15,
+          });
+          if (revert) cleanups.push(revert);
+        }
+
+        const cells = section.querySelectorAll<HTMLElement>('[data-gallery-cell]');
+        cells.forEach((cell, idx) => {
+          const col = isMobile ? idx % 2 : idx % 3;
+          // Odd visual columns (0, 2 on desktop; 0 on mobile) move MUCH faster than even columns
+          const isFastCol = col % 2 === 0;
+          const startY = isMobile ? (isFastCol ? 84 : 38) : isFastCol ? 185 : 85;
+          const endY = isMobile ? (isFastCol ? -52 : -22) : isFastCol ? -140 : -55;
+          const startRot = isMobile ? (col === 0 ? -2 : 2) : [-6.5, 4.5, -5.5][col];
+          const exitX = isMobile ? 0 : [-120, 0, 120][col];
+          const exitRot = isMobile ? 0 : [-7, 0, 7][col];
+
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: cell,
+              start: 'top 98%',
+              end: 'bottom 8%',
+              scrub: 1,
+              onToggle: (self) => {
+                cell.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+              },
+            },
+          });
+
+          tl.fromTo(
+            cell,
+            { y: startY, rotate: startRot, scale: isMobile ? 0.94 : 0.89, force3D: true },
+            { y: 0, rotate: 0, scale: 1, duration: 0.48, ease: 'power3.out', force3D: true }
+          )
+            .to(cell, { y: endY * 0.4, duration: 0.24, ease: 'none', force3D: true })
+            .to(cell, {
+              x: exitX,
+              y: endY,
+              rotate: exitRot,
+              opacity: isMobile ? 0.92 : idx % 2 === 0 ? 0.62 : 0.9,
+              duration: 0.28,
+              ease: 'power2.in',
+              force3D: true,
+            });
+        });
+
+        return () => {
+          cleanups.forEach((fn) => fn());
+        };
+      };
+
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => setupGallery(false));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => setupGallery(true));
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [foldersData.length, t.archiveTitle]);
+
   return (
-    <section id="gallery" className={styles.section}>
+    <section ref={sectionRef} id="gallery" className={styles.section}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h2 className="display-font">{t.archiveTitle}</h2>
+          <h2 ref={headingRef} className="display-font">{t.archiveTitle}</h2>
           <p
             className="mono-font"
             style={{
@@ -140,9 +220,9 @@ export default function Gallery() {
         </div>
 
         {/* Glass Folder Cards Grid populated with Google Drive photos */}
-        <div className={styles.foldersGrid}>
+        <div ref={gridRef} className={styles.foldersGrid}>
           {foldersData.map((folder, idx) => (
-            <div key={folder.id} className={styles.folderCell}>
+            <div key={folder.id} data-gallery-cell="" className={styles.folderCell}>
               <GlassFolder
                 label={folder.displayName}
                 meta={folder.countStr}

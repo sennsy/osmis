@@ -146,6 +146,11 @@ const CSS =
   "font-family:" + FONT + ",ui-sans-serif,system-ui,sans-serif;container-type:inline-size;-webkit-tap-highlight-color:transparent}" +
   ".dsh-root *{box-sizing:border-box}" +
   ".dsh-bd{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;pointer-events:none}" +
+  ".dsh-giant-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;z-index:0}" +
+  ".dsh-giant{position:absolute;left:50%;top:50%;width:100%;text-align:center;transform:translate(-50%,-50%);visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:.88;white-space:nowrap}" +
+  ".dsh-giant-num{font-family:var(--font-display,serif);font-size:clamp(6rem,20vw,18rem);font-weight:800;font-style:italic;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--osmis-green,#2e5942)}" +
+  ".dsh-giant-name{font-family:var(--font-display,serif);font-size:clamp(2.4rem,8vw,6.8rem);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;color:var(--osmis-green,#2e5942);opacity:.72}" +
+  "@media (max-width:767px){.dsh-giant-num{font-size:clamp(4rem,22vw,7.5rem);-webkit-text-stroke:1.2px var(--osmis-green,#2e5942)}.dsh-giant-name{font-size:clamp(1.5rem,7.5vw,2.6rem)}.dsh-giant-layer{opacity:.65}}" +
   ".dsh-wash{position:absolute;inset:0;background:color-mix(in oklab,var(--color-background,#f8f6f0) 38%,transparent);pointer-events:none}" +
   ".dsh-dim{position:absolute;inset:0;background:var(--color-background,#f8f6f0);mix-blend-mode:multiply;opacity:.72;pointer-events:none}" +
   ".dsh-root:focus-visible{outline:2px solid var(--color-primary,#2e5942);outline-offset:-4px}" +
@@ -311,6 +316,7 @@ export function DishOrbitCarousel({
   const orbits = useRef([] as (HTMLDivElement | null)[])
   const heads = useRef([] as (HTMLDivElement | null)[])
   const bodies = useRef([] as (HTMLDivElement | null)[])
+  const giants = useRef([] as (HTMLDivElement | null)[])
   const arcRef = useRef(null as SVGPathElement | null)
   const arc = useRef({ a0: 0, a1: 0 })
   const shown = useRef(-1)
@@ -355,6 +361,7 @@ export function DishOrbitCarousel({
         t1: head && head.querySelector(".dsh-t1"),
         t2: head && head.querySelector(".dsh-t2"),
         body: bodies.current[i],
+        giant: giants.current[i],
       }
     }
     // Writes the band's path only; no layout is read.
@@ -367,9 +374,10 @@ export function DishOrbitCarousel({
     if (from === -1 || from === to || reducedRef.current) {
       for (let i = 0; i < n; i++) if (i !== to) {
         const p = parts(i)
-        gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0 })
+        gsap.set([p.orbit, p.head, p.body, p.giant], { autoAlpha: 0 })
       }
       gsap.set([b.orbit, b.head, b.body, b.eye], { autoAlpha: 1, rotation: 0, y: 0 })
+      if (b.giant) gsap.set(b.giant, { autoAlpha: 0.14, xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: 0 })
       gsap.set(b.t1, { clipPath: SHOW })
       gsap.set(b.t2, { clipPath: SHOW })
       arc.current.a0 = rest[0]
@@ -383,6 +391,18 @@ export function DishOrbitCarousel({
     const d = dirRef.current
     const tl = gsap.timeline({ onComplete: () => { tlRef.current = null } })
     tlRef.current = tl
+    // giant division number & name fly out/in with crossfade + translate + small rotate
+    if (a.giant) {
+      tl.to(a.giant, { autoAlpha: 0, x: -160 * d, y: -36, rotation: -5 * d, duration: 0.55, ease: "power2.in" }, 0)
+    }
+    if (b.giant) {
+      tl.fromTo(
+        b.giant,
+        { autoAlpha: 0, xPercent: -50, yPercent: -50, x: 160 * d, y: 42, rotation: 5 * d },
+        { autoAlpha: 0.14, xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: 0, duration: 0.9, ease: "power3.out" },
+        0.22
+      )
+    }
     // plate: out over the top on the orbit, the next one swings in from the far side
     tl.to(a.orbit, { rotation: SWING * d, duration: 0.62, ease: "power2.in" }, 0)
       .set(a.orbit, { autoAlpha: 0, rotation: 0 }, 0.62)
@@ -406,6 +426,49 @@ export function DishOrbitCarousel({
     if (arcRef.current) tl.to(arcRef.current, { fill: tint, duration: 1.1, ease: "power1.inOut" }, 0.1)
     shown.current = to
   }, [index, n, dishes])
+
+  // Staggered one-by-one entrance for the division icons strip when #divisions enters viewport
+  useEffect(() => {
+    const root = rootRef.current
+    const track = trackRef.current
+    if (!root || !track) return
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia()
+      const setupStripEnter = (isMobile: boolean) => {
+        const thumbs = root.querySelectorAll<HTMLElement>(".dsh-strip .dsh-th")
+        if (!thumbs.length) return
+        gsap.fromTo(
+          thumbs,
+          {
+            y: isMobile ? 28 : 54,
+            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -8 : 8),
+            opacity: 0,
+            force3D: true,
+          },
+          {
+            y: 0,
+            rotate: 0,
+            opacity: 1,
+            duration: 1.0,
+            stagger: 0.08,
+            ease: "expo.out",
+            force3D: true,
+            scrollTrigger: {
+              trigger: track,
+              start: "top 82%",
+              toggleActions: "play none none none",
+              once: true,
+            },
+          }
+        )
+      }
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => setupStripEnter(false))
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => setupStripEnter(true))
+    }, rootRef)
+
+    return () => ctx.revert()
+  }, [n])
 
   useEffect(() => () => { tlRef.current?.kill() }, [])
 
@@ -509,9 +572,23 @@ export function DishOrbitCarousel({
       <style>
         {(fontSrc ? "@font-face{font-family:" + FONT + ";src:url(" + fontSrc + ") format('woff2');font-weight:100 900;font-display:swap}" : "") + CSS}
       </style>
-      {backdrop ? <img className="dsh-bd" src={backdrop} alt="" width={1200} height={900} /> : null}
+      {backdrop ? <img className="dsh-bd" src={backdrop} alt="" width={1200} height={900} loading="lazy" decoding="async" /> : null}
       {backdrop ? <div className="dsh-dim" /> : null}
       {backdrop ? <div className="dsh-wash" /> : null}
+
+      {/* Giant flying division number & name watermark behind stage */}
+      <div className="dsh-giant-layer" aria-hidden="true">
+        {dishes.map((d, i) => (
+          <div
+            key={`giant-${i}`}
+            ref={(el) => { giants.current[i] = el }}
+            className="dsh-giant"
+          >
+            <span className="dsh-giant-num">{d.badgeLabel ?? String(i + 1).padStart(2, "0")}</span>
+            <span className="dsh-giant-name">{d.label ?? d.title}</span>
+          </div>
+        ))}
+      </div>
 
       <div className="dsh-canvas">
         <svg className="dsh-arc" viewBox="0 0 960 520" aria-hidden="true">

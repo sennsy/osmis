@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Hero from '../components/Hero';
 import ScrollChoreography from '../components/ScrollChoreography';
 import ScrollMarquee from '../components/ScrollMarquee';
 import { useLanguage } from '../components/LanguageProvider';
+import { bindWordScatterReveal } from '../lib/scrollMotion';
 import styles from './page.module.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 import { Camera, Sparkles, Gamepad2, Languages, Film } from 'lucide-react';
 import type { DotTileData } from '../components/ui/dot-tiles';
@@ -22,6 +27,8 @@ export default function Home() {
   const { t } = useLanguage();
   const [isGameModalOpen, setIsGameModalOpen] = useState(false);
   const [tileColumns, setTileColumns] = useState(3);
+  const featuresSectionRef = useRef<HTMLElement>(null);
+  const featuresHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const updateCols = () => {
@@ -33,6 +40,39 @@ export default function Home() {
     window.addEventListener('resize', updateCols, { passive: true });
     return () => window.removeEventListener('resize', updateCols);
   }, []);
+
+  useEffect(() => {
+    const sectionEl = featuresSectionRef.current;
+    const headingEl = featuresHeadingRef.current;
+    if (!sectionEl || !headingEl) return;
+
+    const cleanups: Array<() => void> = [];
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const bind = (isMobile: boolean) => {
+        const revertHeading = bindWordScatterReveal(headingEl, isMobile, undefined, {
+          trigger: sectionEl,
+          start: 'top 92%',
+          end: 'top 44%',
+          seedOffset: 17,
+        });
+        if (revertHeading) cleanups.push(revertHeading);
+
+        return () => {
+          cleanups.splice(0).forEach((fn) => fn());
+        };
+      };
+
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => bind(false));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => bind(true));
+    }, featuresSectionRef);
+
+    return () => {
+      cleanups.splice(0).forEach((fn) => fn());
+      ctx.revert();
+    };
+  }, [t.featuresTitle]);
 
   const featureTiles: DotTileData[] = [
     {
@@ -122,6 +162,40 @@ export default function Home() {
     <div className={styles.page}>
       <ScrollChoreography />
       <Hero />
+
+      <ScrollMarquee
+        variant="giant"
+        rows={[
+          {
+            direction: 'left',
+            style: 'mixed',
+            items: [
+              t.osmisName || 'OSMIS',
+              t.mottoWords?.[0]?.word || 'MEMBINA',
+              t.mottoWords?.[1]?.word || 'MENJAGA',
+              t.mottoWords?.[2]?.word || 'MENGABDI',
+            ],
+          },
+          {
+            direction: 'right',
+            style: 'outline',
+            items: [
+              t.values?.amanah || 'AMANAH',
+              t.values?.disiplin || 'DISIPLIN',
+              t.values?.khidmah || 'KHIDMAH',
+              t.values?.ukhuwah || 'UKHUWAH',
+            ],
+          },
+          {
+            direction: 'left',
+            style: 'mixed',
+            items: [
+              "AL-QUR'AN & AS-SUNNAH",
+              'SANTUN & SOPAN',
+            ],
+          },
+        ]}
+      />
       
       {/* Vision & Mission Section */}
       <section id="introduction">
@@ -173,10 +247,10 @@ export default function Home() {
       />
 
       {/* Features Section — DotTiles */} 
-      <section id="features" className={styles.featuresSection}>
+      <section id="features" ref={featuresSectionRef} className={styles.featuresSection}>
         <div className={styles.featuresContainer}>
           <div className={styles.featuresHeader}>
-            <h2 className="display-font">{t.featuresTitle}</h2>
+            <h2 ref={featuresHeadingRef} className="display-font">{t.featuresTitle}</h2>
             <p className="mono-font">{t.featuresSubtitle}</p>
           </div>
 
@@ -187,6 +261,7 @@ export default function Home() {
               tileColor="#0b1f16"
               dotColor="#f7f4eb"
               stagger={95}
+              scrollReveal
             />
           </div>
         </div>

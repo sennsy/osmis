@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { bindDataSpeedElements } from '../lib/scrollMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,7 +55,7 @@ export default function ScrollChoreography() {
     const spied = new WeakSet<Element>();
     const activeTriggers: ScrollTrigger[] = [];
     let boundSectionsCount = 0;
-    const TOTAL_SECTIONS = 7; // introduction, history, organization, divisions, gallery, features, footer
+    const TOTAL_SECTIONS = 2; // organization (line/h3/showcase) & gallery (loadMore)
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -79,6 +80,10 @@ export default function ScrollChoreography() {
       const bindAllSections = (isMobile: boolean): boolean => {
         const isLite = Boolean(window.__osmisLowEnd) || isMobile;
         let newlyBound = false;
+
+        if (bindDataSpeedElements(document, isMobile, wired, activeTriggers) > 0) {
+          newlyBound = true;
+        }
 
         bindChapterSpy();
 
@@ -113,138 +118,8 @@ export default function ScrollChoreography() {
           if (tween.scrollTrigger) activeTriggers.push(tween.scrollTrigger);
         }
 
-        // 1. Visi & Misi (#introduction) — opposing vertical card parallax + subtle tilt
-        const introSection = document.getElementById('introduction');
-        const introCards = introSection?.querySelectorAll('.ps3-card');
-        if (introSection && introCards && introCards.length > 0 && !wired.has(introSection)) {
-          wired.add(introSection);
-          boundSectionsCount++;
-          newlyBound = true;
-
-          const introHeader = introSection.querySelector('.ps3-header');
-          if (introHeader) {
-            const t = gsap.fromTo(
-              introHeader,
-              { y: isMobile ? 22 : 52, x: isLite ? 0 : -16 },
-              {
-                y: isMobile ? -8 : -22,
-                x: isLite ? 0 : 12,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: introSection,
-                  start: 'top 95%',
-                  end: 'bottom 20%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-
-          const ps3Cards = introSection.querySelectorAll('.ps3-card');
-          ps3Cards.forEach((card, idx) => {
-            const startY = isMobile ? (idx === 0 ? 14 : 26) : idx === 0 ? 44 : 82;
-            const endY = isMobile ? (idx === 0 ? -8 : -14) : idx === 0 ? -24 : -44;
-            const t = gsap.fromTo(
-              card,
-              { y: startY, rotate: isLite ? 0 : idx === 0 ? -0.7 : 0.9 },
-              {
-                y: endY,
-                rotate: isLite ? 0 : idx === 0 ? 0.3 : -0.4,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: introSection,
-                  start: 'top 92%',
-                  end: 'bottom 15%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          });
-        }
-
-        // 2. Perjalanan OSMIS (#history) — GPU scale/lift & opposing heading drift
-        const historySection = document.getElementById('history');
-        if (
-          historySection &&
-          historySection.querySelector('[class*="desktopTimeline"]') &&
-          !wired.has(historySection)
-        ) {
-          wired.add(historySection);
-          boundSectionsCount++;
-          newlyBound = true;
-
-          const historyHeader = historySection.querySelector('[class*="header"]');
-          const h2 = historyHeader?.querySelector('h2');
-          const p = historyHeader?.querySelector('p');
-
-          if (h2) {
-            const t = gsap.fromTo(
-              h2,
-              { x: isLite ? 0 : -34, y: isMobile ? 16 : 34 },
-              {
-                x: 0,
-                y: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: historySection,
-                  start: 'top 95%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-
-          if (p) {
-            const t = gsap.fromTo(
-              p,
-              { x: isLite ? 0 : 34, y: isMobile ? 12 : 24 },
-              {
-                x: 0,
-                y: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: historySection,
-                  start: 'top 95%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-
-          const timelineStage = historySection.querySelector('[class*="desktopTimeline"]');
-          if (timelineStage) {
-            const t = gsap.fromTo(
-              timelineStage,
-              { y: isMobile ? 28 : 64, scale: isMobile ? 0.96 : 0.92, opacity: 0.72 },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: timelineStage,
-                  start: 'top 96%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-        }
-
-        // 3. Struktur Organisasi 2026–2027 (#organization) — rule draw + split-drift heading + showcase zoom
+        // 1. Struktur Organisasi 2026–2027 (#organization) — rule draw + subtitle drift + showcase settle
+        // (h2 word-scatter reveal is owned by OrganizationChart.tsx)
         const orgSection = document.getElementById('organization');
         if (
           orgSection &&
@@ -276,28 +151,7 @@ export default function ScrollChoreography() {
           }
 
           const orgHeader = orgSection.querySelector('[class*="container"] > [class*="header"]');
-          const orgH2 = orgHeader?.querySelector('h2');
           const orgH3 = orgHeader?.querySelector('h3');
-
-          if (orgH2) {
-            const t = gsap.fromTo(
-              orgH2,
-              { x: isLite ? 0 : -42, y: isMobile ? 16 : 36 },
-              {
-                x: 0,
-                y: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: orgSection,
-                  start: 'top 95%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
 
           if (orgH3) {
             const t = gsap.fromTo(
@@ -343,217 +197,27 @@ export default function ScrollChoreography() {
           }
         }
 
-        // 4. Divisi (#divisions) — GPU lens zoom-in and exit recede
-        const divSection = document.getElementById('divisions');
-        if (divSection && !wired.has(divSection)) {
-          wired.add(divSection);
-          boundSectionsCount++;
-          newlyBound = true;
-
-          const divStage = divSection.firstElementChild;
-          if (divStage) {
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: divSection,
-                start: 'top 96%',
-                end: 'bottom 8%',
-                scrub: true,
-              },
-            });
-            tl.fromTo(
-              divStage,
-              { scale: isMobile ? 0.96 : 0.92, y: isMobile ? 20 : 48 },
-              { scale: 1, y: 0, duration: 0.4, force3D: true, ease: 'none' }
-            )
-              .to(divStage, { scale: 1, y: 0, duration: 0.3, force3D: true, ease: 'none' })
-              .to(divStage, { scale: isMobile ? 0.975 : 0.95, y: isMobile ? -12 : -28, duration: 0.3, force3D: true, ease: 'none' });
-            if (tl.scrollTrigger) activeTriggers.push(tl.scrollTrigger);
-          }
-        }
-
-        // 5. Galeri (#gallery) — multi-column opposing parallax wave with whisper of fan tilt
+        // 2. Galeri (#gallery) — loadMore button subtle settle only
+        // (h2 word-scatter and per-column folder flights are owned by Gallery.tsx)
         const gallerySection = document.getElementById('gallery');
-        if (
-          gallerySection &&
-          gallerySection.querySelectorAll('[class*="folderCell"]').length > 0 &&
-          !wired.has(gallerySection)
-        ) {
+        const loadMore = gallerySection?.querySelector('[class*="loadMoreContainer"]');
+        if (gallerySection && loadMore && !wired.has(gallerySection)) {
           wired.add(gallerySection);
           boundSectionsCount++;
           newlyBound = true;
 
-          const galHeader = gallerySection.querySelector('[class*="header"]');
-          const galH2 = galHeader?.querySelector('h2');
-          if (galH2) {
-            const t = gsap.fromTo(
-              galH2,
-              { x: isLite ? 0 : -28, y: isMobile ? 16 : 36 },
-              {
-                x: 0,
-                y: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: gallerySection,
-                  start: 'top 95%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-
-          const folderCells = gallerySection.querySelectorAll('[class*="folderCell"]');
-          folderCells.forEach((cell, idx) => {
-            const desktopStart = [64, 104, 46][idx % 3];
-            const desktopEnd = [-14, -26, -8][idx % 3];
-            const desktopTilt = [-1.4, 0, 1.4][idx % 3];
-            const mobileStart = [24, 38][idx % 2];
-            const mobileEnd = [-6, -10][idx % 2];
-            const t = gsap.fromTo(
-              cell,
-              {
-                y: isMobile ? mobileStart : desktopStart,
-                scale: isMobile ? 0.96 : 0.93,
-                rotate: isLite ? 0 : desktopTilt,
-              },
-              {
-                y: isMobile ? mobileEnd : desktopEnd,
-                scale: 1,
-                rotate: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: cell,
-                  start: 'top 98%',
-                  end: 'bottom 18%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          });
-
-          const loadMore = gallerySection.querySelector('[class*="loadMoreContainer"]');
-          if (loadMore) {
-            const t = gsap.fromTo(
-              loadMore,
-              { y: isMobile ? 16 : 36, scale: 0.95 },
-              {
-                y: 0,
-                scale: 1,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: loadMore,
-                  start: 'top 96%',
-                  end: 'top 62%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-        }
-
-        // 6. Fitur (#features) — split-drift header + GPU grid scale settle
-        const featuresSection = document.getElementById('features');
-        if (
-          featuresSection &&
-          featuresSection.querySelector('[class*="featuresGridWrapper"]')?.firstElementChild &&
-          !wired.has(featuresSection)
-        ) {
-          wired.add(featuresSection);
-          boundSectionsCount++;
-          newlyBound = true;
-
-          const featHeader = featuresSection.querySelector('[class*="featuresHeader"]');
-          const featH2 = featHeader?.querySelector('h2');
-          const featP = featHeader?.querySelector('p');
-
-          if (featH2) {
-            const t = gsap.fromTo(
-              featH2,
-              { x: isLite ? 0 : -34, y: isMobile ? 16 : 34 },
-              {
-                x: 0,
-                y: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: featuresSection,
-                  start: 'top 95%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-
-          if (featP) {
-            const t = gsap.fromTo(
-              featP,
-              { x: isLite ? 0 : 34, y: isMobile ? 12 : 22 },
-              {
-                x: 0,
-                y: 0,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: featuresSection,
-                  start: 'top 95%',
-                  end: 'top 38%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-
-          const featGrid = featuresSection.querySelector('[class*="featuresGridWrapper"]');
-          if (featGrid) {
-            const t = gsap.fromTo(
-              featGrid,
-              { y: isMobile ? 24 : 54, scale: isMobile ? 0.965 : 0.93, opacity: 0.72 },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                force3D: true,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: featGrid,
-                  start: 'top 96%',
-                  end: 'top 44%',
-                  scrub: true,
-                },
-              }
-            );
-            if (t.scrollTrigger) activeTriggers.push(t.scrollTrigger);
-          }
-        }
-
-        // 7. Footer — GPU upward uncover
-        const footerEl = document.querySelector('.osmis-doodle-footer');
-        if (footerEl && !wired.has(footerEl)) {
-          wired.add(footerEl);
-          boundSectionsCount++;
-          newlyBound = true;
-
           const t = gsap.fromTo(
-            footerEl,
-            { y: isMobile ? 22 : 54, scale: isMobile ? 0.985 : 0.955 },
+            loadMore,
+            { y: isMobile ? 16 : 36, scale: 0.95 },
             {
               y: 0,
               scale: 1,
               force3D: true,
               ease: 'none',
               scrollTrigger: {
-                trigger: footerEl,
-                start: 'top 98%',
-                end: 'top 52%',
+                trigger: loadMore,
+                start: 'top 96%',
+                end: 'top 62%',
                 scrub: true,
               },
             }

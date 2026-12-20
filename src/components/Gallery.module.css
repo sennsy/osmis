@@ -3,7 +3,7 @@
   padding: 8rem 0;
   background-color: var(--bg-color);
   border-top: 1px dashed var(--border-color);
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .container {

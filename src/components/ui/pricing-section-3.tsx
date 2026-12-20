@@ -2,15 +2,21 @@
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { TimelineContent } from "@/components/ui/timeline-animation";
-import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
 import { cn } from "@/lib/utils";
 import { CheckCheck } from "lucide-react";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/components/LanguageProvider";
+import { bindWordScatterReveal } from "@/lib/scrollMotion";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function PricingSection4() {
   const { t, language } = useLanguage();
   const pricingRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const revealVariants = {
     visible: (i: number) => ({
@@ -166,6 +172,152 @@ export default function PricingSection4() {
   const activeCopy = copy[language] || copy.id;
   const plans = activeCopy.cards;
 
+  useEffect(() => {
+    const root = pricingRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const setupIntro = (isMobile: boolean) => {
+        const cleanups: Array<() => void> = [];
+
+        // 1. Word scatter reveal on section heading
+        if (headingRef.current) {
+          const revertHeading = bindWordScatterReveal(headingRef.current, isMobile, undefined, {
+            trigger: root,
+            start: 'top 92%',
+            end: isMobile ? 'top 52%' : 'top 38%',
+            seedOffset: 3,
+          });
+          if (revertHeading) cleanups.push(revertHeading);
+        }
+
+        // 2. Idle sine drift on floating decorative words around Visi
+        const idleWords = root.querySelectorAll<HTMLElement>('[data-visi-idle]');
+        idleWords.forEach((el, idx) => {
+          const amp = isMobile ? 6 : 12;
+          gsap.to(el, {
+            y: idx % 2 === 0 ? -amp : amp,
+            duration: 6.8 + (idx % 3) * 1.4,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+            delay: idx * 0.5,
+            force3D: true,
+          });
+        });
+
+        // 3. Pinned scrub on desktop: 3 mission points fly in alternately from different directions
+        const cards = root.querySelectorAll<HTMLElement>('.ps3-card-wrapper');
+        const missionItems = root.querySelectorAll<HTMLElement>('[data-mission-item]');
+        const sectionEl = root.closest('#introduction') as HTMLElement | null;
+
+        if (!isMobile && sectionEl && cards.length >= 2) {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top top+=40',
+              end: '+=95%',
+              pin: true,
+              pinSpacing: true,
+              anticipatePin: 1,
+              scrub: 1,
+            },
+          });
+
+          tl.fromTo(
+            cards[0],
+            { x: -64, y: 72, rotate: -3.2, opacity: 0.25, force3D: true },
+            { x: 0, y: 0, rotate: 0, opacity: 1, duration: 0.4, ease: 'power3.out', force3D: true },
+            0
+          );
+
+          tl.fromTo(
+            cards[1],
+            { x: 64, y: 96, rotate: 3.2, opacity: 0.25, force3D: true },
+            { x: 0, y: 0, rotate: 0, opacity: 1, duration: 0.45, ease: 'power3.out', force3D: true },
+            0.06
+          );
+
+          const missionFrom = [
+            { x: -190, y: 40, rotate: -6 },
+            { x: 190, y: 60, rotate: 6 },
+            { x: -90, y: 120, rotate: -5 },
+          ];
+
+          missionItems.forEach((item, idx) => {
+            const vec = missionFrom[idx % missionFrom.length];
+            tl.fromTo(
+              item,
+              { x: vec.x, y: vec.y, rotate: vec.rotate, opacity: 0, force3D: true },
+              {
+                x: 0,
+                y: 0,
+                rotate: 0,
+                opacity: 1,
+                duration: 0.32,
+                ease: 'expo.out',
+                force3D: true,
+              },
+              0.22 + idx * 0.18
+            );
+          });
+        } else {
+          // Mobile: unpinned, halved amplitude, zero large rotations
+          cards.forEach((card, idx) => {
+            gsap.fromTo(
+              card,
+              { y: idx === 0 ? 36 : 56, opacity: 0.3, force3D: true },
+              {
+                y: 0,
+                opacity: 1,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                  trigger: card,
+                  start: 'top 92%',
+                  end: 'top 52%',
+                  scrub: 1,
+                },
+              }
+            );
+          });
+
+          missionItems.forEach((item, idx) => {
+            const dir = idx % 2 === 0 ? -48 : 48;
+            gsap.fromTo(
+              item,
+              { x: dir, y: 36, opacity: 0, force3D: true },
+              {
+                x: 0,
+                y: 0,
+                opacity: 1,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                  trigger: item,
+                  start: 'top 96%',
+                  end: 'top 64%',
+                  scrub: 1,
+                },
+              }
+            );
+          });
+        }
+
+        return () => {
+          cleanups.forEach((fn) => fn());
+        };
+      };
+
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => setupIntro(false));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => setupIntro(true));
+    }, pricingRef);
+
+    return () => ctx.revert();
+  }, [activeCopy.heading]);
+
   return (
     <div
       className="ps3-root px-4 pt-20 max-w-7xl mx-auto relative"
@@ -177,6 +329,49 @@ export default function PricingSection4() {
           margin: 0 auto;
           padding: 5.5rem 1.5rem 5rem;
           position: relative;
+          overflow-x: clip;
+        }
+        .ps3-float-layer {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          user-select: none;
+          overflow-x: clip;
+          z-index: 0;
+        }
+        .ps3-float-word {
+          position: absolute;
+          font-family: var(--font-display);
+          font-weight: 800;
+          font-style: italic;
+          text-transform: uppercase;
+          line-height: 1;
+          white-space: nowrap;
+          color: transparent;
+          -webkit-text-stroke: 1.5px var(--osmis-green);
+          opacity: 0.16;
+        }
+        .ps3-float-word-1 {
+          top: 5%;
+          right: -2%;
+          font-size: clamp(2.8rem, 7vw, 6.2rem);
+        }
+        .ps3-float-word-2 {
+          bottom: 8%;
+          left: -3%;
+          font-size: clamp(2.4rem, 6vw, 5.2rem);
+          color: var(--osmis-green);
+          -webkit-text-stroke: 0;
+          opacity: 0.12;
+        }
+        @media (max-width: 767px) {
+          .ps3-float-word-2 {
+            display: none;
+          }
+          .ps3-float-word-1 {
+            font-size: clamp(1.9rem, 7vw, 2.8rem);
+            opacity: 0.13;
+          }
         }
         .ps3-header {
           display: flex;
@@ -498,24 +693,24 @@ export default function PricingSection4() {
         }
       `}</style>
 
-      <article className="ps3-header flex sm:flex-row flex-col sm:pb-0 pb-4 sm:items-center items-start justify-between">
+      {/* Subtle decorative floating words from existing site text */}
+      <div className="ps3-float-layer" aria-hidden="true">
+        <span className="ps3-float-word ps3-float-word-1" data-speed="0.72">
+          <span data-visi-idle="" style={{ display: 'inline-block' }}>
+            {t.values?.amanah || 'AMANAH'}
+          </span>
+        </span>
+        <span className="ps3-float-word ps3-float-word-2" data-speed="1.55">
+          <span data-visi-idle="" style={{ display: 'inline-block' }}>
+            {t.values?.ukhuwah || 'UKHUWAH'}
+          </span>
+        </span>
+      </div>
+
+      <article className="ps3-header flex sm:flex-row flex-col sm:pb-0 pb-4 sm:items-center items-start justify-between" style={{ position: 'relative', zIndex: 2 }}>
         <div className="ps3-header-text text-left mb-6">
-          <h2 className="ps3-heading text-4xl font-medium leading-[130%] text-gray-900 mb-4">
-            <VerticalCutReveal
-              splitBy="words"
-              staggerDuration={0.15}
-              staggerFrom="first"
-              reverse={true}
-              containerClassName="justify-start"
-              transition={{
-                type: "spring",
-                stiffness: 250,
-                damping: 40,
-                delay: 0,
-              }}
-            >
-              {activeCopy.heading}
-            </VerticalCutReveal>
+          <h2 ref={headingRef} className="ps3-heading text-4xl font-medium leading-[130%] text-gray-900 mb-4">
+            {activeCopy.heading}
           </h2>
 
           <TimelineContent
@@ -530,20 +725,14 @@ export default function PricingSection4() {
         </div>
       </article>
 
-      <TimelineContent
-        as="div"
-        animationNum={1}
-        timelineRef={pricingRef}
-        customVariants={revealVariants}
+      <div
+        ref={gridRef}
+        style={{ position: 'relative', zIndex: 2 }}
         className="ps3-grid grid grid-cols-2 gap-4 mx-auto bg-gradient-to-b from-neutral-100 to-neutral-200 sm:p-3 rounded-lg"
       >
         {plans.map((plan, index) => (
-          <TimelineContent
-            as="div"
+          <div
             key={`${plan.name}-${index}`}
-            animationNum={index + 2}
-            timelineRef={pricingRef}
-            customVariants={revealVariants}
             className="ps3-card-wrapper"
           >
             <Card
@@ -579,6 +768,7 @@ export default function PricingSection4() {
                     {plan.includes.slice(1).map((feature, featureIndex) => (
                       <li
                         key={featureIndex}
+                        data-mission-item={plan.popular ? featureIndex + 1 : undefined}
                         className="ps3-includes-item flex items-center"
                       >
                         <span
@@ -622,9 +812,9 @@ export default function PricingSection4() {
                 </button>
               </CardFooter>
             </Card>
-          </TimelineContent>
+          </div>
         ))}
-      </TimelineContent>
+      </div>
     </div>
   );
 }

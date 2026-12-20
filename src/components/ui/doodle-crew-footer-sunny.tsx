@@ -2,6 +2,11 @@
 
 import * as React from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SCROLL_MOTION_DEFAULTS } from "../../lib/scrollMotion";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface FooterLink {
   label: string;
@@ -199,6 +204,63 @@ export function DoodleCrewFooter({
     };
   }, []);
 
+  useEffect(() => {
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const bindLetters = (isMobile: boolean) => {
+        const nodes = Array.from(svgEl.querySelectorAll<SVGGElement>("[data-footer-letter]"));
+        if (nodes.length === 0) return;
+
+        const amp = isMobile ? SCROLL_MOTION_DEFAULTS.mobileAmplitude : 1;
+        const tween = gsap.fromTo(
+          nodes,
+          {
+            y: Math.round(140 * amp),
+            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -8 : 8),
+            opacity: 0,
+            transformOrigin: "50% 100%",
+            force3D: true,
+          },
+          {
+            y: 0,
+            rotate: 0,
+            opacity: 1,
+            duration: SCROLL_MOTION_DEFAULTS.revealDuration,
+            stagger: 0.08,
+            ease: "expo.out",
+            force3D: true,
+            scrollTrigger: {
+              trigger: svgEl,
+              start: "top 96%",
+              end: "top 46%",
+              scrub: SCROLL_MOTION_DEFAULTS.scrub,
+              invalidateOnRefresh: true,
+              onToggle: (self) => {
+                nodes.forEach((n) => {
+                  n.style.willChange = self.isActive ? "transform, opacity" : "auto";
+                });
+              },
+            },
+          }
+        );
+
+        return () => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        };
+      };
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => bindLetters(false));
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => bindLetters(true));
+    }, stageRef);
+
+    return () => ctx.revert();
+  }, [letters.length]);
+
   const pokeMember = (idx: number, clientX?: number, clientY?: number) => {
     setPokes((p) => ({ ...p, [idx]: (p[idx] ?? 0) + 1 }));
     setSpeaking((s) => {
@@ -276,7 +338,8 @@ export function DoodleCrewFooter({
         color: colors.ink,
         borderTop: `1px solid ${colors.rule}`,
         position: "relative",
-        overflow: "hidden",
+        overflowX: "clip",
+        overflowY: "hidden",
         width: "100%",
         userSelect: "none",
       }}
@@ -679,7 +742,7 @@ export function DoodleCrewFooter({
             {letters.map((ch, i) => {
               const cx = padX + slotW * (i + 0.5);
               return (
-                <g key={`${ch}-${i}`}>
+                <g key={`${ch}-${i}`} data-footer-letter="">
                   <ellipse
                     cx={cx}
                     cy={letterBaselineY + 6}

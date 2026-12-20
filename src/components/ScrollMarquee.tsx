@@ -2,31 +2,151 @@
 
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  computeVelocitySkew,
+  getLenisVelocity,
+  SCROLL_MOTION_DEFAULTS,
+} from '../lib/scrollMotion';
 
-interface ScrollMarqueeProps {
+gsap.registerPlugin(ScrollTrigger);
+
+export interface GiantMarqueeRow {
   items: string[];
   direction?: 'left' | 'right';
+  style?: 'solid' | 'outline' | 'mixed';
+}
+
+interface ScrollMarqueeProps {
+  items?: string[];
+  rows?: GiantMarqueeRow[];
+  direction?: 'left' | 'right';
   baseSpeed?: number;
-  variant?: 'mono' | 'editorial' | 'outline';
+  variant?: 'mono' | 'editorial' | 'outline' | 'giant';
 }
 
 /**
- * High-performance (60fps) full-bleed scroll-velocity marquee banner:
+ * High-performance (60fps) scroll-driven marquee inspired by noth.in:
  * - Reads shared Lenis velocity (zero layout/scrollY reads per frame)
- * - Writes direct translate3d transform (zero gsap.set allocation per tick)
- * - Pauses automatically via IntersectionObserver when scrolled off-screen
- * - Supports mono / editorial / outline typographic variants
+ * - Adds smooth velocity-based skewX (±6° desktop, ±3° mobile)
+ * - `variant="giant"` renders 2–3 colossal rows (clamp(4rem, 14vw, 14rem))
+ *   scrubbed directly by ScrollTrigger (`xPercent ±30%`, scrub: 1) in opposing directions
+ * - Strictly honors `prefers-reduced-motion` and pauses ticker when off-screen
  */
 export default function ScrollMarquee({
-  items,
+  items = [],
+  rows,
   direction = 'left',
   baseSpeed = 0.036,
   variant = 'mono',
 }: ScrollMarqueeProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rowSkewRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // ─── GIANT SCROLL-CONTROLLED MULTI-ROW MARQUEE ───
   useEffect(() => {
+    if (variant !== 'giant') return;
+    const root = rootRef.current;
+    if (!root || typeof window === 'undefined') return;
+
+    const activeRows = rows && rows.length > 0 ? rows : [{ items, direction, style: 'mixed' as const }];
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const setupGiant = (isMobile: boolean) => {
+        const xAmp = isMobile ? 15 : 30;
+
+        activeRows.forEach((row, rIdx) => {
+          const trackEl = rowRefs.current[rIdx];
+          if (!trackEl) return;
+          const dir = row.direction ?? (rIdx % 2 === 0 ? 'left' : 'right');
+          const startX = dir === 'left' ? 4 : -xAmp - 4;
+          const endX = dir === 'left' ? -xAmp : 4;
+
+          gsap.fromTo(
+            trackEl,
+            { xPercent: startX, force3D: true },
+            {
+              xPercent: endX,
+              force3D: true,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: root,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: SCROLL_MOTION_DEFAULTS.scrub,
+                invalidateOnRefresh: true,
+                onToggle: (self) => {
+                  trackEl.style.willChange = self.isActive ? 'transform' : 'auto';
+                },
+              },
+            }
+          );
+        });
+
+        // Velocity-driven skewX ±6° (paused when off-screen)
+        let smoothSkew = 0;
+        let running = false;
+
+        const tickSkew = () => {
+          const targetSkew = computeVelocitySkew(
+            getLenisVelocity(),
+            SCROLL_MOTION_DEFAULTS.maxSkewDeg,
+            isMobile
+          );
+          smoothSkew += (targetSkew - smoothSkew) * 0.14;
+          const applied = Math.abs(smoothSkew) < 0.02 ? 0 : smoothSkew;
+
+          for (let i = 0; i < rowSkewRefs.current.length; i++) {
+            const el = rowSkewRefs.current[i];
+            if (!el) continue;
+            const sign = i % 2 === 0 ? -1 : 1;
+            el.style.transform = `skewX(${(applied * sign).toFixed(2)}deg) translateZ(0)`;
+          }
+        };
+
+        const start = () => {
+          if (!running) {
+            running = true;
+            gsap.ticker.add(tickSkew);
+          }
+        };
+
+        const stop = () => {
+          if (running) {
+            running = false;
+            gsap.ticker.remove(tickSkew);
+          }
+        };
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) start();
+            else stop();
+          },
+          { rootMargin: '120px 0px' }
+        );
+        io.observe(root);
+
+        return () => {
+          io.disconnect();
+          stop();
+        };
+      };
+
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => setupGiant(false));
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => setupGiant(true));
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [variant, rows, items, direction]);
+
+  // ─── STANDARD VELOCITY MARQUEE (mono / editorial / outline) ───
+  useEffect(() => {
+    if (variant === 'giant') return;
     if (typeof window === 'undefined' || !trackRef.current || !rootRef.current) return;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -39,19 +159,27 @@ export default function ScrollMarquee({
 
     let x = direction === 'left' ? 0 : -25;
     let smoothVel = 0;
-    let isVisible = false;
+    let smoothSkew = 0;
     let running = false;
 
     const tick = () => {
-      const targetVel = window.__osmisScrollVelocity || 0;
+      const targetVel = getLenisVelocity();
       smoothVel += (targetVel - smoothVel) * 0.14;
       const boost = Math.max(-0.45, Math.min(0.45, smoothVel * 0.008));
+
+      const targetSkew = computeVelocitySkew(
+        targetVel,
+        SCROLL_MOTION_DEFAULTS.maxSkewDeg,
+        isMobile
+      );
+      smoothSkew += (targetSkew - smoothSkew) * 0.14;
+      const appliedSkew = Math.abs(smoothSkew) < 0.02 ? 0 : smoothSkew;
 
       x += dirSign * speedFactor - (isMobile ? boost * 0.45 : boost);
       if (x <= -50) x += 50;
       if (x > 0) x -= 50;
 
-      track.style.transform = `translate3d(${x.toFixed(3)}%, 0, 0)`;
+      track.style.transform = `translate3d(${x.toFixed(3)}%, 0, 0) skewX(${(appliedSkew * dirSign).toFixed(2)}deg)`;
     };
 
     const start = () => {
@@ -68,11 +196,9 @@ export default function ScrollMarquee({
       }
     };
 
-    // Pause ticker completely when marquee is outside viewport (critical for low-end devices)
     const io = new IntersectionObserver(
       (entries) => {
-        isVisible = Boolean(entries[0]?.isIntersecting);
-        if (isVisible) start();
+        if (entries[0]?.isIntersecting) start();
         else stop();
       },
       { rootMargin: '100px 0px' }
@@ -83,7 +209,116 @@ export default function ScrollMarquee({
       io.disconnect();
       stop();
     };
-  }, [direction, baseSpeed]);
+  }, [variant, direction, baseSpeed]);
+
+  if (variant === 'giant') {
+    const activeRows: GiantMarqueeRow[] =
+      rows && rows.length > 0 ? rows : [{ items, direction, style: 'mixed' }];
+
+    return (
+      <section
+        ref={rootRef}
+        aria-hidden="true"
+        style={{
+          width: '100%',
+          overflowX: 'clip',
+          padding: 'clamp(2.25rem, 5vw, 4.5rem) 0',
+          borderTop: '1px dashed var(--sketch-line)',
+          borderBottom: '1px dashed var(--sketch-line)',
+          userSelect: 'none',
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 'clamp(0.15rem, 0.8vw, 0.65rem)',
+          contain: 'layout style paint',
+        }}
+      >
+        {activeRows.map((row, rIdx) => {
+          const repeated = [...row.items, ...row.items, ...row.items];
+          const rowStyle = row.style ?? (rIdx % 2 === 0 ? 'mixed' : 'outline');
+
+          return (
+            <div
+              key={rIdx}
+              style={{
+                width: '100%',
+                overflowX: 'clip',
+                lineHeight: 0.92,
+              }}
+            >
+              <div
+                ref={(el) => {
+                  rowRefs.current[rIdx] = el;
+                }}
+                style={{
+                  display: 'flex',
+                  width: 'max-content',
+                  transform: 'translate3d(0, 0, 0)',
+                }}
+              >
+                <div
+                  ref={(el) => {
+                    rowSkewRefs.current[rIdx] = el;
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    whiteSpace: 'nowrap',
+                    transformOrigin: 'center center',
+                    transform: 'skewX(0deg) translateZ(0)',
+                  }}
+                >
+                  {repeated.map((word, wIdx) => {
+                    const isOutline =
+                      rowStyle === 'outline' ||
+                      (rowStyle === 'mixed' && wIdx % 2 === 1);
+
+                    return (
+                      <span
+                        key={`${rIdx}-${wIdx}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 'clamp(1.25rem, 3vw, 2.75rem)',
+                          paddingRight: 'clamp(1.25rem, 3vw, 2.75rem)',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: 'clamp(4rem, 14vw, 14rem)',
+                          fontWeight: 800,
+                          fontStyle: isOutline ? 'italic' : 'normal',
+                          letterSpacing: '-0.03em',
+                          textTransform: 'uppercase',
+                          lineHeight: 0.94,
+                          color: isOutline ? 'transparent' : 'var(--osmis-green)',
+                          WebkitTextStroke: isOutline
+                            ? '1.6px var(--osmis-green)'
+                            : undefined,
+                          opacity: isOutline ? 0.34 : 0.2,
+                        }}
+                      >
+                        <span>{word}</span>
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: 'clamp(0.45rem, 1vw, 0.9rem)',
+                            height: 'clamp(0.45rem, 1vw, 0.9rem)',
+                            transform: 'rotate(45deg)',
+                            backgroundColor: 'var(--osmis-yellow)',
+                            opacity: 0.55,
+                            flexShrink: 0,
+                          }}
+                        />
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    );
+  }
 
   const itemStyle: React.CSSProperties =
     variant === 'outline'
@@ -167,7 +402,7 @@ export default function ScrollMarquee({
       aria-hidden="true"
       style={{
         width: '100%',
-        overflow: 'hidden',
+        overflowX: 'clip',
         borderTop: '1px dashed var(--sketch-line)',
         borderBottom: '1px dashed var(--sketch-line)',
         padding:

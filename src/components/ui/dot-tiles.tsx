@@ -1,6 +1,11 @@
 "use client"
 
 import * as React from "react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { SCROLL_MOTION_DEFAULTS } from "../../lib/scrollMotion"
+
+gsap.registerPlugin(ScrollTrigger)
 
 /* ------------------------------------------------------------------------------------------------
  * DotTiles by Louis Studios
@@ -141,6 +146,8 @@ export interface DotTilesProps {
   className?: string
   /** Inline style on the grid wrapper. Its width sets the tile size. */
   style?: React.CSSProperties
+  /** Enable scrub-driven card rise + subtle rotation reveal on scroll. Defaults to false. */
+  scrollReveal?: boolean
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -1129,14 +1136,74 @@ export function DotTiles({
   replayEvery,
   className,
   style,
+  scrollReveal = false,
 }: DotTilesProps) {
+  const gridRef = React.useRef<HTMLDivElement | null>(null)
   const cols = Math.max(1, Math.floor(columns))
   const g = GAP / TW
   const gap = `calc(100cqw * ${(g / (cols + g * (cols - 1))).toFixed(5)})`
+
+  React.useEffect(() => {
+    if (!scrollReveal) return
+    const gridEl = gridRef.current
+    if (!gridEl) return
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia()
+
+      const bindCards = (isMobile: boolean) => {
+        const items = Array.from(gridEl.querySelectorAll<HTMLElement>('[role="listitem"]'))
+        if (items.length === 0) return
+
+        const amp = isMobile ? SCROLL_MOTION_DEFAULTS.mobileAmplitude : 1
+        const tween = gsap.fromTo(
+          items,
+          {
+            y: Math.round(130 * amp),
+            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -4 : 4),
+            opacity: 0,
+            force3D: true,
+          },
+          {
+            y: 0,
+            rotate: 0,
+            opacity: 1,
+            duration: SCROLL_MOTION_DEFAULTS.revealDuration,
+            stagger: 0.1,
+            ease: SCROLL_MOTION_DEFAULTS.revealEase,
+            force3D: true,
+            scrollTrigger: {
+              trigger: gridEl,
+              start: "top 92%",
+              end: "top 40%",
+              scrub: SCROLL_MOTION_DEFAULTS.scrub,
+              invalidateOnRefresh: true,
+              onToggle: (self) => {
+                items.forEach((el) => {
+                  el.style.willChange = self.isActive ? "transform, opacity" : "auto"
+                })
+              },
+            },
+          }
+        )
+
+        return () => {
+          tween.scrollTrigger?.kill()
+          tween.kill()
+        }
+      }
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => bindCards(false))
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => bindCards(true))
+    }, gridRef)
+
+    return () => ctx.revert()
+  }, [scrollReveal, tiles.length])
+
   return (
     <StyleCtx.Provider value>
       <style>{CSS}</style>
-      <div className={`lsdt-grid${className ? ` ${className}` : ""}`} style={style}>
+      <div ref={gridRef} className={`lsdt-grid${className ? ` ${className}` : ""}`} style={style}>
         <div role="list" style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap }}>
           {tiles.map((t, i) => (
             <div role="listitem" key={t.id ?? `${t.title}-${i}`}>
