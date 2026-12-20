@@ -35,7 +35,9 @@ export default function Hero() {
   const [mounted, setMounted] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const watermarkRef = useRef<HTMLImageElement>(null);
+  const archWrapperRef = useRef<HTMLDivElement>(null);
   const titleRevealRef = useRef<HTMLDivElement>(null);
+  const scrollBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -51,12 +53,29 @@ export default function Hero() {
       const mm = gsap.matchMedia();
 
       const setupHeroMotion = (isMobile: boolean) => {
-        // Watermark slow scroll parallax (preserve CSS translate(-50%, -50%) centering)
+        // Watermark deep parallax sink + gentle rotation (preserve CSS translate(-50%, -50%) centering)
         if (watermarkRef.current) {
-          gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+          gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotate: 0, scale: 1 });
           gsap.to(watermarkRef.current, {
-            y: isMobile ? 60 : 160,
-            scale: isMobile ? 1.04 : 1.08,
+            y: isMobile ? 80 : 210,
+            scale: isMobile ? 1.08 : 1.18,
+            rotate: isMobile ? 6 : 14,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.55,
+            },
+          });
+        }
+
+        // Arch portal gently recedes as Visi & Misi rises below
+        if (archWrapperRef.current) {
+          gsap.to(archWrapperRef.current, {
+            y: isMobile ? 28 : 72,
+            scale: isMobile ? 0.94 : 0.89,
+            opacity: 0.35,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
@@ -67,35 +86,36 @@ export default function Hero() {
           });
         }
 
-        // Gentle depth parallax on the OSMIS wordmark as you scroll down (ALWAYS visible on load)
+        // OSMIS wordmark counter-drifts subtly for layered depth (ALWAYS 100% visible at scroll 0)
         if (titleRevealRef.current) {
           gsap.set(titleRevealRef.current, { clearProps: 'clipPath,opacity' });
           gsap.to(titleRevealRef.current, {
-            y: isMobile ? -22 : -48,
-            scale: isMobile ? 0.97 : 0.94,
+            y: isMobile ? -26 : -64,
+            scale: isMobile ? 0.96 : 0.92,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 0.6,
+              scrub: 0.55,
             },
           });
         }
 
-        // 6 division icons parallax with different speeds and subtle rotation (transform only)
+        // 6 division icons fan outward horizontally + float vertically at different speeds (transform only)
         const iconEls = heroEl.querySelectorAll<HTMLImageElement>('[data-hero-icon]');
-        const desktopY = [-44, 32, -26, 40, -48, 28];
-        const desktopRot = [-10, 8, -7, 11, -9, 6];
-        const mobileY = [-14, 10, -8, 12, -16, 9];
-        const mobileRot = [-4, 3, -3, 4, -4, 2];
+        const desktopX = [-54, -30, -10, 12, 32, 56];
+        const desktopY = [-64, 44, -46, 52, -68, 38];
+        const desktopRot = [-16, 12, -10, 15, -14, 11];
+        const mobileX = [-12, -4, 4, -4, 8, 12];
+        const mobileY = [-18, 14, -14, 16, -20, 12];
+        const mobileRot = [-6, 5, -4, 6, -5, 4];
 
         iconEls.forEach((iconEl, idx) => {
-          const targetY = isMobile ? (mobileY[idx] ?? 10) : (desktopY[idx] ?? 30);
-          const targetRot = isMobile ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 6);
           gsap.to(iconEl, {
-            y: targetY,
-            rotate: targetRot,
+            x: isMobile ? (mobileX[idx] ?? 0) : (desktopX[idx] ?? 0),
+            y: isMobile ? (mobileY[idx] ?? 10) : (desktopY[idx] ?? 30),
+            rotate: isMobile ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 6),
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
@@ -105,6 +125,21 @@ export default function Hero() {
             },
           });
         });
+
+        // Scroll cue gracefully exits as user starts scrolling down
+        if (scrollBtnRef.current) {
+          gsap.to(scrollBtnRef.current, {
+            y: 26,
+            opacity: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: '35% top',
+              scrub: 0.4,
+            },
+          });
+        }
       };
 
       mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
@@ -155,7 +190,7 @@ export default function Hero() {
       />
 
       {/* Monumental Arch / Dome Gateway Portal */}
-      <div className={styles.archWrapper}>
+      <div ref={archWrapperRef} className={styles.archWrapper}>
         <div className={styles.archDome} aria-hidden="true">
           {/* Architectural 1px SVG Arch Frame (Outer & Inner Gateway Lines) */}
           <svg
@@ -291,6 +326,7 @@ export default function Hero() {
 
       {/* Scroll CTA: + [ GULIR KE BAWAH ] + */}
       <button
+        ref={scrollBtnRef}
         type="button"
         className={`${styles.scrollBtn} mono-font`}
         onClick={() => scrollToSection('introduction')}

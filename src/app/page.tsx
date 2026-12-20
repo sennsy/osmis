@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Hero from '../components/Hero';
 import ScrollChoreography from '../components/ScrollChoreography';
+import ScrollMarquee from '../components/ScrollMarquee';
 import { useLanguage } from '../components/LanguageProvider';
 import styles from './page.module.css';
 
@@ -128,10 +129,32 @@ export default function Home() {
       </section>
 
       <HistoryTimeline />
+
+      <ScrollMarquee
+        direction="left"
+        items={[
+          t.osmisName || 'OSMIS',
+          '2017 — 2027',
+          t.orgNameLong,
+          t.currentPeriod,
+        ]}
+      />
       
       <OrganizationChart />
       
       <DivisionCards />
+
+      <ScrollMarquee
+        direction="right"
+        items={[
+          t.divKeamanan,
+          t.divIbadah,
+          t.divKebersihanOlahraga,
+          t.divDapurKesehatan,
+          t.divBahasa,
+          t.divSarpras,
+        ]}
+      />
 
       <Gallery />
 
