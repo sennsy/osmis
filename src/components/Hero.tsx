@@ -53,19 +53,22 @@ export default function Hero() {
       const mm = gsap.matchMedia();
 
       const setupHeroMotion = (isMobile: boolean) => {
+        const isLite = Boolean(window.__osmisLowEnd) || isMobile;
+
         // Watermark deep parallax sink + gentle rotation (preserve CSS translate(-50%, -50%) centering)
         if (watermarkRef.current) {
-          gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotate: 0, scale: 1 });
+          gsap.set(watermarkRef.current, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotate: 0, scale: 1, force3D: true });
           gsap.to(watermarkRef.current, {
-            y: isMobile ? 80 : 210,
-            scale: isMobile ? 1.08 : 1.18,
-            rotate: isMobile ? 6 : 14,
+            y: isMobile ? 72 : 200,
+            scale: isMobile ? 1.06 : 1.16,
+            rotate: isLite ? 4 : 14,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 0.55,
+              scrub: true,
             },
           });
         }
@@ -73,31 +76,33 @@ export default function Hero() {
         // Arch portal gently recedes as Visi & Misi rises below
         if (archWrapperRef.current) {
           gsap.to(archWrapperRef.current, {
-            y: isMobile ? 28 : 72,
-            scale: isMobile ? 0.94 : 0.89,
+            y: isMobile ? 24 : 70,
+            scale: isMobile ? 0.95 : 0.89,
             opacity: 0.35,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 0.6,
+              scrub: true,
             },
           });
         }
 
         // OSMIS wordmark counter-drifts subtly for layered depth (ALWAYS 100% visible at scroll 0)
         if (titleRevealRef.current) {
-          gsap.set(titleRevealRef.current, { clearProps: 'clipPath,opacity' });
+          gsap.set(titleRevealRef.current, { clearProps: 'clipPath,opacity', force3D: true });
           gsap.to(titleRevealRef.current, {
-            y: isMobile ? -26 : -64,
+            y: isMobile ? -22 : -62,
             scale: isMobile ? 0.96 : 0.92,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 0.55,
+              scrub: true,
             },
           });
         }
@@ -108,20 +113,21 @@ export default function Hero() {
         const desktopY = [-64, 44, -46, 52, -68, 38];
         const desktopRot = [-16, 12, -10, 15, -14, 11];
         const mobileX = [-12, -4, 4, -4, 8, 12];
-        const mobileY = [-18, 14, -14, 16, -20, 12];
-        const mobileRot = [-6, 5, -4, 6, -5, 4];
+        const mobileY = [-16, 12, -12, 14, -18, 10];
+        const mobileRot = [-5, 4, -3, 5, -4, 3];
 
         iconEls.forEach((iconEl, idx) => {
           gsap.to(iconEl, {
             x: isMobile ? (mobileX[idx] ?? 0) : (desktopX[idx] ?? 0),
             y: isMobile ? (mobileY[idx] ?? 10) : (desktopY[idx] ?? 30),
-            rotate: isMobile ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 6),
+            rotate: isLite ? (mobileRot[idx] ?? 3) : (desktopRot[idx] ?? 6),
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 0.6,
+              scrub: true,
             },
           });
         });
@@ -131,12 +137,13 @@ export default function Hero() {
           gsap.to(scrollBtnRef.current, {
             y: 26,
             opacity: 0,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: '35% top',
-              scrub: 0.4,
+              scrub: true,
             },
           });
         }

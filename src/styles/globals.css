@@ -106,6 +106,16 @@ body::before {
   mix-blend-mode: color-dodge;
 }
 
+/* Disable full-screen SVG noise blend on mobile & low-end hardware for locked 60fps */
+html[data-perf='lite'] .paper-texture {
+  display: none;
+}
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .paper-texture {
+    display: none;
+  }
+}
+
 h1, h2, h3, h4, h5, h6, .display-font {
   font-family: var(--font-display);
   letter-spacing: -0.02em;

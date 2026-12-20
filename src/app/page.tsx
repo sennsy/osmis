@@ -132,6 +132,7 @@ export default function Home() {
 
       <ScrollMarquee
         direction="left"
+        variant="editorial"
         items={[
           t.osmisName || 'OSMIS',
           '2017 — 2027',
@@ -146,6 +147,7 @@ export default function Home() {
 
       <ScrollMarquee
         direction="right"
+        variant="outline"
         items={[
           t.divKeamanan,
           t.divIbadah,
@@ -157,6 +159,18 @@ export default function Home() {
       />
 
       <Gallery />
+
+      <ScrollMarquee
+        direction="left"
+        variant="mono"
+        items={[
+          t.recapTitle,
+          t.smisFrameTitle,
+          t.mbtiTitle,
+          'OSMIS Games',
+          'Linguista',
+        ]}
+      />
 
       {/* Features Section — DotTiles */} 
       <section id="features" className={styles.featuresSection}>
