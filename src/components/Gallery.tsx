@@ -152,41 +152,34 @@ export default function Gallery() {
         const cells = section.querySelectorAll<HTMLElement>('[data-gallery-cell]');
         cells.forEach((cell, idx) => {
           const col = isMobile ? idx % 2 : idx % 3;
-          // Odd visual columns (0, 2 on desktop; 0 on mobile) move MUCH faster than even columns
+          // Odd visual columns (0, 2 on desktop; 0 on mobile) move faster without exiting/cropping
           const isFastCol = col % 2 === 0;
-          const startY = isMobile ? (isFastCol ? 84 : 38) : isFastCol ? 185 : 85;
-          const endY = isMobile ? (isFastCol ? -52 : -22) : isFastCol ? -140 : -55;
-          const startRot = isMobile ? (col === 0 ? -2 : 2) : [-6.5, 4.5, -5.5][col];
-          const exitX = isMobile ? 0 : [-120, 0, 120][col];
-          const exitRot = isMobile ? 0 : [-7, 0, 7][col];
+          const startY = isMobile ? (isFastCol ? 42 : 20) : isFastCol ? 96 : 44;
+          const endY = isMobile ? (isFastCol ? -12 : -4) : isFastCol ? -28 : -10;
+          const startRot = isMobile ? (col === 0 ? -1.5 : 1.5) : [-3.5, 2.2, -3][col];
 
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: cell,
               start: 'top 98%',
-              end: 'bottom 8%',
+              end: 'bottom 22%',
               scrub: true,
               onToggle: (self) => {
-                cell.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+                cell.style.willChange = self.isActive ? 'transform' : 'auto';
               },
             },
           });
 
           tl.fromTo(
             cell,
-            { y: startY, rotate: startRot, scale: isMobile ? 0.94 : 0.89, force3D: true },
-            { y: 0, rotate: 0, scale: 1, duration: 0.48, ease: 'power3.out', force3D: true }
-          )
-            .to(cell, { y: endY * 0.4, duration: 0.24, ease: 'none', force3D: true })
-            .to(cell, {
-              x: exitX,
-              y: endY,
-              rotate: exitRot,
-              opacity: isMobile ? 0.92 : idx % 2 === 0 ? 0.62 : 0.9,
-              duration: 0.28,
-              ease: 'power2.in',
-              force3D: true,
-            });
+            { y: startY, rotate: startRot, scale: isMobile ? 0.96 : 0.94, force3D: true },
+            { y: 0, rotate: 0, scale: 1, duration: 0.65, ease: 'power3.out', force3D: true }
+          ).to(cell, {
+            y: endY,
+            duration: 0.35,
+            ease: 'none',
+            force3D: true,
+          });
         });
 
         return () => {

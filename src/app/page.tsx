@@ -53,8 +53,8 @@ export default function Home() {
       const bind = (isMobile: boolean) => {
         const revertHeading = bindWordScatterReveal(headingEl, isMobile, undefined, {
           trigger: sectionEl,
-          start: 'top 92%',
-          end: 'top 44%',
+          start: 'top 95%',
+          end: 'top 66%',
           seedOffset: 17,
         });
         if (revertHeading) cleanups.push(revertHeading);

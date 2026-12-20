@@ -208,47 +208,50 @@ export default function PricingSection4() {
           });
         });
 
-        // 3. Pinned scrub on desktop: 3 mission points fly in alternately from different directions
+        // 3. Smooth unpinned scroll reveals so tall Visi & Misi cards never get cropped below viewport
         const cards = root.querySelectorAll<HTMLElement>('.ps3-card-wrapper');
         const missionItems = root.querySelectorAll<HTMLElement>('[data-mission-item]');
-        const sectionEl = root.closest('#introduction') as HTMLElement | null;
 
-        if (!isMobile && sectionEl && cards.length >= 2) {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: 'top top+=40',
-              end: '+=95%',
-              pin: true,
-              pinSpacing: true,
-              anticipatePin: 1,
-              scrub: true,
-            },
+        if (!isMobile && cards.length >= 2) {
+          cards.forEach((card, idx) => {
+            gsap.fromTo(
+              card,
+              {
+                x: idx === 0 ? -40 : 40,
+                y: idx === 0 ? 48 : 68,
+                rotate: idx === 0 ? -2.2 : 2.2,
+                opacity: 0.35,
+                force3D: true,
+              },
+              {
+                x: 0,
+                y: 0,
+                rotate: 0,
+                opacity: 1,
+                ease: 'power3.out',
+                force3D: true,
+                scrollTrigger: {
+                  trigger: card,
+                  start: 'top 94%',
+                  end: 'top 56%',
+                  scrub: true,
+                  onToggle: (self) => {
+                    card.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+                  },
+                },
+              }
+            );
           });
 
-          tl.fromTo(
-            cards[0],
-            { x: -64, y: 72, rotate: -3.2, opacity: 0.25, force3D: true },
-            { x: 0, y: 0, rotate: 0, opacity: 1, duration: 0.4, ease: 'power3.out', force3D: true },
-            0
-          );
-
-          tl.fromTo(
-            cards[1],
-            { x: 64, y: 96, rotate: 3.2, opacity: 0.25, force3D: true },
-            { x: 0, y: 0, rotate: 0, opacity: 1, duration: 0.45, ease: 'power3.out', force3D: true },
-            0.06
-          );
-
           const missionFrom = [
-            { x: -190, y: 40, rotate: -6 },
-            { x: 190, y: 60, rotate: 6 },
-            { x: -90, y: 120, rotate: -5 },
+            { x: -110, y: 26, rotate: -3.5 },
+            { x: 110, y: 34, rotate: 3.5 },
+            { x: -64, y: 48, rotate: -2.5 },
           ];
 
           missionItems.forEach((item, idx) => {
             const vec = missionFrom[idx % missionFrom.length];
-            tl.fromTo(
+            gsap.fromTo(
               item,
               { x: vec.x, y: vec.y, rotate: vec.rotate, opacity: 0, force3D: true },
               {
@@ -256,11 +259,18 @@ export default function PricingSection4() {
                 y: 0,
                 rotate: 0,
                 opacity: 1,
-                duration: 0.32,
                 ease: 'expo.out',
                 force3D: true,
-              },
-              0.22 + idx * 0.18
+                scrollTrigger: {
+                  trigger: item,
+                  start: 'top 96%',
+                  end: 'top 66%',
+                  scrub: true,
+                  onToggle: (self) => {
+                    item.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+                  },
+                },
+              }
             );
           });
         } else {

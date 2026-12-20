@@ -74,45 +74,63 @@ export default function HistoryTimeline() {
         const stageEl = stageRef.current;
 
         if (!isMobile && yearEl && stageEl) {
-          // Desktop: brief pin with giant year & archive card moving in OPPOSITE directions
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: section,
-              start: 'top top+=30',
-              end: '+=85%',
-              pin: true,
-              pinSpacing: true,
-              anticipatePin: 1,
-              scrub: true,
-            },
-          });
-
-          tl.fromTo(
+          // Desktop: unpinned opposing parallax (prevents clipping MatchboxCarousel on shorter viewports)
+          gsap.fromTo(
             yearEl,
-            { x: -240, y: -40, rotate: -4, opacity: 0.08, force3D: true },
-            { x: 240, y: 40, rotate: 4, opacity: 0.2, ease: 'none', force3D: true },
-            0
+            { x: -180, y: -24, rotate: -3, opacity: 0.08, force3D: true },
+            {
+              x: 180,
+              y: 24,
+              rotate: 3,
+              opacity: 0.18,
+              ease: 'none',
+              force3D: true,
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 95%',
+                end: 'bottom 15%',
+                scrub: true,
+                onToggle: (self) => {
+                  yearEl.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+                },
+              },
+            }
           );
 
-          tl.fromTo(
+          gsap.fromTo(
             stageEl,
-            { x: 140, y: 90, scale: 0.88, opacity: 0.65, force3D: true },
-            { x: 0, y: 0, scale: 1, opacity: 1, ease: 'power3.out', force3D: true },
-            0
+            { x: 64, y: 52, scale: 0.94, opacity: 0.72, force3D: true },
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              ease: 'power3.out',
+              force3D: true,
+              scrollTrigger: {
+                trigger: stageEl,
+                start: 'top 94%',
+                end: 'top 54%',
+                scrub: true,
+                onToggle: (self) => {
+                  stageEl.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
+                },
+              },
+            }
           );
         } else {
           if (yearEl) {
             gsap.fromTo(
               yearEl,
-              { x: -90, opacity: 0.08, force3D: true },
+              { x: -80, opacity: 0.08, force3D: true },
               {
-                x: 90,
-                opacity: 0.16,
+                x: 80,
+                opacity: 0.15,
                 ease: 'none',
                 force3D: true,
                 scrollTrigger: {
                   trigger: section,
-                  start: 'top 92%',
+                  start: 'top 94%',
                   end: 'bottom 20%',
                   scrub: true,
                 },
@@ -122,9 +140,8 @@ export default function HistoryTimeline() {
           if (stageEl) {
             gsap.fromTo(
               stageEl,
-              { x: 40, y: 40, scale: 0.94, opacity: 0.72, force3D: true },
+              { y: 36, scale: 0.95, opacity: 0.78, force3D: true },
               {
-                x: 0,
                 y: 0,
                 scale: 1,
                 opacity: 1,
@@ -132,8 +149,8 @@ export default function HistoryTimeline() {
                 force3D: true,
                 scrollTrigger: {
                   trigger: stageEl,
-                  start: 'top 94%',
-                  end: 'top 42%',
+                  start: 'top 95%',
+                  end: 'top 58%',
                   scrub: true,
                 },
               }
@@ -141,17 +158,17 @@ export default function HistoryTimeline() {
           }
         }
 
-        // 2026–2027 board photo: scale 0.7, tilt -6°, clip-path reveal & internal parallax
+        // 2026–2027 board photo: crisp reveal without cropping group edges/faces
         const photoBoxes = section.querySelectorAll<HTMLElement>('[data-board-photo]');
         photoBoxes.forEach((box) => {
           const innerImg = box.querySelector<HTMLImageElement>('img');
           gsap.fromTo(
             box,
             {
-              scale: isMobile ? 0.86 : 0.7,
-              rotate: isMobile ? -2 : -6,
-              clipPath: 'inset(16% 12% 16% 12% round 16px)',
-              opacity: 0.45,
+              scale: isMobile ? 0.92 : 0.86,
+              rotate: isMobile ? -1.5 : -4,
+              clipPath: 'inset(6% 4% 6% 4% round 12px)',
+              opacity: 0.65,
               force3D: true,
             },
             {
@@ -159,14 +176,16 @@ export default function HistoryTimeline() {
               rotate: 0,
               clipPath: 'inset(0% 0% 0% 0% round 10px)',
               opacity: 1,
-              duration: 1.25,
               ease: 'expo.out',
               force3D: true,
               scrollTrigger: {
-                trigger: section,
-                start: 'top 80%',
-                end: 'top 25%',
+                trigger: box,
+                start: 'top 95%',
+                end: 'top 62%',
                 scrub: true,
+                onToggle: (self) => {
+                  box.style.willChange = self.isActive ? 'transform, clip-path, opacity' : 'auto';
+                },
               },
             }
           );
@@ -174,10 +193,10 @@ export default function HistoryTimeline() {
           if (innerImg) {
             gsap.fromTo(
               innerImg,
-              { scale: 1.2, y: isMobile ? -12 : -26, force3D: true },
+              { scale: 1.06, y: isMobile ? -6 : -10, force3D: true },
               {
-                scale: 1.04,
-                y: isMobile ? 12 : 26,
+                scale: 1,
+                y: isMobile ? 6 : 10,
                 ease: 'none',
                 force3D: true,
                 scrollTrigger: {

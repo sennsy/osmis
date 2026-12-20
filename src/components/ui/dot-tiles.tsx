@@ -1159,8 +1159,8 @@ export function DotTiles({
         const tween = gsap.fromTo(
           items,
           {
-            y: Math.round(130 * amp),
-            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -4 : 4),
+            y: Math.round(88 * amp),
+            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -3.5 : 3.5),
             opacity: 0,
             force3D: true,
           },
@@ -1174,8 +1174,8 @@ export function DotTiles({
             force3D: true,
             scrollTrigger: {
               trigger: gridEl,
-              start: "top 92%",
-              end: "top 40%",
+              start: "top 96%",
+              end: "top 68%",
               scrub: SCROLL_MOTION_DEFAULTS.scrub,
               invalidateOnRefresh: true,
               onToggle: (self) => {

@@ -219,8 +219,8 @@ export function DoodleCrewFooter({
         const tween = gsap.fromTo(
           nodes,
           {
-            y: Math.round(140 * amp),
-            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -8 : 8),
+            y: Math.round(80 * amp),
+            rotate: (i: number) => (isMobile ? 0 : i % 2 === 0 ? -6 : 6),
             opacity: 0,
             transformOrigin: "50% 100%",
             force3D: true,
@@ -234,9 +234,9 @@ export function DoodleCrewFooter({
             ease: "expo.out",
             force3D: true,
             scrollTrigger: {
-              trigger: svgEl,
-              start: "top 96%",
-              end: "top 46%",
+              trigger: stageRef.current || svgEl,
+              start: "top 98%",
+              end: "bottom 98%",
               scrub: SCROLL_MOTION_DEFAULTS.scrub,
               invalidateOnRefresh: true,
               onToggle: (self) => {
@@ -339,7 +339,7 @@ export function DoodleCrewFooter({
         borderTop: `1px solid ${colors.rule}`,
         position: "relative",
         overflowX: "clip",
-        overflowY: "hidden",
+        overflowY: "visible",
         width: "100%",
         userSelect: "none",
       }}

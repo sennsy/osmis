@@ -230,7 +230,8 @@ export default function ScrollMarquee({
         style={{
           width: '100%',
           overflowX: 'clip',
-          padding: 'clamp(2.25rem, 5vw, 4.5rem) 0',
+          overflowY: 'visible',
+          padding: 'clamp(2.5rem, 5vw, 4.75rem) 0',
           borderTop: '1px dashed var(--sketch-line)',
           borderBottom: '1px dashed var(--sketch-line)',
           userSelect: 'none',
@@ -238,8 +239,7 @@ export default function ScrollMarquee({
           zIndex: 2,
           display: 'flex',
           flexDirection: 'column',
-          gap: 'clamp(0.15rem, 0.8vw, 0.65rem)',
-          contain: 'layout style paint',
+          gap: 'clamp(0.35rem, 1vw, 0.85rem)',
         }}
       >
         {activeRows.map((row, rIdx) => {
@@ -251,8 +251,8 @@ export default function ScrollMarquee({
               key={rIdx}
               style={{
                 width: '100%',
-                overflowX: 'clip',
-                lineHeight: 0.92,
+                padding: '0.08em 0',
+                lineHeight: 1.18,
               }}
             >
               <div
@@ -296,7 +296,7 @@ export default function ScrollMarquee({
                           fontStyle: isOutline ? 'italic' : 'normal',
                           letterSpacing: '-0.03em',
                           textTransform: 'uppercase',
-                          lineHeight: 0.94,
+                          lineHeight: 1.16,
                           color: isOutline ? 'transparent' : 'var(--osmis-green)',
                           WebkitTextStroke: isOutline
                             ? '1.6px var(--osmis-green)'
@@ -411,6 +411,7 @@ export default function ScrollMarquee({
       style={{
         width: '100%',
         overflowX: 'clip',
+        overflowY: 'visible',
         borderTop: '1px dashed var(--sketch-line)',
         borderBottom: '1px dashed var(--sketch-line)',
         padding:
@@ -420,7 +421,6 @@ export default function ScrollMarquee({
         userSelect: 'none',
         position: 'relative',
         zIndex: 2,
-        contain: 'layout style paint',
       }}
     >
       <div

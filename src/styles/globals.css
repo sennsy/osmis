@@ -61,7 +61,7 @@ body {
   color: var(--text-color);
   font-family: var(--font-sans);
   transition: background-color 0.4s ease, color 0.4s ease;
-  overflow-x: hidden;
+  overflow-x: clip;
   /* Blueprint Grid Pattern */
   background-image: 
     linear-gradient(var(--border-color) 1px, transparent 1px),
