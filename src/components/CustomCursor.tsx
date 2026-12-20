@@ -53,11 +53,12 @@ export default function CustomCursor() {
   const isDark = useRef(false);
 
   useEffect(() => {
-    // Skip custom cursor canvas entirely on touch / coarse-pointer devices
+    // Skip custom cursor canvas entirely on touch / coarse-pointer or reduced-motion devices
     if (
       typeof window !== 'undefined' &&
       window.matchMedia &&
-      window.matchMedia('(pointer: coarse)').matches
+      (window.matchMedia('(pointer: coarse)').matches ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     ) {
       return;
     }
@@ -139,66 +140,68 @@ export default function CustomCursor() {
         0.1
       );
 
-      // 2. Pencil Trail (45%)
-      if (trail.current.length > 1) {
-        ctx.beginPath();
-        const trailColor = isDark.current
-          ? 'rgba(230,237,243,'
-          : 'rgba(43,43,43,';
+      // 2. Pencil Trail (in-place compaction — zero GC per frame)
+      const tArr = trail.current;
+      if (tArr.length > 1) {
+        const trailColor = isDark.current ? 'rgba(230,237,243,' : 'rgba(43,43,43,';
+        ctx.lineWidth = hovering ? 2 : 1.2;
 
-        for (let i = 0; i < trail.current.length - 1; i++) {
-          const p1 = trail.current[i];
-          const p2 = trail.current[i + 1];
+        for (let i = 0; i < tArr.length - 1; i++) {
+          const p1 = tArr[i];
+          const p2 = tArr[i + 1];
           p1.age++;
 
-          if (p1.age < 30) {
-            const alpha = (1 - p1.age / 30) * 0.5;
-            ctx.moveTo(p1.x, p1.y);
-            const cx = (p1.x + p2.x) / 2 + (Math.random() - 0.5) * 2;
-            const cy = (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 2;
-            ctx.quadraticCurveTo(cx, cy, p2.x, p2.y);
-            ctx.strokeStyle = `${trailColor}${alpha})`;
-            ctx.lineWidth = hovering ? 2 : 1.2;
-            ctx.stroke();
+          if (p1.age < 24) {
+            const alpha = (1 - p1.age / 24) * 0.45;
             ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `${trailColor}${alpha.toFixed(2)})`;
+            ctx.stroke();
           }
         }
       }
-      trail.current = trail.current.filter((p) => p.age < 30);
+      let writeT = 0;
+      for (let i = 0; i < tArr.length; i++) {
+        if (tArr[i].age < 24) tArr[writeT++] = tArr[i];
+      }
+      tArr.length = writeT;
 
-      // 3. Paper Dust (20%)
-      for (let i = 0; i < particles.current.length; i++) {
-        const p = particles.current[i];
+      // 3. Paper Dust (in-place compaction — zero GC per frame)
+      const pArr = particles.current;
+      let writeP = 0;
+      for (let i = 0; i < pArr.length; i++) {
+        const p = pArr[i];
         p.life++;
+        if (p.life >= p.maxLife) continue;
         p.x += p.vx;
         p.y += p.vy;
         p.vy += 0.02;
 
         const alpha = 1 - p.life / p.maxLife;
-        if (alpha > 0) {
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = alpha * 0.8;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = 1.0;
-        }
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = alpha * 0.8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        pArr[writeP++] = p;
       }
-      particles.current = particles.current.filter((p) => p.life < p.maxLife);
+      pArr.length = writeP;
+      ctx.globalAlpha = 1.0;
 
-      // Pause loop after cursor has settled and trails/particles are empty
+      // Pause loop quickly after cursor settles and trails/particles clear
       if (
-        Math.abs(dx) < 0.15 &&
-        Math.abs(dy) < 0.15 &&
-        trail.current.length === 0 &&
-        particles.current.length === 0
+        Math.abs(dx) < 0.2 &&
+        Math.abs(dy) < 0.2 &&
+        tArr.length === 0 &&
+        pArr.length === 0
       ) {
         idleFrames++;
       } else {
         idleFrames = 0;
       }
 
-      if (idleFrames < 90) {
+      if (idleFrames < 20) {
         animationFrame = requestAnimationFrame(render);
       } else {
         isRunning = false;

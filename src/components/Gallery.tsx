@@ -165,7 +165,7 @@ export default function Gallery() {
               trigger: cell,
               start: 'top 98%',
               end: 'bottom 8%',
-              scrub: 1,
+              scrub: true,
               onToggle: (self) => {
                 cell.style.willChange = self.isActive ? 'transform, opacity' : 'auto';
               },

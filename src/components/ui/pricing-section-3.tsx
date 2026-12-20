@@ -222,7 +222,7 @@ export default function PricingSection4() {
               pin: true,
               pinSpacing: true,
               anticipatePin: 1,
-              scrub: 1,
+              scrub: true,
             },
           });
 
@@ -278,7 +278,7 @@ export default function PricingSection4() {
                   trigger: card,
                   start: 'top 92%',
                   end: 'top 52%',
-                  scrub: 1,
+                  scrub: true,
                 },
               }
             );
@@ -299,7 +299,7 @@ export default function PricingSection4() {
                   trigger: item,
                   start: 'top 96%',
                   end: 'top 64%',
-                  scrub: 1,
+                  scrub: true,
                 },
               }
             );

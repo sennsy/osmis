@@ -86,34 +86,7 @@ body::before {
 }
 
 .paper-texture {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.04;
-  background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
-  mix-blend-mode: multiply;
-  transform: translateZ(0);
-  will-change: transform;
-  contain: strict;
-}
-
-[data-theme='dark'] .paper-texture {
-  opacity: 0.03;
-  mix-blend-mode: color-dodge;
-}
-
-/* Disable full-screen SVG noise blend on mobile & low-end hardware for locked 60fps */
-html[data-perf='lite'] .paper-texture {
   display: none;
-}
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
-  .paper-texture {
-    display: none;
-  }
 }
 
 h1, h2, h3, h4, h5, h6, .display-font {
@@ -207,19 +180,19 @@ ul {
   border: 1px solid var(--border-color);
   border-radius: 24px;
   background-color: var(--card-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.04);
   position: relative;
 }
 
 [data-theme='dark'] .sketch-box {
-  box-shadow: 0 8px 32px 0 rgba(0, 255, 136, 0.03);
+  box-shadow: 0 8px 24px 0 rgba(0, 255, 136, 0.03);
 }
 
-/* Smooth Scrolling */
+/* Lenis handles smooth scrolling; keep native html scroll auto to avoid conflicts */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 /* ───────────────────── MorphOrb (Matra AI Thinking Orb & Input) ───────────────────── */

@@ -82,7 +82,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     // Expose live Lenis scroll velocity so marquees never read layout/scrollY per frame
     const onLenisScroll = (e: { velocity?: number }) => {
-      window.__osmisScrollVelocity = typeof e.velocity === 'number' ? e.velocity : 0;
+      const rawV = typeof e.velocity === 'number' ? e.velocity : 0;
+      window.__osmisScrollVelocity = Math.abs(rawV) < 0.01 ? 0 : rawV;
       ScrollTrigger.update();
     };
 

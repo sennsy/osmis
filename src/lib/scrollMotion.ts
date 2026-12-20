@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 export const SCROLL_MOTION_DEFAULTS = {
-  scrub: 1,
+  scrub: true as boolean | number,
   revealDuration: 1.2,
   revealEase: 'power3.out',
   maxSkewDeg: 6,

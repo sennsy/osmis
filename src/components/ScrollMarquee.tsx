@@ -87,8 +87,9 @@ export default function ScrollMarquee({
           );
         });
 
-        // Velocity-driven skewX ±6° (paused when off-screen)
+        // Velocity-driven skewX ±6° (paused when off-screen, zero style writes when idle)
         let smoothSkew = 0;
+        let lastAppliedSkew = 0;
         let running = false;
 
         const tickSkew = () => {
@@ -97,14 +98,21 @@ export default function ScrollMarquee({
             SCROLL_MOTION_DEFAULTS.maxSkewDeg,
             isMobile
           );
-          smoothSkew += (targetSkew - smoothSkew) * 0.14;
-          const applied = Math.abs(smoothSkew) < 0.02 ? 0 : smoothSkew;
+          if (targetSkew === 0 && lastAppliedSkew === 0 && Math.abs(smoothSkew) < 0.02) {
+            return;
+          }
+          smoothSkew += (targetSkew - smoothSkew) * 0.16;
+          const applied = Math.abs(smoothSkew) < 0.02 && targetSkew === 0 ? 0 : smoothSkew;
+          const rounded = Math.round(applied * 100) / 100;
+          if (rounded === lastAppliedSkew) return;
+          lastAppliedSkew = rounded;
 
           for (let i = 0; i < rowSkewRefs.current.length; i++) {
             const el = rowSkewRefs.current[i];
             if (!el) continue;
             const sign = i % 2 === 0 ? -1 : 1;
-            el.style.transform = `skewX(${(applied * sign).toFixed(2)}deg) translateZ(0)`;
+            el.style.transform =
+              rounded === 0 ? 'translateZ(0)' : `skewX(${(rounded * sign).toFixed(2)}deg) translateZ(0)`;
           }
         };
 

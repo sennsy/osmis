@@ -83,7 +83,7 @@ export default function HistoryTimeline() {
               pin: true,
               pinSpacing: true,
               anticipatePin: 1,
-              scrub: 1,
+              scrub: true,
             },
           });
 
@@ -114,7 +114,7 @@ export default function HistoryTimeline() {
                   trigger: section,
                   start: 'top 92%',
                   end: 'bottom 20%',
-                  scrub: 1,
+                  scrub: true,
                 },
               }
             );
@@ -134,7 +134,7 @@ export default function HistoryTimeline() {
                   trigger: stageEl,
                   start: 'top 94%',
                   end: 'top 42%',
-                  scrub: 1,
+                  scrub: true,
                 },
               }
             );
@@ -166,7 +166,7 @@ export default function HistoryTimeline() {
                 trigger: section,
                 start: 'top 80%',
                 end: 'top 25%',
-                scrub: 1,
+                scrub: true,
               },
             }
           );
@@ -184,7 +184,7 @@ export default function HistoryTimeline() {
                   trigger: section,
                   start: 'top bottom',
                   end: 'bottom top',
-                  scrub: 1,
+                  scrub: true,
                 },
               }
             );

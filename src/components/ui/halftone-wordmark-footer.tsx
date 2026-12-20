@@ -323,6 +323,9 @@ export default function HalftoneWordmarkFooter({
       const ringAge = ring.t < 0 ? 1e9 : now - ring.t
       const ringR = ringAge * 0.9
       let moving = false
+      ctx.fillStyle = resolvedInkHex
+      ctx.beginPath()
+      const warmIndices: number[] = []
       for (let i = 0; i < count; i++) {
         const j = i * 7
         let x = dots[j]
@@ -361,13 +364,27 @@ export default function HalftoneWordmarkFooter({
           dots[j + 3] = vy
         }
         const k = hwfWarmth(x, y, hx, hy, 22)
+        if (k > 0.02) {
+          warmIndices.push(i, k)
+        } else {
+          const rad = dots[j + 6]
+          ctx.moveTo(x + rad, y)
+          ctx.arc(x, y, rad, 0, 6.2832)
+        }
+      }
+      ctx.fill()
+
+      for (let m = 0; m < warmIndices.length; m += 2) {
+        const i = warmIndices[m]
+        const k = warmIndices[m + 1]
+        const j = i * 7
+        const x = dots[j]
+        const y = dots[j + 1]
         ctx.fillStyle =
-          k > 0.02
-            ? "rgb(" +
-              Math.round(ink[0] + (warm[0] - ink[0]) * k) + "," +
-              Math.round(ink[1] + (warm[1] - ink[1]) * k) + "," +
-              Math.round(ink[2] + (warm[2] - ink[2]) * k) + ")"
-            : resolvedInkHex
+          "rgb(" +
+          Math.round(ink[0] + (warm[0] - ink[0]) * k) + "," +
+          Math.round(ink[1] + (warm[1] - ink[1]) * k) + "," +
+          Math.round(ink[2] + (warm[2] - ink[2]) * k) + ")"
         ctx.beginPath()
         ctx.arc(x, y, dots[j + 6], 0, 6.2832)
         ctx.fill()
@@ -384,7 +401,7 @@ export default function HalftoneWordmarkFooter({
         ctx.globalAlpha = 1
         ctx.globalCompositeOperation = "source-over"
       }
-      awake = moving || ringAge < 900 || px > -1e4
+      awake = moving || ringAge < 900
     }
 
     const loop = (now: number) => {
