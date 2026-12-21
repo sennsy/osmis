@@ -32,7 +32,7 @@ export default function Home() {
 
   useEffect(() => {
     const updateCols = () => {
-      if (window.innerWidth < 360) setTileColumns(1);
+      if (window.innerWidth <= 768) setTileColumns(1);
       else if (window.innerWidth < 960) setTileColumns(2);
       else setTileColumns(3);
     };
@@ -165,6 +165,7 @@ export default function Home() {
 
       <ScrollMarquee
         variant="giant"
+        className={styles.heroGiantMarquee}
         rows={[
           {
             direction: 'left',

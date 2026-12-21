@@ -323,11 +323,11 @@
 }
 
 /* ───────────────────── RESPONSIVE (MOBILE-FIRST) ───────────────────── */
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .hero {
-    padding: 5rem 1rem 2rem;
+    padding: 6.5rem 1rem 2rem;
     min-height: auto;
-    overflow-x: clip;
+    overflow-x: hidden;
   }
 
   .archWrapper {
@@ -339,9 +339,9 @@
   }
 
   .orgBadge {
-    font-size: clamp(0.6rem, 2.5vw, 0.72rem);
+    font-size: clamp(0.68rem, 2.8vw, 0.78rem);
     letter-spacing: 0.09em;
-    padding: 0.42rem 0.85rem;
+    padding: 0.45rem 0.9rem;
     max-width: 100%;
     white-space: normal;
     text-align: center;
@@ -355,7 +355,7 @@
   }
 
   .periodMeta {
-    font-size: 0.82rem;
+    font-size: clamp(0.85rem, 3.2vw, 0.95rem);
     letter-spacing: 0.12em;
     text-align: center;
     flex-wrap: wrap;
@@ -375,24 +375,40 @@
   .divLogoButton {
     width: 50px;
     height: 50px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .divLogo {
     width: 28px;
     height: 28px;
+    max-width: 100%;
+    object-fit: contain;
   }
 
   .scrollBtn {
     min-height: 44px;
+    min-width: 44px;
     padding: 0.5rem 1rem;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     letter-spacing: 0.13em;
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 480px) {
   .hero {
-    padding: 4.65rem 0.75rem 1.5rem;
+    padding: 6.75rem 0.9rem 1.75rem;
+  }
+
+  .archWrapper {
+    min-height: 310px;
+    padding: 1.85rem 0.9rem 1.6rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero {
+    padding: 6.5rem 0.75rem 1.5rem;
   }
 
   .archWrapper {
@@ -401,9 +417,9 @@
   }
 
   .orgBadge {
-    font-size: 0.56rem;
+    font-size: 0.65rem;
     letter-spacing: 0.06em;
-    padding: 0.35rem 0.65rem;
+    padding: 0.4rem 0.7rem;
   }
 
   .divLogoButton {

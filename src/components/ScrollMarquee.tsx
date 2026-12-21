@@ -23,6 +23,7 @@ interface ScrollMarqueeProps {
   direction?: 'left' | 'right';
   baseSpeed?: number;
   variant?: 'mono' | 'editorial' | 'outline' | 'giant';
+  className?: string;
 }
 
 /**
@@ -39,6 +40,7 @@ export default function ScrollMarquee({
   direction = 'left',
   baseSpeed = 0.036,
   variant = 'mono',
+  className,
 }: ScrollMarqueeProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -227,6 +229,7 @@ export default function ScrollMarquee({
       <section
         ref={rootRef}
         aria-hidden="true"
+        className={className}
         style={{
           width: '100%',
           overflowX: 'clip',
@@ -408,6 +411,7 @@ export default function ScrollMarquee({
     <div
       ref={rootRef}
       aria-hidden="true"
+      className={className}
       style={{
         width: '100%',
         overflowX: 'clip',

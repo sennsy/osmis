@@ -11,10 +11,31 @@ import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'OSMIS - Official Website',
-  description: 'Official digital identity and intelligent archive platform for OSMIS (Organisasi Ma\'had Imam Syafi\'i).',
+  metadataBase: new URL('https://osmis.web.id'),
+  title: 'OSMIS - Website Resmi',
+  description: "Website resmi dan arsip digital OSMIS (Organisasi Ma'had Imam Syafi'i). Membina, menjaga, dan mengabdi berlandaskan Al-Qur'an dan As-Sunnah.",
   icons: {
     icon: '/logo_utama.png',
+  },
+  openGraph: {
+    title: 'OSMIS - Website Resmi',
+    description: "Website resmi dan arsip digital OSMIS (Organisasi Ma'had Imam Syafi'i). Membina, menjaga, dan mengabdi berlandaskan Al-Qur'an dan As-Sunnah.",
+    url: 'https://osmis.web.id',
+    siteName: 'OSMIS',
+    locale: 'id_ID',
+    type: 'website',
+    images: [
+      {
+        url: '/logo_utama.png',
+        alt: "Logo OSMIS - Organisasi Ma'had Imam Syafi'i",
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'OSMIS - Website Resmi',
+    description: "Website resmi dan arsip digital OSMIS (Organisasi Ma'had Imam Syafi'i). Membina, menjaga, dan mengabdi berlandaskan Al-Qur'an dan As-Sunnah.",
+    images: ['/logo_utama.png'],
   },
 };
 

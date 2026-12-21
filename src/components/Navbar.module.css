@@ -238,22 +238,65 @@
   .liquidNavWrap {
     order: 3;
     width: 100%;
+    max-width: 100%;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0;
+  }
+
+  .liquidNavWrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .iconBtn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.55rem;
   }
 
   .matraTriggerBtn {
-    min-width: 28px;
-    min-height: 28px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .matraNavLogo {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
   }
 
   .matraTriggerBtn[data-tooltip]::after {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 0.6rem;
+    row-gap: 0.35rem;
+  }
+
+  .actions {
+    gap: 0.15rem;
+    padding: 0.15rem 0.35rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding: 0 0.5rem;
+  }
+
+  .logo a {
+    font-size: 1.15rem;
+  }
+
+  .actions {
+    gap: 0.1rem;
+    padding: 0.1rem 0.25rem;
   }
 }
 

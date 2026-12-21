@@ -1,7 +1,7 @@
 export const galleryCategories = [
   {
     id: 'pelantikan2627',
-    name: 'Pelantikan OSMIS 26-27',
+    name: 'PELANTIKAN OSMIS 26-27',
     ids: [
       '1-lv0dmzaG7-7oidrvrIJsd3ECkoDPGGq', '10DrHWHIuYaneZ9MsQgglUu0T1YaDd3Ey', '11aCvpkui-1HAEiH38UHW475QZPj9RQkq', '13ncpAoQYIItolDco7oucyksaLkK98w5b', '13zOUADIp64hs729wLb2MISIAmoQf3g3e',
       '14FAAeRFuzVW69C7hdw86XNfT_j0vmun8', '14ZboPh3LfKtqgku-CKJ9ZU75mvX7nmM5', '167zB8CHU1-OmCn4mIfqa-XlKrEnnMoWR', '17EWrh-jArwzXKtsF2Sa2jgX2CpbZFCPS', '17cRb8VfCniRzmMW6_7KxJbHKgf42DQyO',
@@ -32,7 +32,7 @@ export const galleryCategories = [
   },
   {
     id: 'classmeetings2',
-    name: 'Classmeeting S2 (25/26)',
+    name: 'CLASSMEET S2 (25/26)',
     ids: [
       '1-0FQsXGBb465MqYA3hAahWFgYvgV5B6Y', '1-2EyF9_C2FreBoj577E-EpeO0vXnEwAY', '1-2G0auFMwd4Yd3z8iFErx9ZqboErQh1Q', '1-7_wJ2MckzrrTqikZK6Tbcg8ZvsOoHc-', '1-Fam3CgHHd1662eLSAZZJxKcNmqhsoFD',
       '1-GjboI7JbWAJ7RbyJwf_LpBNg8TR_QgS', '1-IoY2O7JDWlhJ7I05nJ_Uwc0CqwGkm1s', '1-Yc0aw_QsrxTpwRhxxGoRLvwaNOcLMqw', '1-e5dftorNrKlAYyd1tDW9TeAJCdRkkA0', '1-nPBOZe4p4dfb4RCOgNkWTde439yk0lm',
@@ -184,7 +184,7 @@ export const galleryCategories = [
   },
   {
     id: 'classmeetings1',
-    name: 'Agustusan 2025',
+    name: 'AGUSTUSAN 2025',
     ids: [
       '1-F37jNNGxCf9yWbGiQ6WDn6lE5Ohcco-', '1-_IN5CGauG5QWKXu63NF6KnIZ2BOg4CR', '10-6N4EPrfnIQ0buhgqalFh3SwQ46u_0W', '10q0krCbzxX83rHTIiZF8Rlv2lpOqnd6Q', '11bs7t540D05PPjATxR78SPhLHI1Pr-cA',
       '11jZul8TT-G3qY7zPIJHmXODV_en9maz2', '11vQKTaBi6NRaJor1IOp271jVLOMb0OkN', '12XIGxi55unUkR9EGrUnnQF5IkrFlRPtf', '12xUogDC2LkZ17riyDb-4zbm5GsvKqMFH', '13SQOqbofWhB5f55IotR7EtUCPMtUMrmJ',
@@ -208,7 +208,7 @@ export const galleryCategories = [
   },
   {
     id: 'dokumentasiosmis',
-    name: 'Dokumentasi OSMIS',
+    name: 'DOKUMENTASI OSMIS',
     ids: [
       '1-P3oRnvG2cnJfWnlnAtIGgpYquZ11YV2', '12bbWBJ7t5LJzjGg2XNNaFH_7NO5vDGX1', '14-cPm6WJK5rQIwEF0-gYPjdxXHxASHgL', '167-qdgdpAjdChYwwLiwBO5CetfAC4Bsp', '17rdtbVh8DCi0s89CmW7MxCgD5uSFUi3v',
       '18ERGlJR3ZTIQtZU0QxRoD7e_Zdj1Wc2n', '18yz_FRaSYwIhqOFelNLHeP5ezkL7kNEK', '19RAQ0vXDFfpWYxYcZhawFV6bdOdYUe7R', '1C3PrtmOZJ4wSyHBPLkWwS_4WuvzAoRVX', '1CSonla2-pisMNgUtaeg6FEbRGZ8wnXYv',

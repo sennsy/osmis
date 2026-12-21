@@ -438,7 +438,13 @@ export default function HistoryTimeline() {
                 ))}
               </div>
             ) : (
-              <div style={{ fontSize: 'clamp(12px, 1.15vw, 16.5px)', opacity: 0.7 }}>{t.comingSoon}</div>
+              <div style={{ fontSize: 'clamp(14px, 1.15vw, 16.5px)', opacity: 0.78 }}>
+                {language === 'ar'
+                  ? 'بيانات هيكل الإدارة غير متوفرة بعد'
+                  : language === 'en'
+                    ? 'Committee structure data is not yet available'
+                    : 'Data susunan pengurus belum tersedia'}
+              </div>
             )}
           </div>
         ),

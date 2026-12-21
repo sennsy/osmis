@@ -111,6 +111,7 @@ export default function OrganizationChart() {
         leader.members.forEach((m: any, mIdx: number) => {
           const displayName =
             language === 'ar' && m.nameAr ? m.nameAr : m.name;
+          // TODO: Ganti fallback /logo_utama.png dengan foto asli pengurus 2026-2027
           const imgSrc = m.image
             ? getImageUrl(m.image, 's800')
             : '/logo_utama.png';
@@ -143,6 +144,7 @@ export default function OrganizationChart() {
       } else if (leader.name) {
         const displayName =
           language === 'ar' && leader.nameAr ? leader.nameAr : leader.name;
+        // TODO: Ganti fallback /logo_utama.png dengan foto asli pengurus 2026-2027
         const imgSrc = leader.image
           ? getImageUrl(leader.image, 's800')
           : '/logo_utama.png';

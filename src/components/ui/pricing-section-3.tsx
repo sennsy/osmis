@@ -620,29 +620,30 @@ export default function PricingSection4() {
           background: linear-gradient(to top, #1e293b, #334155);
           border-color: rgba(255, 255, 255, 0.15);
         }
-        @media (max-width: 767px) {
+        @media (max-width: 768px) {
           .ps3-root {
-            padding: 3rem 0.65rem 2.5rem;
+            padding: 3rem 1rem 2.5rem;
+            overflow-x: hidden;
           }
           .ps3-header {
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
           }
           .ps3-heading {
-            font-size: clamp(1.65rem, 6.2vw, 2.15rem);
+            font-size: clamp(1.75rem, 6.2vw, 2.25rem);
           }
           .ps3-subheading {
-            font-size: 0.88rem;
-            line-height: 1.5;
+            font-size: 0.9rem;
+            line-height: 1.55;
           }
           .ps3-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            padding: 0.5rem;
-            gap: 0.5rem;
-            border-radius: 16px;
+            grid-template-columns: 1fr;
+            padding: 0.85rem;
+            gap: 1rem;
+            border-radius: 18px;
             align-items: stretch;
           }
           .ps3-card {
-            border-radius: 12px;
+            border-radius: 14px;
           }
           .ps3-card-default {
             padding-top: 0;
@@ -651,54 +652,75 @@ export default function PricingSection4() {
             transform: none !important;
           }
           .ps3-card-content {
-            padding: 0.85rem 0.65rem 0.45rem;
+            padding: 1.25rem 1.1rem 0.75rem;
           }
           .ps3-card-footer {
-            padding: 0.45rem 0.65rem 0.85rem;
+            padding: 0.5rem 1.1rem 1.25rem;
           }
           .ps3-plan-title {
-            font-size: clamp(1.15rem, 4.4vw, 1.35rem);
-            margin-bottom: 0.35rem;
+            font-size: clamp(1.35rem, 5vw, 1.6rem);
+            margin-bottom: 0.5rem;
           }
           .ps3-plan-desc {
-            font-size: clamp(0.68rem, 2.65vw, 0.78rem);
-            line-height: 1.42;
-            margin-bottom: 0.65rem;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            margin-bottom: 0.85rem;
           }
           .ps3-divider {
-            padding-top: 0.6rem;
-            margin-top: 0.2rem;
+            padding-top: 0.85rem;
+            margin-top: 0.35rem;
           }
           .ps3-includes-heading {
-            font-size: clamp(0.64rem, 2.5vw, 0.74rem);
-            margin-bottom: 0.45rem;
-            line-height: 1.3;
+            font-size: 0.875rem;
+            margin-bottom: 0.65rem;
+            line-height: 1.4;
           }
           .ps3-includes-list {
-            gap: 0.4rem;
+            gap: 0.65rem;
           }
           .ps3-includes-item {
-            font-size: clamp(0.65rem, 2.5vw, 0.75rem);
-            line-height: 1.36;
-            gap: 0.35rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            gap: 0.6rem;
             align-items: flex-start;
           }
           .ps3-check-badge {
-            width: 15px;
-            height: 15px;
+            width: 20px;
+            height: 20px;
             margin-top: 2px;
             margin-right: 0 !important;
           }
           .ps3-check-badge svg {
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
           }
           .ps3-cta-btn {
-            min-height: 36px;
-            font-size: clamp(0.66rem, 2.5vw, 0.76rem);
-            padding: 0.5rem 0.45rem;
-            border-radius: 8px;
-            line-height: 1.2;
+            min-height: 44px;
+            font-size: 0.9rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            line-height: 1.25;
+            margin-bottom: 0;
+          }
+        }
+        @media (max-width: 480px) {
+          .ps3-root {
+            padding: 2.5rem 0.875rem 2.25rem;
+          }
+          .ps3-grid {
+            padding: 0.7rem;
+            gap: 0.85rem;
+          }
+        }
+        @media (max-width: 360px) {
+          .ps3-root {
+            padding: 2.25rem 0.75rem 2rem;
+          }
+          .ps3-card-content {
+            padding: 1rem 0.9rem 0.65rem;
+          }
+          .ps3-card-footer {
+            padding: 0.45rem 0.9rem 1rem;
           }
         }
       `}</style>

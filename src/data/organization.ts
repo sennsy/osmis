@@ -1,3 +1,5 @@
+import { BOARD_2026_2027 } from './leadersConstants';
+
 export const organization = {
   period: "2026/2027",
   leadership: [
@@ -412,7 +414,7 @@ export const organization = {
       name: "KEAMANAN",
       icon: "/amn.png",
       heads: [
-        { name: "Khadafi Agista Musyaffa", nameAr: "قذافي أغيستا مشفع", image: "" }
+        { name: BOARD_2026_2027.ketuaKeamanan, nameAr: "قذافي أغيستا مشفع", image: "" }
       ],
       members: [
         { name: "Faqihuddin Rahman", nameAr: "فقيه الدين رحمن", image: "" },
@@ -423,7 +425,7 @@ export const organization = {
         {
           category: "I. Program Kerja Harian",
           items: [
-            "Membantu Kesantrian dalam menegakan disiplin dan sunnah sunnah pondok.",
+            "Membantu Kesantrian dalam menegakkan disiplin dan sunnah sunnah pondok.",
             "Menganjurkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga Ma’had dan tamu.",
             "Mewajibkan bagi anggota agar menjadi contoh untuk adik kelasnya.",
             "Menegur santri yang tidak mengikuti kegiatan Kesantrian.",
@@ -443,7 +445,7 @@ export const organization = {
             "Memberikan konsumsi bagi yang jaga siang di hari Rabu.",
             "Mendata santri yang ingin mencuci (di jam istirahat).",
             "Mengadakan pemeriksaan lingkungan pondok pada waktu kegiatan Kesantrian dan Ibadah.",
-            "Menjadi suritauladan bagi santri dalam hal kebaikan."
+            "Menjadi suri teladan bagi santri dalam hal kebaikan."
           ]
         },
         {
@@ -644,7 +646,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
         {
           category: "I. Program Kerja Harian",
           items: [
-            "Membantu Kesantrian dalam menegakan disiplin dan sunnah sunnah pondok.",
+            "Membantu Kesantrian dalam menegakkan disiplin dan sunnah sunnah pondok.",
             "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga Ma’had dan tamu.",
             "Menjaga ketertiban,kebersihan,dan ketenangan masjid serta lingkunganya.",
             "Melarang santri meletakan Al-quran tidak pada tempatnya.",
@@ -662,7 +664,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
             "Berkeliling setelah shalat fardhu untuk mengajak shalat nafilah.",
             "Menyiapkan pada 5 menit sebelum Iqomah.",
             "Menyiapkan Khotimin untuk shalat dibelakang Imam.",
-            "Menjadi suritauladan bagi santri dalam hal kebaikan."
+            "Menjadi suri teladan bagi santri dalam hal kebaikan."
           ]
         },
         {
@@ -859,7 +861,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
         {
           category: "I. Program Kerja Harian",
           items: [
-            "Membantu Kesantrian Ma’had dalam menegakan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
+            "Membantu Kesantrian Ma’had dalam menegakkan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
             "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga pesantren dan tamu.",
             "Mewajibkan bagi santri untuk melakukan gerakan GLISA (Gerakan lihat sampah ambil).",
             "Mengingatkan kepada santri yang sakit untuk menjalankan kewajiban kepada Allah.",
@@ -880,7 +882,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
             "Menindak santri yang meng-ghasab peralatan KEBERSIHAN.",
             "Memeriksa/menyita barang yang diletakkan di kamar mandi (seperti Alat mandi, pakaian, handuk, dll).",
             "Menyita barang barang berserakan yang tidak memiliki identitas.",
-            "Menjadi suritauladan bagi santri dalam hal kebaikan."
+            "Menjadi suri teladan bagi santri dalam hal kebaikan."
           ]
         },
         {
@@ -1114,7 +1116,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
         {
           category: "I. Program Kerja Harian",
           items: [
-            "Membantu Kesantrian Ma’had dalam menegakan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
+            "Membantu Kesantrian Ma’had dalam menegakkan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
             "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga pesantren dan tamu.",
             "Mengingatkan kepada santri yang sakit untuk menjalankan kewajiban kepada Allah.",
             "Mendata santri yang makan mie.",
@@ -1125,7 +1127,7 @@ o Malam: 10 menit sebelum azan Isya berkumandang. (5)`,
             "Membagi makan santri dengan adil.",
             "Membantu mengobati santri yang sakit.",
             "Menertibkan santri saat sedang mengantri makan.",
-            "Menjadi suritauladan bagi santri dalam hal kebaikan."
+            "Menjadi suri teladan bagi santri dalam hal kebaikan."
           ]
         },
         {
@@ -1289,7 +1291,7 @@ Malam: 45 menit setelah qism dapur mulai membagikan makan (minggu: 16.50-17.20)`
         {
           category: "I. Program Kerja Harian",
           items: [
-            "Membantu Kesantrian Ma’had dalam menegakan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
+            "Membantu Kesantrian Ma’had dalam menegakkan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
             "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga pesantren dan tamu.",
             "Mewajibkan bagi anggota agar menjadi contoh untuk adik kelasnya.",
             "Mewajibkan bagi santri berbahasa Arab.",
@@ -1300,7 +1302,7 @@ Malam: 45 menit setelah qism dapur mulai membagikan makan (minggu: 16.50-17.20)`
             "Mewajibkan santri membawa buku mufrodat ketika menyetorkan mufrodat.",
             "Mewajibkan santri untuk menyetorkan mufrodat yang telah diberikan.",
             "Mengadakan setoran jumlah mufidah setiap hari nya pada saat belajar malam.",
-            "Menjadi suritauladan bagi santri dalam hal kebaikan."
+            "Menjadi suri teladan bagi santri dalam hal kebaikan."
           ]
         },
         {
@@ -1478,7 +1480,7 @@ Malam: 45 menit setelah qism dapur mulai membagikan makan (minggu: 16.50-17.20)`
       name: "SARANA & PRASARANA",
       icon: "/sarpras.png",
       heads: [
-        { name: "Simbian Mahesa Nazhwi", nameAr: "سيمبيان ماهيسا ناشوي", image: "" }
+        { name: BOARD_2026_2027.ketuaSarpras, nameAr: "سيمبيان ماهيسا ناشوي", image: "" }
       ],
       members: [
         { name: "Faishal Syarif Putra Aji", nameAr: "فيصل شريف فوترا آجي", image: "" }
@@ -1490,7 +1492,7 @@ Malam: 45 menit setelah qism dapur mulai membagikan makan (minggu: 16.50-17.20)`
             "Merawat dan mengecek barang inventaris pondok.",
             "Mengecek kipas angin asrama ketika ditinggalkan.",
             "Mengontrol ketersediaan air bersih pada setiap harinya.",
-            "Menjadi suritauladan bagi santri dalam hal kebaikkan."
+            "Menjadi suri teladan bagi santri dalam hal kebaikan."
           ]
         },
         {

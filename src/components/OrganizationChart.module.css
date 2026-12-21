@@ -185,9 +185,10 @@
   display: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .section {
     padding: 3.5rem 0;
+    overflow-x: hidden;
   }
   .container {
     padding: 0 1rem;
@@ -208,6 +209,12 @@
   .header h3 {
     font-size: 0.95rem;
     letter-spacing: 0.14em;
+  }
+  .header p {
+    font-size: 0.9rem !important;
+    line-height: 1.55 !important;
+    margin-left: auto;
+    margin-right: auto;
   }
   .orgHeader {
     margin-bottom: 2rem;
@@ -230,26 +237,48 @@
     left: 0;
   }
   .modalOverlay {
-    padding: 0.85rem;
+    padding: 0.75rem;
   }
   .modalContent {
+    width: 100%;
+    max-width: calc(100vw - 1.5rem);
+    box-sizing: border-box;
     padding: 1.5rem 1.15rem;
     border-radius: 18px;
     max-height: 88dvh;
+    overflow-x: hidden;
   }
   .closeBtn {
-    top: 1rem;
-    right: 1rem;
-    width: 40px;
-    height: 40px;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .modalTitle {
-    font-size: 1.35rem;
+    font-size: clamp(1.2rem, 5vw, 1.45rem);
     margin-bottom: 1.15rem;
-    padding-right: 2.25rem;
+    padding-right: 2.75rem;
+  }
+  .programText {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 0.875rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding: 0 0.75rem;
+  }
+  .modalContent {
+    padding: 1.25rem 0.9rem;
   }
 }
 

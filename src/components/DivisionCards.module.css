@@ -320,7 +320,7 @@
   padding-right: 0.5rem;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .programList {
     grid-template-columns: 1fr;
     gap: 1.15rem;
@@ -329,37 +329,58 @@
     padding: 0.75rem;
   }
   .modalContent {
+    width: 100%;
+    max-width: calc(100vw - 1.5rem);
+    box-sizing: border-box;
     padding: 1.5rem 1.15rem;
     border-radius: 18px;
     max-height: 88dvh;
+    overflow-x: hidden;
   }
   .closeBtn {
-    top: 1rem;
-    right: 1rem;
-    width: 40px;
-    height: 40px;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .modalTitle {
-    font-size: 1.35rem;
+    font-size: clamp(1.2rem, 5vw, 1.45rem);
     margin-bottom: 1rem;
-    padding-right: 2.25rem;
+    padding-right: 2.75rem;
   }
   .modalTabs {
     gap: 0.5rem;
     margin-bottom: 1.15rem;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .tabBtn {
-    min-height: 42px;
-    padding: 0.5rem 0.85rem;
-    font-size: 0.8rem;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .programText {
+    font-size: 0.9rem;
+    word-break: break-word;
   }
   .viewProgramsBtn {
     min-height: 44px;
-    font-size: 0.78rem;
+    font-size: 0.875rem;
     padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .modalOverlay {
+    padding: 0.5rem;
+  }
+  .modalContent {
+    max-width: calc(100vw - 1rem);
+    padding: 1.25rem 0.9rem;
   }
 }
 

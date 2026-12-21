@@ -2,6 +2,16 @@
   width: 100%;
 }
 
+@media (max-width: 768px) {
+  .page {
+    overflow-x: hidden;
+  }
+
+  .heroGiantMarquee {
+    display: none !important;
+  }
+}
+
 .introSection {
   padding: 8rem 0;
   text-align: center;
@@ -483,9 +493,9 @@
   letter-spacing: 0.05em;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .featuresSection {
-    padding: 3.5rem 0;
+    padding: 3rem 0;
   }
 
   .featuresContainer {
@@ -502,9 +512,14 @@
   }
 
   .featuresHeader p {
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
     line-height: 1.5;
+  }
+
+  .featuresGridWrapper {
+    max-width: 420px;
+    margin: 0 auto;
   }
 
   .gameModalCard {
@@ -521,9 +536,15 @@
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 480px) {
   .featuresGridWrapper {
-    max-width: 280px;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .featuresContainer {
+    padding: 0 0.75rem;
   }
 }
 

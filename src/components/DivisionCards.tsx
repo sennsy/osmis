@@ -11,6 +11,7 @@ import { getImageUrl } from '../utils/driveImages';
 import { toArabicNumerals } from '../utils/arabicNumerals';
 import { DishOrbitCarousel, type Dish } from './ui/dish-orbit-carousel';
 import type { LanyardMember } from './ui/team-lanyard-rail';
+import { normalizeLeaderName } from '../data/leadersConstants';
 
 const PhotoModal = dynamic(() => import('./PhotoModal'), { ssr: false });
 const TeamLanyardRail = dynamic(
@@ -28,12 +29,7 @@ const ACCENT_PALETTE = [
 ];
 
 function formatKetuaTitle(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 3) {
-    const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
-    return `${parts.slice(0, -1).join(' ')} ${lastInitial}.`;
-  }
-  return name;
+  return normalizeLeaderName(name.trim());
 }
 
 export default function DivisionCards() {
@@ -60,6 +56,7 @@ export default function DivisionCards() {
       activeDivForMembers.nameKey && (t as any)[activeDivForMembers.nameKey]
         ? (t as any)[activeDivForMembers.nameKey]
         : activeDivForMembers.name;
+    // TODO: Ganti fallback /logo_utama.png dengan foto asli pengurus 2026-2027
     const qismLogo = (activeDivForMembers as any).icon || '/logo_utama.png';
     const mainLogo = '/logo_utama.png';
 
@@ -185,6 +182,7 @@ export default function DivisionCards() {
         // 2. Char grill -> diganti nama ketua (misal raykhan dwi f.)
         title: shortHeadName,
         subtitle: language === 'ar' ? 'رئيس القسم' : language === 'en' ? 'HEAD' : 'KETUA',
+        // TODO: Ganti fallback /logo_utama.png dengan foto asli pengurus 2026-2027
         image:
           div.icon ||
           (primaryHead?.image ? getImageUrl(primaryHead.image) : '/logo_utama.png'),

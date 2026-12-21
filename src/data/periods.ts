@@ -1,3 +1,5 @@
+import { BOARD_2026_2027 } from './leadersConstants';
+
 export const periods = [
   { 
     year: "2017–2018", 
@@ -367,7 +369,7 @@ export const periods = [
   },
   { 
     year: "2026–2027", 
-    leader: "Muhammad Tegar Bimantoro", 
+    leader: BOARD_2026_2027.ketua, 
     leaderAr: "محمد تغار بيمانتورو",
     descriptionKey: "theCurrentGeneration",
     image: "/assets/aistudio/MVIMG_20260725_212959_1_b6359f91.jpg",
@@ -375,47 +377,47 @@ export const periods = [
       {
         role: "KETUA OSMIS",
         roleAr: "رئيس جمعية الطلاب",
-        members: ["Muhammad Tegar Bimantoro"]
+        members: [BOARD_2026_2027.ketua]
       },
       {
         role: "WAKIL KETUA",
         roleAr: "نائب الرئيس",
-        members: ["Abdullah Muadz"]
+        members: [BOARD_2026_2027.wakilKetua]
       },
       {
         role: "SEKRETARIS & BENDAHARA",
         roleAr: "الأمين العام وأمين الصندوق",
-        members: ["Ibrahim Zaki Maulana", "Jarir"]
+        members: [...BOARD_2026_2027.sekben]
       },
       {
         role: "BAG. KEAMANAN",
         roleAr: "قسم الأمن",
-        members: ["Khadafi Agista Musyaffa (Ketua)", "Yahya Bin Abu Muhammad", "Faqihuddin Rahman", "Maulana Zaidan Nugroho"]
+        members: [`${BOARD_2026_2027.ketuaKeamanan} (Ketua)`, "Yahya Bin Abu Muhammad", "Faqihuddin Rahman", "Maulana Zaidan Nugroho"]
       },
       {
         role: "BAG. PERIBADATAN",
         roleAr: "قسم العبادة",
-        members: ["Muhammad Hanan (Ketua)", "Abdillah Muchsin Al Anshori", "Abdul Mu'min", "Haidar Muafa", "Zakariya Akhsya"]
+        members: [`${BOARD_2026_2027.ketuaIbadah} (Ketua)`, "Abdillah Muchsin Al Anshori", "Abdul Mu'min", "Haidar Muafa", "Zakariya Akhsya"]
       },
       {
         role: "BAG. KEBERSIHAN & OLAHRAGA",
         roleAr: "قسم النظافة والرياضة",
-        members: ["Raykhan Dwi Fardani (Ketua)", "Nawwaf Hafidz Kautsar", "Muhammad Said Mahfouz", "Luqman Athaillah Artundaya", "Khoirul Azzam"]
+        members: [`${BOARD_2026_2027.ketuaKebersihanOlahraga} (Ketua)`, "Nawwaf Hafidz Kautsar", "Muhammad Said Mahfouz", "Luqman Athaillah Artundaya", "Khoirul Azzam"]
       },
       {
         role: "BAG. KESEHATAN & DAPUR",
         roleAr: "قسم الصحة والمطبخ",
-        members: ["Muhammad Azzam Tsabit (Ketua)", "Alfajar Maulana Aris", "Fathlih Dhifan", "Mustofa Al Ghifari"]
+        members: [`${BOARD_2026_2027.ketuaKesehatanDapur} (Ketua)`, "Alfajar Maulana Aris", "Fathlih Dhifan", "Mustofa Al Ghifari"]
       },
       {
         role: "BAG. BAHASA",
         roleAr: "قسم اللغة",
-        members: ["Maula Ali Hudzaifah (Ketua)", "Dharma Adhiyaksa", "Hariz Al Atsary", "Farhan Ismail"]
+        members: [`${BOARD_2026_2027.ketuaBahasa} (Ketua)`, "Dharma Adhiyaksa", "Hariz Al Atsary", "Farhan Ismail"]
       },
       {
         role: "BAG. SARPRAS",
         roleAr: "قسم المرافق والبنية التحتية",
-        members: ["Simbian Mahesa Nazhwi (Ketua)", "Faishal Syarif Putra Aji"]
+        members: [`${BOARD_2026_2027.ketuaSarpras} (Ketua)`, "Faishal Syarif Putra Aji"]
       }
     ]
   }
