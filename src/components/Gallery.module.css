@@ -49,40 +49,31 @@
   padding-top: 1.5rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .section {
     padding: 3rem 0;
-    overflow-x: hidden;
   }
   .container {
-    padding: 0 1rem;
+    padding: 0 0.75rem;
   }
   .header {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
   }
   .header h2 {
     font-size: clamp(1.75rem, 6.5vw, 2.3rem);
   }
-  .helperHint {
-    font-size: 0.875rem;
-    letter-spacing: 0.04em;
-    line-height: 1.45;
-  }
   .foldersGrid {
-    grid-template-columns: 1fr;
-    gap: 2.25rem;
-    padding: 1rem 0 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.65rem;
+    padding: 0.75rem 0 0.5rem;
     align-items: end;
-    justify-items: center;
   }
   .folderCell {
     padding-top: 0.75rem;
     width: 100%;
-    max-width: 100%;
-    justify-content: center;
   }
   .loadMoreContainer {
-    margin-top: 2.25rem;
+    margin-top: 2rem;
   }
   .loadMoreBtn {
     width: 100%;
@@ -90,23 +81,7 @@
     justify-content: center;
     min-height: 46px;
     padding: 0.85rem 1.25rem;
-    font-size: 0.875rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .container {
-    padding: 0 0.875rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .container {
-    padding: 0 0.75rem;
-  }
-  .loadMoreBtn {
-    padding: 0.8rem 1rem;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 }
 

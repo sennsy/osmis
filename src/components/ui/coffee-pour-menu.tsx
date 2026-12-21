@@ -595,16 +595,15 @@ export function CoffeePourMenu({
           white-space: nowrap;
           border: 0;
         }
-        @media (max-width: 768px) {
+        @media (max-width: 767px) {
           .cpm-root {
             gap: 1.15rem;
             padding: 0.25rem 0;
-            overflow-x: hidden;
           }
           .cpm-menu-list {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.45rem;
           }
           .cpm-menu-btn {
             padding: 0.75rem 0.9rem;
@@ -622,16 +621,15 @@ export function CoffeePourMenu({
             height: 44px;
           }
           .cpm-badge-line {
-            font-size: 0.72rem;
-            letter-spacing: 0.08em;
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
           }
           .cpm-item-name {
-            font-size: clamp(1rem, 4.2vw, 1.12rem);
-            line-height: 1.25;
+            font-size: 1.05rem;
+            line-height: 1.2;
           }
           .cpm-item-sub {
-            font-size: 0.875rem;
-            line-height: 1.35;
+            font-size: 0.7rem;
           }
           .cpm-stage-wrap {
             aspect-ratio: 4 / 5;
@@ -643,7 +641,7 @@ export function CoffeePourMenu({
           }
           .cpm-stage-card {
             margin: 10px 10px 0;
-            padding: 0.65rem 0.8rem;
+            padding: 0.55rem 0.75rem;
             border-radius: 14px;
             flex-wrap: wrap;
             gap: 0.5rem;
@@ -657,10 +655,10 @@ export function CoffeePourMenu({
             height: 28px;
           }
           .cpm-stage-role {
-            font-size: 0.7rem;
+            font-size: 0.58rem;
           }
           .cpm-stage-name {
-            font-size: 0.875rem;
+            font-size: 0.8rem;
           }
           .cpm-stage-actions {
             width: 100%;
@@ -669,25 +667,25 @@ export function CoffeePourMenu({
           .cpm-action-btn {
             width: 100%;
             justify-content: center;
-            min-height: 44px;
-            padding: 0.55rem 0.85rem;
-            font-size: 0.8rem;
+            min-height: 38px;
+            padding: 0.45rem 0.75rem;
+            font-size: 0.65rem;
           }
           .cpm-portrait-overlay {
             padding: 1.15rem 1rem 1rem;
           }
           .cpm-portrait-title {
-            font-size: clamp(1.15rem, 4.8vw, 1.35rem);
-            padding-right: 3rem;
+            font-size: 1.2rem;
+            padding-right: 2.75rem;
           }
           .cpm-portrait-role {
-            font-size: 0.8rem;
+            font-size: 0.68rem;
           }
           .cpm-zoom-pill {
-            bottom: 0.9rem;
-            right: 0.9rem;
-            width: 44px;
-            height: 44px;
+            bottom: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
           }
         }
       `}</style>

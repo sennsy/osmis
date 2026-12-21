@@ -358,31 +358,31 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .section {
-    padding: 2.75rem 0 3rem;
-    overflow-x: hidden;
+    padding: 2.5rem 0 3rem;
+    overflow-x: clip;
   }
 
   .outerWrap {
     width: 100%;
-    padding: 0 0.875rem;
+    padding: 0 0.5rem;
   }
 
   .header {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
   }
 
   .header h2 {
     font-size: clamp(1.75rem, 6.5vw, 2.25rem);
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.35rem;
   }
 
   .header p {
-    font-size: 0.875rem;
-    letter-spacing: 0.04em;
-    opacity: 0.78;
-    line-height: 1.5;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+    line-height: 1.45;
   }
 
   .desktopTimeline {
@@ -391,18 +391,6 @@
 
   .matchboxStage {
     min-height: clamp(460px, 68svh, 540px) !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .outerWrap {
-    padding: 0 0.75rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .outerWrap {
-    padding: 0 0.5rem;
   }
 }
 

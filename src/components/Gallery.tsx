@@ -57,9 +57,11 @@ export default function Gallery() {
 
     const handleResize = () => {
       const vw = window.innerWidth;
-      if (vw <= 768) {
+      if (vw < 768) {
         setIsMobileView(true);
-        setFolderWidth(Math.max(240, Math.min(340, vw - 36)));
+        // Fit 2 folders per row cleanly with 0.75rem container padding and 0.65rem grid gap
+        const twoColWidth = Math.floor((vw - 38) / 2);
+        setFolderWidth(Math.max(136, Math.min(220, twoColWidth)));
       } else {
         setIsMobileView(false);
         setFolderWidth(330);
@@ -149,12 +151,12 @@ export default function Gallery() {
 
         const cells = section.querySelectorAll<HTMLElement>('[data-gallery-cell]');
         cells.forEach((cell, idx) => {
-          const col = isMobile ? 0 : idx % 3;
+          const col = isMobile ? idx % 2 : idx % 3;
           // Odd visual columns (0, 2 on desktop; 0 on mobile) move faster without exiting/cropping
           const isFastCol = col % 2 === 0;
-          const startY = isMobile ? 28 : isFastCol ? 96 : 44;
-          const endY = isMobile ? -6 : isFastCol ? -28 : -10;
-          const startRot = isMobile ? (idx % 2 === 0 ? -1.2 : 1.2) : [-3.5, 2.2, -3][col];
+          const startY = isMobile ? (isFastCol ? 42 : 20) : isFastCol ? 96 : 44;
+          const endY = isMobile ? (isFastCol ? -12 : -4) : isFastCol ? -28 : -10;
+          const startRot = isMobile ? (col === 0 ? -1.5 : 1.5) : [-3.5, 2.2, -3][col];
 
           const tl = gsap.timeline({
             scrollTrigger: {

@@ -107,10 +107,10 @@ background:linear-gradient(90deg,rgba(255,255,255,0),var(--osmis-yellow,#d69f30)
 @keyframes nvWave{0%{transform:none}20%{transform:rotate(-15deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}100%{transform:translateY(-1px) scale(1.08)}}
 .nimbus-nav[data-compact="true"] .nimbus-item{padding:0 12px}
 .nimbus-nav[data-compact="true"] .nimbus-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:768px){
-  .nimbus-nav{flex-wrap:nowrap;width:max-content;max-width:none;margin:0 auto;padding:4px;gap:2px;justify-content:flex-start}
-  .nimbus-nav .nimbus-item{min-height:44px;height:44px;padding:0 12px;font-size:11px;gap:5px;letter-spacing:.05em;flex-shrink:0}
-  .nimbus-nav .nv-ico svg{width:14px;height:14px}
+@media (max-width:767px){
+  .nimbus-nav{max-width:calc(100vw - 16px);padding:4px;gap:1px;justify-content:center}
+  .nimbus-nav .nimbus-item{height:30px;padding:0 6.5px;font-size:8.8px;gap:3px;letter-spacing:.035em}
+  .nimbus-nav .nv-ico svg{width:12.5px;height:12.5px}
   .nimbus-glass{-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);background:rgba(248,246,240,.88)}
   .nimbus-nav[data-tone="dark"] .nimbus-glass{background:rgba(11,15,25,.88)}
 }
