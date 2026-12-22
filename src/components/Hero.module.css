@@ -126,11 +126,16 @@
 }
 
 .videoWatermark {
-  width: clamp(270px, 46vw, 460px);
+  width: clamp(240px, 42vw, 410px);
   height: auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
-  filter: brightness(1.04) contrast(1.06);
+  opacity: 0.22;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+[data-theme='dark'] .videoWatermark {
+  opacity: 0.14;
 }
 
 .watermark {

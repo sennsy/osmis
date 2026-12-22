@@ -288,8 +288,8 @@ export function MatchboxCarousel({
       style={{
         position: "relative",
         width: "100%",
-        aspectRatio: box.w < 640 ? "3 / 3.75" : "16 / 9.2",
-        minHeight: box.w < 640 ? 460 : 760,
+        aspectRatio: box.w < 640 ? "16 / 11" : "16 / 9.2",
+        minHeight: box.w < 640 ? 340 : 620,
         overflow: "visible",
         background: table,
         borderRadius: 0,
@@ -393,29 +393,34 @@ type G = ReturnType<typeof layout>;
 /** Box size and spacing from the container — scaled up so the open tray is large and easy to read on desktop. */
 function layout(W: number, H: number, view: string) {
   const tilt = view === "flat" ? 0 : view === "low" ? 48 : 12;
-  const up = W / H < 0.88;
-  const fore = Math.cos((tilt * Math.PI) / 180);
-  let bw: number, bd: number;
-  if (up) {
-    bd = Math.max(120, Math.min((H * 0.78) / (1.94 * fore), (W * 0.88) / 0.74));
-    bw = bd * 0.74;
-  } else {
-    bw = Math.max(160, Math.min(W * 0.46, (H * 0.82) / 0.78, (W * 0.94) / 1.94));
-    bd = bw * 0.78;
-  }
+  // Always lay boxes horizontally (landscape) so the tray slides out sideways beside the green sleeve
+  const up = false;
+  const isNarrow = W < 640;
+  const ratio = isNarrow ? 0.72 : 0.68; // height / width (< 1 = stretched wide horizontally)
+  const maxOpenW = isNarrow ? W * 0.94 : W * 0.90;
+  const maxPairH = H * (isNarrow ? 0.66 : 0.72);
+  const bw = Math.max(
+    140,
+    Math.min(
+      W * (isNarrow ? 0.47 : 0.44),
+      maxOpenW / 1.96,
+      maxPairH / ratio
+    )
+  );
+  const bd = bw * ratio;
   const m = Math.max(bw, bd);
-  const slide = m * 0.96;
+  const slide = bw * 0.96;
   return {
     up,
     bw,
     bd,
     m,
-    t: m * 0.15,
+    t: m * 0.14,
     slide,
-    P: bw * 1.14,
-    x0: up ? W / 2 : W / 2 - slide / 2,
-    y0: up ? -slide / 2 : 0,
-    cy: H * (up ? 0.43 : 0.44),
+    P: bw * 1.12,
+    x0: W / 2 - slide / 2,
+    y0: 0,
+    cy: H * (isNarrow ? 0.43 : 0.44),
     tilt,
     persp: Math.max(W, H) * 2.5,
     e: Math.max(1.5, m * 0.012),
