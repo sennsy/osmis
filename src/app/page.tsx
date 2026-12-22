@@ -45,6 +45,7 @@ export default function Home() {
     const sectionEl = featuresSectionRef.current;
     const headingEl = featuresHeadingRef.current;
     if (!sectionEl || !headingEl) return;
+    if (typeof window !== 'undefined' && window.location.pathname === '/') return;
 
     const cleanups: Array<() => void> = [];
     const ctx = gsap.context(() => {
@@ -161,112 +162,130 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <ScrollChoreography />
-      <Hero />
-
-      <ScrollMarquee
-        variant="giant"
-        className={styles.heroGiantMarquee}
-        rows={[
-          {
-            direction: 'left',
-            style: 'mixed',
-            items: [
-              t.osmisName || 'OSMIS',
-              t.mottoWords?.[0]?.word || 'MEMBINA',
-              t.mottoWords?.[1]?.word || 'MENJAGA',
-              t.mottoWords?.[2]?.word || 'MENGABDI',
-            ],
-          },
-          {
-            direction: 'right',
-            style: 'outline',
-            items: [
-              t.values?.amanah || 'AMANAH',
-              t.values?.disiplin || 'DISIPLIN',
-              t.values?.khidmah || 'KHIDMAH',
-              t.values?.ukhuwah || 'UKHUWAH',
-            ],
-          },
-          {
-            direction: 'left',
-            style: 'mixed',
-            items: [
-              "AL-QUR'AN & AS-SUNNAH",
-              'SANTUN & SOPAN',
-            ],
-          },
-        ]}
-      />
-      
-      {/* Vision & Mission Section */}
-      <section id="introduction">
-        <PricingSection4 />
-      </section>
-
-      <HistoryTimeline />
-
-      <ScrollMarquee
-        direction="left"
-        variant="editorial"
-        items={[
-          t.osmisName || 'OSMIS',
-          '2017 — 2027',
-          t.orgNameLong,
-          t.currentPeriod,
-        ]}
-      />
-      
-      <OrganizationChart />
-      
-      <DivisionCards />
-
-      <ScrollMarquee
-        direction="right"
-        variant="outline"
-        items={[
-          t.divKeamanan,
-          t.divIbadah,
-          t.divKebersihanOlahraga,
-          t.divDapurKesehatan,
-          t.divBahasa,
-          t.divSarpras,
-        ]}
-      />
-
-      <Gallery />
-
-      <ScrollMarquee
-        direction="left"
-        variant="mono"
-        items={[
-          t.recapTitle,
-          t.smisFrameTitle,
-          t.mbtiTitle,
-          'OSMIS Games',
-          'Linguista',
-        ]}
-      />
-
-      {/* Features Section — DotTiles */} 
-      <section id="features" ref={featuresSectionRef} className={styles.featuresSection}>
-        <div className={styles.featuresContainer}>
-          <div className={styles.featuresHeader}>
-            <h2 ref={featuresHeadingRef} className="display-font">{t.featuresTitle}</h2>
-            <p className="mono-font">{t.featuresSubtitle}</p>
-          </div>
-
-          <div className={styles.featuresGridWrapper}>
-            <DotTiles
-              tiles={featureTiles}
-              columns={tileColumns}
-              tileColor="#0b1f16"
-              dotColor="#f7f4eb"
-              stagger={95}
-              scrollReveal
-            />
-          </div>
+      <div data-v5-page="hero">
+        <Hero />
+        <div className="v5-edge-marquee">
+          <ScrollMarquee
+            variant="giant"
+            className={styles.heroGiantMarquee}
+            rows={[
+              {
+                direction: 'left',
+                style: 'mixed',
+                items: [
+                  t.osmisName || 'OSMIS',
+                  t.mottoWords?.[0]?.word || 'MEMBINA',
+                  t.mottoWords?.[1]?.word || 'MENJAGA',
+                  t.mottoWords?.[2]?.word || 'MENGABDI',
+                ],
+              },
+              {
+                direction: 'right',
+                style: 'outline',
+                items: [
+                  t.values?.amanah || 'AMANAH',
+                  t.values?.disiplin || 'DISIPLIN',
+                  t.values?.khidmah || 'KHIDMAH',
+                  t.values?.ukhuwah || 'UKHUWAH',
+                ],
+              },
+              {
+                direction: 'left',
+                style: 'mixed',
+                items: [
+                  "AL-QUR'AN & AS-SUNNAH",
+                  'SANTUN & SOPAN',
+                ],
+              },
+            ]}
+          />
         </div>
-      </section>
+      </div>
+
+      {/* Vision & Mission Section */}
+      <div data-v5-page="introduction">
+        <section id="introduction">
+          <PricingSection4 />
+        </section>
+      </div>
+
+      <div data-v5-page="history">
+        <HistoryTimeline />
+        <div className="v5-edge-marquee-bottom">
+          <ScrollMarquee
+            direction="left"
+            variant="editorial"
+            items={[
+              t.osmisName || 'OSMIS',
+              '2017 — 2027',
+              t.orgNameLong,
+              t.currentPeriod,
+            ]}
+          />
+        </div>
+      </div>
+
+      <div data-v5-page="organization">
+        <OrganizationChart />
+      </div>
+
+      <div data-v5-page="divisions">
+        <DivisionCards />
+        <div className="v5-edge-marquee-bottom">
+          <ScrollMarquee
+            direction="right"
+            variant="outline"
+            items={[
+              t.divKeamanan,
+              t.divIbadah,
+              t.divKebersihanOlahraga,
+              t.divDapurKesehatan,
+              t.divBahasa,
+              t.divSarpras,
+            ]}
+          />
+        </div>
+      </div>
+
+      <div data-v5-page="gallery">
+        <Gallery />
+        <div className="v5-edge-marquee-bottom">
+          <ScrollMarquee
+            direction="left"
+            variant="mono"
+            items={[
+              t.recapTitle,
+              t.smisFrameTitle,
+              t.mbtiTitle,
+              'OSMIS Games',
+              'Linguista',
+            ]}
+          />
+        </div>
+      </div>
+
+      {/* Features Section — DotTiles */}
+      <div data-v5-page="features">
+        <section id="features" ref={featuresSectionRef} className={styles.featuresSection}>
+          <div className={styles.featuresContainer}>
+            <div className={styles.featuresHeader}>
+              <h2 ref={featuresHeadingRef} className="display-font">{t.featuresTitle}</h2>
+              <p className="mono-font">{t.featuresSubtitle}</p>
+            </div>
+
+            <div className={styles.featuresGridWrapper}>
+              <DotTiles
+                tiles={featureTiles}
+                columns={tileColumns}
+                tileColor="#0b1f16"
+                dotColor="#f7f4eb"
+                stagger={95}
+                scrollReveal
+              />
+            </div>
+          </div>
+        </section>
+      </div>
 
       {/* Game Selection Modal */}
       {isGameModalOpen && (

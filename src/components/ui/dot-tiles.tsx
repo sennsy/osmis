@@ -1145,6 +1145,7 @@ export function DotTiles({
 
   React.useEffect(() => {
     if (!scrollReveal) return
+    if (typeof window !== "undefined" && window.location.pathname === "/") return
     const gridEl = gridRef.current
     if (!gridEl) return
 

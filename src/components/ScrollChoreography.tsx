@@ -118,10 +118,13 @@ export default function ScrollChoreography() {
           if (tween.scrollTrigger) activeTriggers.push(tween.scrollTrigger);
         }
 
+        const isV5Home = window.location.pathname === '/';
+
         // 1. Struktur Organisasi 2026–2027 (#organization) — rule draw + subtitle drift + showcase settle
-        // (h2 word-scatter reveal is owned by OrganizationChart.tsx)
+        // (h2 word-scatter reveal is owned by OrganizationChart.tsx; on '/' owned by V5Stage3Motion)
         const orgSection = document.getElementById('organization');
         if (
+          !isV5Home &&
           orgSection &&
           orgSection.querySelector('[class*="container"] > [class*="header"]') &&
           !wired.has(orgSection)
@@ -201,7 +204,7 @@ export default function ScrollChoreography() {
         // (h2 word-scatter and per-column folder flights are owned by Gallery.tsx)
         const gallerySection = document.getElementById('gallery');
         const loadMore = gallerySection?.querySelector('[class*="loadMoreContainer"]');
-        if (gallerySection && loadMore && !wired.has(gallerySection)) {
+        if (!isV5Home && gallerySection && loadMore && !wired.has(gallerySection)) {
           wired.add(gallerySection);
           boundSectionsCount++;
           newlyBound = true;

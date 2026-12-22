@@ -215,6 +215,7 @@ export default function DivisionCards() {
         dishes={dishes}
         height="100svh"
         loop={false}
+        v5Managed={true}
         playLabel={language === 'ar' ? 'عرض الأعضاء' : language === 'en' ? 'View Members' : 'Lihat Anggota'}
         overviewLabel={language === 'ar' ? 'برنامج العمل' : language === 'en' ? 'Work Programs' : 'Program Kerja'}
         ingredientsLabel={language === 'ar' ? 'اللوائح' : language === 'en' ? 'Regulations' : 'Peraturan'}

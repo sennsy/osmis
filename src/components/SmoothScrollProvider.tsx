@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MOBILE_QUERY, isV5ReducedMotion } from '../lib/v5-config';
 
 gsap.registerPlugin(ScrollTrigger);
 gsap.config({ force3D: true, nullTargetWarn: false });
@@ -61,7 +62,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       return;
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isHome = pathname === '/';
+    const prefersReducedMotion = isV5ReducedMotion();
     if (prefersReducedMotion) {
       setLenis(null);
       window.__lenis = null;
@@ -69,12 +71,21 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       return;
     }
 
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const isMobileV5 = window.matchMedia(MOBILE_QUERY).matches;
+    // On "/" mobile path, #v5m-scroller handles native mandatory snap; turn off Lenis completely
+    if (isHome && isMobileV5) {
+      setLenis(null);
+      window.__lenis = null;
+      window.__osmisScrollVelocity = 0;
+      return;
+    }
+
+    const isMobile = isMobileV5;
 
     const instance = new Lenis({
       duration: isLowEnd ? 0.8 : 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
+      smoothWheel: !isHome,
       wheelMultiplier: isLowEnd ? 1 : 0.95,
       syncTouch: false,
       touchMultiplier: 1.4,
@@ -126,7 +137,11 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       if (!targetEl) return;
 
       event.preventDefault();
-      instance.scrollTo(targetEl, { duration: isMobile ? 0.8 : 1.05 });
+      if (pathname === '/' && window.__v5GoTo) {
+        window.__v5GoTo(hash.slice(1));
+      } else {
+        instance.scrollTo(targetEl, { duration: isMobile ? 0.8 : 1.05 });
+      }
       if (window.history?.replaceState) {
         window.history.replaceState(null, '', hash);
       }

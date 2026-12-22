@@ -1,0 +1,890 @@
+/* ==========================================================================
+   V5 SNAP ARCHITECTURE (Desktop: .v5-*, Mobile: .v5m-*)
+   Stage 1: Layout framing to exact 100svh pages, zero UI restyle, no motion.
+   ========================================================================== */
+
+:root {
+  --v5-nav-offset: 84px;
+  --v5-vh: 100svh;
+}
+
+/* Neutral wrapper when NOT on "/" or when reduced-motion disables snap */
+.v5-scroller {
+  display: contents;
+}
+
+/* ================= DESKTOP SNAP MODE (html.v5-active) ================= */
+html.v5-active {
+  overflow-x: clip;
+  scroll-behavior: auto !important;
+}
+
+html.v5-active body {
+  overflow-x: clip;
+  margin: 0;
+}
+
+html.v5-active .v5-scroller {
+  display: block;
+  width: 100%;
+  position: relative;
+}
+
+/* Exact 100svh snap pages — zero gaps between pages */
+html.v5-active [data-v5-page],
+html.v5m-active [data-v5-page] {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0 !important;
+  max-height: 100svh;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Desktop page sizing exceptions (Aturan 2: fit inside 100svh without hiding/truncating text) */
+html.v5-active [data-v5-page="hero"] > #hero {
+  height: 100%;
+  min-height: 0 !important;
+  padding-top: clamp(4.5rem, 8vh, 6rem) !important;
+  padding-bottom: clamp(1rem, 2.5vh, 2rem) !important;
+  justify-content: space-between;
+}
+
+html.v5-active [data-v5-page="hero"] .v5-edge-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.42;
+}
+
+html.v5-active [data-v5-page="hero"] .v5-edge-marquee section {
+  padding: 0.35rem 0 !important;
+  gap: 0.1rem !important;
+  border-bottom: none !important;
+}
+
+html.v5-active [data-v5-page="hero"] .v5-edge-marquee span[style*="font-size"] {
+  font-size: clamp(1.75rem, 4.2vh, 3.2rem) !important;
+  line-height: 1 !important;
+}
+
+html.v5-active [data-v5-page="introduction"] > #introduction {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--v5-nav-offset);
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-root {
+  width: 100%;
+  max-height: calc(100svh - var(--v5-nav-offset));
+  padding: clamp(0.75rem, 2vh, 1.75rem) 1.5rem clamp(0.75rem, 2vh, 1.5rem) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-header {
+  margin-bottom: clamp(0.65rem, 1.6vh, 1.4rem) !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-header-text {
+  margin-bottom: 0 !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-heading {
+  font-size: clamp(1.65rem, 3.4vw, 2.5rem) !important;
+  margin-bottom: 0.35rem !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-subheading {
+  font-size: clamp(0.86rem, 1.1vw, 0.98rem) !important;
+  line-height: 1.45 !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-card-content {
+  padding: clamp(0.9rem, 2vh, 1.4rem) clamp(1rem, 1.6vw, 1.5rem) 0.5rem !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-card-footer {
+  padding: 0.5rem clamp(1rem, 1.6vw, 1.5rem) clamp(0.85rem, 1.8vh, 1.35rem) !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-plan-title {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem) !important;
+  margin-bottom: 0.35rem !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-plan-desc {
+  font-size: clamp(0.8rem, 1vw, 0.92rem) !important;
+  line-height: 1.48 !important;
+  margin-bottom: 0.65rem !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-includes-list {
+  gap: clamp(0.35rem, 0.85vh, 0.6rem) !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-includes-item {
+  font-size: clamp(0.78rem, 0.95vw, 0.88rem) !important;
+  line-height: 1.4 !important;
+}
+
+html.v5-active [data-v5-page="introduction"] .ps3-cta-btn {
+  padding: clamp(0.6rem, 1.2vh, 0.85rem) 1rem !important;
+  font-size: clamp(0.85rem, 1vw, 0.95rem) !important;
+  margin-bottom: 0 !important;
+}
+
+/* History Timeline (Perjalanan OSMIS) */
+html.v5-active [data-v5-page="history"] > #history {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 0.75rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+html.v5-active [data-v5-page="history"] [class*="header"] {
+  margin-bottom: clamp(0.45rem, 1.2vh, 1rem) !important;
+}
+
+html.v5-active [data-v5-page="history"] [class*="header"] h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem) !important;
+  margin-bottom: 0.15rem !important;
+}
+
+html.v5-active [data-v5-page="history"] [class*="matchboxStage"] {
+  min-height: 0 !important;
+  height: clamp(380px, calc(100svh - var(--v5-nav-offset) - 96px), 780px) !important;
+}
+
+/* Edge marquees pinned flush inside page bottom so zero gaps exist between snap pages */
+.v5-edge-marquee-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+html.v5-active .v5-edge-marquee-bottom > div,
+html.v5m-active .v5-edge-marquee-bottom > div {
+  padding: 0.35rem 0 !important;
+  border-bottom: none !important;
+}
+
+/* Organization Chart (Pengurus Saat Ini) */
+html.v5-active [data-v5-page="organization"] > #organization {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 2.25rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+html.v5-active [data-v5-page="organization"] [class*="container"] {
+  width: 100%;
+  max-height: calc(100svh - var(--v5-nav-offset) - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.v5-active [data-v5-page="organization"] [class*="header"] {
+  margin-bottom: clamp(0.75rem, 1.8vh, 1.75rem) !important;
+}
+
+html.v5-active [data-v5-page="organization"] [class*="headerTop"] {
+  margin-bottom: 0.45rem !important;
+}
+
+html.v5-active [data-v5-page="organization"] [class*="header"] h2 {
+  font-size: clamp(1.9rem, 3.8vw, 3.1rem) !important;
+  margin-bottom: 0.2rem !important;
+}
+
+html.v5-active [data-v5-page="organization"] [class*="header"] h3 {
+  font-size: clamp(0.85rem, 1.3vw, 1.15rem) !important;
+}
+
+html.v5-active [data-v5-page="organization"] [class*="header"] p {
+  margin-top: 0.35rem !important;
+  font-size: clamp(0.82rem, 1vw, 0.95rem) !important;
+  line-height: 1.4 !important;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Divisions (DishOrbitCarousel) — single 100svh stage when v5 managed */
+html.v5-active [data-v5-page="divisions"] > #divisions,
+html.v5m-active [data-v5-page="divisions"] > #divisions {
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+html.v5-active [data-v5-page="divisions"] .dsh-trk,
+html.v5m-active [data-v5-page="divisions"] .dsh-trk {
+  height: 100svh !important;
+}
+
+/* Gallery Preview — all 9 folders accessible with free inner scroll when taller than 100svh */
+html.v5-active [data-v5-page="gallery"] > #gallery {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 2.1rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="container"] {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="header"] {
+  margin-bottom: clamp(0.5rem, 1.2vh, 1rem) !important;
+  flex-shrink: 0;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="header"] h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem) !important;
+  margin-bottom: 0.2rem !important;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="helperHint"] {
+  margin-top: 0.3rem !important;
+  font-size: 0.68rem !important;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="foldersGrid"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0.75rem 0.5rem 1rem !important;
+  gap: clamp(1.25rem, 2.4vh, 2.25rem) 1.5rem !important;
+  scrollbar-width: thin;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="loadMoreContainer"] {
+  margin-top: clamp(0.5rem, 1.2vh, 1rem) !important;
+  flex-shrink: 0;
+}
+
+html.v5-active [data-v5-page="gallery"] [class*="loadMoreBtn"] {
+  padding: 0.65rem 1.4rem !important;
+  font-size: 0.78rem !important;
+}
+
+/* Features (DotTiles) */
+html.v5-active [data-v5-page="features"] > #features {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 1.25rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+html.v5-active [data-v5-page="features"] [class*="featuresContainer"] {
+  width: 100%;
+  max-height: calc(100svh - var(--v5-nav-offset) - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+html.v5-active [data-v5-page="features"] [class*="featuresHeader"] {
+  margin-bottom: clamp(0.75rem, 2vh, 1.75rem) !important;
+  flex-shrink: 0;
+}
+
+html.v5-active [data-v5-page="features"] [class*="featuresHeader"] h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem) !important;
+  margin-bottom: 0.3rem !important;
+}
+
+html.v5-active [data-v5-page="features"] [class*="featuresGridWrapper"] {
+  max-width: min(100%, 940px) !important;
+}
+
+/* Footer (Full 100svh page 08 / 08) */
+html.v5-active [data-v5-page="footer"] > footer,
+html.v5m-active [data-v5-page="footer"] > footer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+html.v5-active [data-v5-page="footer"] > footer > div[class^="dc-container-"] {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--v5-nav-offset) + 0.35rem) 1.75rem 0.75rem !important;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.v5-active [data-v5-page="footer"] svg[viewBox="0 0 1200 420"] {
+  max-height: clamp(160px, 34svh, 330px);
+  width: 100%;
+}
+
+/* ================= MOBILE SNAP MODE (html.v5m-active) ================= */
+html.v5m-active,
+html.v5m-active body {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  width: 100% !important;
+  position: relative;
+  overscroll-behavior: none;
+}
+
+html.v5m-active #v5m-scroller {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+html.v5m-active [data-v5-page] {
+  height: 100vh;
+  height: 100dvh;
+  height: 100svh;
+  max-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Mobile page fit rules (tested for 360x560, 360x640, 390x844, 430x932) */
+html.v5m-active [data-v5-page="hero"] > #hero {
+  height: 100%;
+  min-height: 0 !important;
+  padding: calc(var(--v5-nav-offset) + 0.45rem) 0.85rem calc(0.6rem + env(safe-area-inset-bottom)) !important;
+  justify-content: space-between;
+}
+
+html.v5m-active [data-v5-page="hero"] [class*="archWrapper"] {
+  min-height: clamp(220px, 44svh, 360px) !important;
+  padding: clamp(1rem, 2.5svh, 2rem) 0.85rem clamp(0.9rem, 2svh, 1.5rem) !important;
+  margin: auto 0 !important;
+}
+
+html.v5m-active [data-v5-page="hero"] [class*="divisionLogos"] {
+  margin-top: clamp(0.35rem, 1.2svh, 1rem) !important;
+  margin-bottom: clamp(0.25rem, 0.8svh, 0.75rem) !important;
+  gap: clamp(0.4rem, 1.2svh, 0.7rem) 0.8rem !important;
+}
+
+html.v5m-active [data-v5-page="hero"] [class*="divLogoButton"] {
+  width: clamp(40px, 11vw, 50px) !important;
+  height: clamp(40px, 11vw, 50px) !important;
+}
+
+html.v5m-active [data-v5-page="hero"] [class*="scrollBtn"] {
+  min-height: 36px !important;
+  padding: 0.25rem 0.75rem !important;
+  font-size: 0.68rem !important;
+}
+
+/* Mobile Visi & Misi */
+html.v5m-active [data-v5-page="introduction"] > #introduction {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.25rem) 0 calc(0.5rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-root {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.6rem 0.65rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-header {
+  margin-bottom: 0.55rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-header-text {
+  margin-bottom: 0 !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-heading {
+  font-size: clamp(1.25rem, 5.2vw, 1.75rem) !important;
+  margin-bottom: 0.25rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-subheading {
+  font-size: clamp(0.72rem, 2.9vw, 0.84rem) !important;
+  line-height: 1.35 !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-card-content {
+  padding: 0.6rem 0.5rem 0.35rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-card-footer {
+  padding: 0.35rem 0.5rem 0.6rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-plan-title {
+  font-size: clamp(0.95rem, 3.8vw, 1.2rem) !important;
+  margin-bottom: 0.25rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-plan-desc {
+  font-size: clamp(0.62rem, 2.5vw, 0.72rem) !important;
+  line-height: 1.35 !important;
+  margin-bottom: 0.45rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-includes-list {
+  gap: 0.3rem !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-includes-item {
+  font-size: clamp(0.6rem, 2.4vw, 0.7rem) !important;
+  line-height: 1.3 !important;
+}
+
+html.v5m-active [data-v5-page="introduction"] .ps3-cta-btn {
+  min-height: 32px !important;
+  padding: 0.35rem 0.4rem !important;
+  font-size: clamp(0.62rem, 2.4vw, 0.72rem) !important;
+  margin-bottom: 0 !important;
+}
+
+/* Mobile History */
+html.v5m-active [data-v5-page="history"] > #history {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.35rem) 0 calc(1.75rem + env(safe-area-inset-bottom)) !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="header"] {
+  margin-bottom: 0.45rem !important;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="header"] h2 {
+  font-size: clamp(1.3rem, 5.2vw, 1.85rem) !important;
+  margin-bottom: 0.15rem !important;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="matchboxStage"] {
+  min-height: 0 !important;
+  height: clamp(320px, calc(100svh - var(--v5-nav-offset) - 102px - env(safe-area-inset-bottom)), 520px) !important;
+}
+
+/* Mobile Organization */
+html.v5m-active [data-v5-page="organization"] > #organization {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.3rem) 0 calc(0.6rem + env(safe-area-inset-bottom)) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.v5m-active [data-v5-page="organization"] [class*="container"] {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.75rem 0.75rem !important;
+}
+
+html.v5m-active [data-v5-page="organization"] [class*="header"] {
+  margin-bottom: 0.75rem !important;
+}
+
+html.v5m-active [data-v5-page="organization"] [class*="headerTop"] {
+  margin-bottom: 0.35rem !important;
+}
+
+html.v5m-active [data-v5-page="organization"] [class*="header"] h2 {
+  font-size: clamp(1.35rem, 5.5vw, 1.95rem) !important;
+  margin-bottom: 0.15rem !important;
+}
+
+html.v5m-active [data-v5-page="organization"] [class*="header"] h3 {
+  font-size: 0.78rem !important;
+}
+
+html.v5m-active [data-v5-page="organization"] [class*="header"] p {
+  font-size: 0.76rem !important;
+  line-height: 1.38 !important;
+  margin-top: 0.25rem !important;
+}
+
+/* Mobile Divisions */
+html.v5m-active [data-v5-page="divisions"] .dsh-canvas {
+  padding-top: calc(var(--v5-nav-offset) + 4px) !important;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Mobile Gallery (2-col grid, inner scroll zone so all 9 folders are reachable) */
+html.v5m-active [data-v5-page="gallery"] > #gallery {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.3rem) 0 calc(1.75rem + env(safe-area-inset-bottom)) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="container"] {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="header"] {
+  margin-bottom: 0.5rem !important;
+  flex-shrink: 0;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="header"] h2 {
+  font-size: clamp(1.3rem, 5.2vw, 1.85rem) !important;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="helperHint"] {
+  font-size: 0.62rem !important;
+  margin-top: 0.2rem !important;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="foldersGrid"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.15rem 0.75rem !important;
+  gap: 1.15rem 0.6rem !important;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="loadMoreContainer"] {
+  margin-top: 0.5rem !important;
+  flex-shrink: 0;
+}
+
+html.v5m-active [data-v5-page="gallery"] [class*="loadMoreBtn"] {
+  min-height: 40px !important;
+  padding: 0.55rem 1rem !important;
+  font-size: 0.72rem !important;
+}
+
+/* Mobile Features */
+html.v5m-active [data-v5-page="features"] > #features {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--v5-nav-offset) + 0.3rem) 0 calc(0.65rem + env(safe-area-inset-bottom)) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.v5m-active [data-v5-page="features"] [class*="featuresContainer"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.65rem 0.6rem !important;
+}
+
+html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] {
+  margin-bottom: 0.65rem !important;
+}
+
+html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] h2 {
+  font-size: clamp(1.3rem, 5.2vw, 1.85rem) !important;
+}
+
+html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] p {
+  font-size: 0.68rem !important;
+}
+
+/* Mobile Footer */
+html.v5m-active [data-v5-page="footer"] > footer > div[class^="dc-container-"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--v5-nav-offset) + 0.3rem) 0.85rem calc(0.75rem + env(safe-area-inset-bottom)) !important;
+}
+
+html.v5m-active [data-v5-page="footer"] svg[viewBox="0 0 1200 420"] {
+  max-height: clamp(120px, 28svh, 220px);
+  width: 100%;
+}
+
+/* ================= PAGE INDICATOR (v5- / v5m-) ================= */
+.v5-indicator {
+  position: fixed;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.v5-indicator-counter {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--osmis-green);
+  opacity: 0.85;
+  padding: 0.18rem 0.42rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg-color) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--osmis-green) 20%, transparent);
+}
+
+.v5-indicator-label {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  color: var(--osmis-yellow);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.v5-indicator-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: auto;
+  padding: 0.3rem 0.15rem;
+}
+
+.v5-indicator-dot {
+  width: 22px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.v5-indicator-dot:focus-visible {
+  outline: 2px solid var(--osmis-yellow);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.v5-indicator-dot-bar {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--osmis-green);
+  background: transparent;
+  opacity: 0.55;
+  transition: transform 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+}
+
+.v5-indicator-dot[aria-current="location"] .v5-indicator-dot-bar {
+  background: var(--osmis-green);
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+/* Mobile compact indicator (doesn't overlap content or system gesture bar) */
+.v5m-indicator {
+  position: fixed;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.28rem;
+  pointer-events: none;
+}
+
+.v5m-indicator-counter {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--osmis-green);
+  background: color-mix(in srgb, var(--bg-color) 82%, transparent);
+  padding: 0.12rem 0.28rem;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--osmis-green) 22%, transparent);
+}
+
+.v5m-indicator-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.22rem;
+  pointer-events: auto;
+}
+
+.v5m-indicator-dot {
+  width: 16px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.v5m-indicator-dot:focus-visible {
+  outline: 2px solid var(--osmis-yellow);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+.v5m-indicator-dot-bar {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--osmis-green);
+  background: transparent;
+  opacity: 0.55;
+}
+
+.v5m-indicator-dot[aria-current="location"] .v5m-indicator-dot-bar {
+  background: var(--osmis-green);
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+/* ================= DEBUG OVERLAY (v5- / v5m-) ================= */
+.v5-debug-overlay {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 99999;
+  pointer-events: none;
+  user-select: none;
+  background: rgba(11, 15, 25, 0.88);
+  color: #f0f6fc;
+  border: 1px solid rgba(0, 255, 136, 0.45);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  max-width: 240px;
+  white-space: pre-line;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Hide old ScrollChoreography floating rail & drifting background numeral when v5 snap is active */
+html.v5-active aside[aria-label="Indeks bagian halaman"],
+html.v5m-active aside[aria-label="Indeks bagian halaman"],
+html.v5-active div.display-font[aria-hidden="true"][style*="z-index: 0"],
+html.v5m-active div.display-font[aria-hidden="true"][style*="z-index: 0"],
+html.v5m-active div[aria-hidden="true"][style*="height: 2px"][style*="z-index: 9998"] {
+  display: none !important;
+}
+
+/* Ensure free-scroll zones have clean touch/wheel handling */
+.v5-free-zone,
+.dsh-scroll,
+.mbx-tray-scroll {
+  overscroll-behavior: contain;
+}
+
+/* Stage 2 motion helpers (no UI restyle, zero blur on mobile & desktop) */
+html.v5-active .ps3-subheading,
+html.v5m-active .ps3-subheading {
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+html.v5-active [data-mission-item] {
+  transform-origin: left center;
+}
+
+html.v5-active [data-mission-item].v5-mission-active .ps3-check-badge {
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.25);
+}
+
+/* Respect prefers-reduced-motion: layout stays intact, no forced snapping or dimmed text */
+@media (prefers-reduced-motion: reduce) {
+  .v5-indicator,
+  .v5m-indicator {
+    display: none;
+  }
+
+  [data-mission-item],
+  [data-mission-item].v5-mission-pending {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

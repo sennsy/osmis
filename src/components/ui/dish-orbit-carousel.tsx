@@ -64,6 +64,8 @@ export type DishOrbitCarouselProps = {
   onOpenDetail?: (dish: Dish, index: number, tab: "overview" | "ingredients") => void
   onChange?: (index: number) => void
   className?: string
+  /** When true, disables internal ScrollTrigger snap & multi-screen height so V5ScrollController manages paging. */
+  v5Managed?: boolean
 }
 
 // #region carousel
@@ -299,6 +301,7 @@ export function DishOrbitCarousel({
   onOpenDetail,
   onChange,
   className,
+  v5Managed = false,
 }: DishOrbitCarouselProps) {
   const n = dishes.length
   const [index, setIndex] = useState(0)
@@ -427,8 +430,9 @@ export function DishOrbitCarousel({
     shown.current = to
   }, [index, n, dishes])
 
-  // Staggered one-by-one entrance for the division icons strip when #divisions enters viewport
+  // Staggered one-by-one entrance for the division icons strip when standalone (v5Managed handled by V5Stage3Motion)
   useEffect(() => {
+    if (v5Managed) return
     const root = rootRef.current
     const track = trackRef.current
     if (!root || !track) return
@@ -468,7 +472,7 @@ export function DishOrbitCarousel({
     }, rootRef)
 
     return () => ctx.revert()
-  }, [n])
+  }, [n, v5Managed])
 
   useEffect(() => () => { tlRef.current?.kill() }, [])
 
@@ -478,11 +482,33 @@ export function DishOrbitCarousel({
     indexRef.current = next
     setIndex(next)
     onChangeRef.current?.(next)
+    if (v5Managed && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("v5:stepchange"))
+    }
   }
 
-  // The page scroll drives the dish: the stage pins, one stretch of scroll per dish, snapping between them.
+  // The page scroll drives the dish when standalone; when v5Managed, V5ScrollController drives steps.
   const steps = scrollSteps(n, loop)
   useEffect(() => {
+    if (v5Managed) {
+      if (typeof window === "undefined") return
+      window.__v5StepRegistry = window.__v5StepRegistry || {}
+      window.__v5StepRegistry.divisions = {
+        getStep: () => indexRef.current,
+        getMaxStep: () => Math.max(0, n - 1),
+        setStep: (next: number) => {
+          const clamped = Math.max(0, Math.min(Math.max(0, n - 1), next))
+          if (clamped === indexRef.current) return
+          select(clamped, clamped > indexRef.current ? 1 : -1)
+        },
+      }
+      return () => {
+        if (window.__v5StepRegistry?.divisions) {
+          delete window.__v5StepRegistry.divisions
+        }
+      }
+    }
+
     const track = trackRef.current
     if (!track || steps < 1) return
     const trigger = ScrollTrigger.create({
@@ -523,7 +549,7 @@ export function DishOrbitCarousel({
       trigger.kill()
       stRef.current = null
     }
-  }, [steps, loop, n])
+  }, [steps, loop, n, v5Managed])
 
   // Buttons, keys and swipes jump to a dish and move the scroll to its stretch, so the two stay in step.
   const go = (to: number, dir?: 1 | -1) => {
@@ -558,7 +584,11 @@ export function DishOrbitCarousel({
   const dish = dishes[index]
 
   return (
-    <div ref={trackRef} className={"dsh-trk" + (className ? " " + className : "")} style={{ height: "calc(" + height + " * " + (1 + steps * SCROLL_PER_DISH) + ")" }}>
+    <div
+      ref={trackRef}
+      className={"dsh-trk" + (className ? " " + className : "")}
+      style={{ height: v5Managed ? height : "calc(" + height + " * " + (1 + steps * SCROLL_PER_DISH) + ")" }}
+    >
     <div
       ref={rootRef}
       className="dsh-root"

@@ -132,6 +132,7 @@ export default function Gallery() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+    if (typeof window !== 'undefined' && window.location.pathname === '/') return;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();

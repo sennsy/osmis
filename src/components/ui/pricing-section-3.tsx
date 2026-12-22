@@ -35,7 +35,13 @@ export default function PricingSection4() {
     },
   };
 
+  const missionStepRef = useRef(0);
+
   const scrollToSection = (id: string) => {
+    if (typeof window !== "undefined" && window.__v5GoTo) {
+      window.__v5GoTo(id);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       if (window.__lenis) {
@@ -45,6 +51,27 @@ export default function PricingSection4() {
       }
     }
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.__v5StepRegistry = window.__v5StepRegistry || {};
+    pricingRef.current?.setAttribute("data-v5-mission-step", String(missionStepRef.current));
+    window.__v5StepRegistry.introduction = {
+      getStep: () => missionStepRef.current,
+      getMaxStep: () => 2,
+      setStep: (next: number) => {
+        const clamped = Math.max(0, Math.min(2, next));
+        missionStepRef.current = clamped;
+        pricingRef.current?.setAttribute("data-v5-mission-step", String(clamped));
+        window.dispatchEvent(new CustomEvent("v5:stepchange"));
+      },
+    };
+    return () => {
+      if (window.__v5StepRegistry?.introduction) {
+        delete window.__v5StepRegistry.introduction;
+      }
+    };
+  }, []);
 
   const copy = {
     id: {
@@ -175,6 +202,7 @@ export default function PricingSection4() {
   useEffect(() => {
     const root = pricingRef.current;
     if (!root) return;
+    if (typeof window !== "undefined" && window.location.pathname === "/") return;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -705,12 +733,12 @@ export default function PricingSection4() {
 
       {/* Subtle decorative floating words from existing site text */}
       <div className="ps3-float-layer" aria-hidden="true">
-        <span className="ps3-float-word ps3-float-word-1" data-speed="0.72">
+        <span className="ps3-float-word ps3-float-word-1" data-speed="0.72" data-speed-manual="">
           <span data-visi-idle="" style={{ display: 'inline-block' }}>
             {t.values?.amanah || 'AMANAH'}
           </span>
         </span>
-        <span className="ps3-float-word ps3-float-word-2" data-speed="1.55">
+        <span className="ps3-float-word ps3-float-word-2" data-speed="1.55" data-speed-manual="">
           <span data-visi-idle="" style={{ display: 'inline-block' }}>
             {t.values?.ukhuwah || 'UKHUWAH'}
           </span>

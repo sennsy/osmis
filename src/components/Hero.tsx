@@ -50,6 +50,7 @@ export default function Hero() {
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
+    if (typeof window !== 'undefined' && window.location.pathname === '/') return;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -238,6 +239,10 @@ export default function Hero() {
   }, []);
 
   const scrollToSection = (sectionId: string) => {
+    if (typeof window !== 'undefined' && window.__v5GoTo) {
+      window.__v5GoTo(sectionId);
+      return;
+    }
     const target = document.getElementById(sectionId);
     if (target) {
       if (lenis) {

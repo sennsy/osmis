@@ -9,6 +9,7 @@ import { Sun, Moon, Globe } from 'lucide-react';
 import LiveClock from './LiveClock';
 import { LiquidNavbar, NimbusIcons, type LiquidNavItem } from './ui/liquid-glass-navbar';
 import { useLenis } from './SmoothScrollProvider';
+import { V5_PAGES, type V5PageChangeDetail } from '../lib/v5-config';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
@@ -77,9 +78,25 @@ export default function Navbar() {
       localStorage.setItem('osmis_visits', (currentVisits + 1).toString());
     }
 
+    const handleV5PageChange = (e: Event) => {
+      const detail = (e as CustomEvent<V5PageChangeDetail>).detail;
+      if (!detail) return;
+      const def = V5_PAGES[detail.index];
+      if (typeof def?.navIndex === 'number') {
+        setActiveNavIdx((prev) => (prev === def.navIndex ? prev : def.navIndex!));
+      }
+      setScrolled((prev) => {
+        const nextScrolled = detail.index > 0;
+        return prev === nextScrolled ? prev : nextScrolled;
+      });
+    };
+
+    window.addEventListener('v5:pagechange', handleV5PageChange);
+
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('v5:pagechange', handleV5PageChange);
     };
   }, []);
 
@@ -102,6 +119,10 @@ export default function Navbar() {
     setActiveNavIdx(index);
     const targetSection = navLinks[index]?.id;
     if (pathname === '/' && targetSection) {
+      if (window.__v5GoTo) {
+        window.__v5GoTo(targetSection);
+        return;
+      }
       const el = document.getElementById(targetSection);
       if (el) {
         if (lenis) {

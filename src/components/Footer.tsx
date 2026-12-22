@@ -335,43 +335,51 @@ export default function Footer() {
 
   return (
     <>
-      <DoodleCrewFooter
-        wordmark="OSMIS"
-        eyebrow={`${t.orgNameLong} · ${t.est} ${language === 'ar' ? '٢٠١٧' : '2017'}`}
-        tagline={`"${t.heroSubtitle}" — Membina, Menjaga, dan Mengabdi bersama Kru Santri OSMIS.`}
-        columns={footerColumns}
-        topSlot={topSlotContent}
-        statusText={`${t.craftedBy} IMMSZKYY (${t.sekben} ${language === 'ar' ? '٢٦-٢٧' : '26-27'})`}
-        copyright={`© ${language === 'ar' ? '٢٠٢٦' : '2026'} ${t.osmisName} - ${t.orgNameLong}`}
-        ctaLabel="Kembali ke Atas ↑"
-        onCtaClick={() => {
-          if (window.__lenis) {
-            window.__lenis.scrollTo(0, { duration: 1.25 });
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+      <div
+        id={pathname === '/' ? 'footer' : undefined}
+        data-v5-page={pathname === '/' ? 'footer' : undefined}
+        style={pathname === '/' ? undefined : { display: 'contents' }}
+      >
+        <DoodleCrewFooter
+          wordmark="OSMIS"
+          eyebrow={`${t.orgNameLong} · ${t.est} ${language === 'ar' ? '٢٠١٧' : '2017'}`}
+          tagline={`"${t.heroSubtitle}" — Membina, Menjaga, dan Mengabdi bersama Kru Santri OSMIS.`}
+          columns={footerColumns}
+          topSlot={topSlotContent}
+          statusText={`${t.craftedBy} IMMSZKYY (${t.sekben} ${language === 'ar' ? '٢٦-٢٧' : '26-27'})`}
+          copyright={`© ${language === 'ar' ? '٢٠٢٦' : '2026'} ${t.osmisName} - ${t.orgNameLong}`}
+          ctaLabel="Kembali ke Atas ↑"
+          onCtaClick={() => {
+            if (window.__v5GoTo) {
+              window.__v5GoTo(0);
+            } else if (window.__lenis) {
+              window.__lenis.scrollTo(0, { duration: 1.25 });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          hideTopSection={true}
+          palette={
+            isDark
+              ? {
+                  bg: "#0b0f19",
+                  ink: "#f0f6fc",
+                  muted: "#94a3b8",
+                  rule: "rgba(0, 255, 136, 0.16)",
+                  card: "rgba(13, 17, 23, 0.72)",
+                  accent: "#00ff88",
+                }
+              : {
+                  bg: "#f8f6f0",
+                  ink: "#1a1a1a",
+                  muted: "#56635b",
+                  rule: "rgba(46, 89, 66, 0.18)",
+                  card: "rgba(255, 255, 255, 0.65)",
+                  accent: "#2e5942",
+                }
           }
-        }}
-        hideTopSection={true}
-        palette={
-          isDark
-            ? {
-                bg: "#0b0f19",
-                ink: "#f0f6fc",
-                muted: "#94a3b8",
-                rule: "rgba(0, 255, 136, 0.16)",
-                card: "rgba(13, 17, 23, 0.72)",
-                accent: "#00ff88",
-              }
-            : {
-                bg: "#f8f6f0",
-                ink: "#1a1a1a",
-                muted: "#56635b",
-                rule: "rgba(46, 89, 66, 0.18)",
-                card: "rgba(255, 255, 255, 0.65)",
-                accent: "#2e5942",
-              }
-        }
-      />
+        />
+      </div>
 
       {isDetailOpen && (
         <div style={{

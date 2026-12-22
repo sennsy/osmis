@@ -8,7 +8,9 @@ import Footer from '../components/Footer';
 import MatraChat from '../components/MatraChat';
 import ImageProtection from '../components/ImageProtection';
 import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
+import V5ScrollController from '../components/V5ScrollController';
 import '../styles/globals.css';
+import '../styles/v5-snap.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://osmis.web.id'),
@@ -94,10 +96,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="paper-texture"></div>
               <CustomCursor />
               <Navbar />
-              <main>
-                {children}
-              </main>
-              <Footer />
+              <div id="v5m-scroller" className="v5-scroller">
+                <main>
+                  {children}
+                </main>
+                <Footer />
+              </div>
+              <V5ScrollController />
               <MatraChat />
             </SmoothScrollProvider>
           </LanguageProvider>

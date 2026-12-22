@@ -68,6 +68,7 @@ export default function OrganizationChart() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || !headingRef.current) return;
+    if (typeof window !== 'undefined' && window.location.pathname === '/') return;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();

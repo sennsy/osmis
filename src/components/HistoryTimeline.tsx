@@ -41,6 +41,7 @@ export default function HistoryTimeline() {
   }, [periods]);
 
   const [selectedIdx, setSelectedIdx] = useState(defaultIdx);
+  const selectedIdxRef = useRef(defaultIdx);
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const yearBackdropRef = useRef<HTMLDivElement>(null);
@@ -48,11 +49,38 @@ export default function HistoryTimeline() {
 
   useEffect(() => {
     setSelectedIdx(defaultIdx);
+    selectedIdxRef.current = defaultIdx;
   }, [defaultIdx]);
+
+  useEffect(() => {
+    selectedIdxRef.current = selectedIdx;
+  }, [selectedIdx]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const maxStep = Math.max(0, periods.length - 1);
+    window.__v5StepRegistry = window.__v5StepRegistry || {};
+    window.__v5StepRegistry.history = {
+      getStep: () => selectedIdxRef.current,
+      getMaxStep: () => maxStep,
+      setStep: (next: number) => {
+        const clamped = Math.max(0, Math.min(maxStep, next));
+        selectedIdxRef.current = clamped;
+        setSelectedIdx(clamped);
+        window.dispatchEvent(new CustomEvent('v5:stepchange'));
+      },
+    };
+    return () => {
+      if (window.__v5StepRegistry?.history) {
+        delete window.__v5StepRegistry.history;
+      }
+    };
+  }, [periods.length]);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+    if (typeof window !== 'undefined' && window.location.pathname === '/') return;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -474,7 +502,13 @@ export default function HistoryTimeline() {
             items={matchboxItems}
             defaultIndex={defaultIdx}
             activeIndex={selectedIdx}
-            onIndexChange={setSelectedIdx}
+            onIndexChange={(idx) => {
+              selectedIdxRef.current = idx;
+              setSelectedIdx(idx);
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('v5:stepchange'));
+              }
+            }}
             autoplay={false}
             label={t.historyJourney || 'Perjalanan OSMIS'}
             className={styles.matchboxStage}
