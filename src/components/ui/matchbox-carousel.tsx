@@ -117,8 +117,8 @@ export function MatchboxCarousel({
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
     const read = () => setCalm(q.matches);
     read();
-    q.addEventListener("change", read);
-    return () => q.removeEventListener("change", read);
+    q.addEventListener?.("change", read);
+    return () => q.removeEventListener?.("change", read);
   }, []);
 
   const go = React.useCallback(

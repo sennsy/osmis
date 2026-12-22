@@ -41,14 +41,28 @@ export default function ScrollChoreography() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    const isMobileV5 =
+      window.location.pathname === '/' &&
+      window.matchMedia('(pointer: coarse), (max-width: 767px)').matches;
+    if (isMobileV5) {
+      setIsDesktopRail(false);
+      return;
+    }
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mqDesktop = window.matchMedia('(min-width: 1024px)');
     const syncDesktop = () => setIsDesktopRail(!reducedMotion && mqDesktop.matches);
     syncDesktop();
-    mqDesktop.addEventListener('change', syncDesktop);
+    if (typeof mqDesktop.addEventListener === 'function') {
+      mqDesktop.addEventListener('change', syncDesktop);
+    }
 
     if (reducedMotion) {
-      return () => mqDesktop.removeEventListener('change', syncDesktop);
+      return () => {
+        if (typeof mqDesktop.removeEventListener === 'function') {
+          mqDesktop.removeEventListener('change', syncDesktop);
+        }
+      };
     }
 
     const wired = new WeakSet<Element>();

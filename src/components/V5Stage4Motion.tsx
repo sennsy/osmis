@@ -7,6 +7,8 @@ import {
   BRUTAL_MOBILE,
   MOBILE_QUERY,
   REDUCED_MOTION_QUERY,
+  addV5MediaListener,
+  removeV5MediaListener,
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
@@ -302,45 +304,62 @@ export default function V5Stage4Motion({ isHome }: V5Stage4MotionProps) {
       triggerPageChoreography(initialIdx);
     };
 
-    setup();
+    const safeSetup = () => {
+      try {
+        setup();
+      } catch {}
+    };
 
-    const observer = new MutationObserver(() => {
-      const reduced = mqReduced.matches && !motionOverride;
-      if (reduced) return;
-      const isMobile = mqMobile.matches;
-      const activeIdx = window.__v5GetState?.()?.index ?? prevPageIdxRef.current;
+    const safePageChange = (e: Event) => {
+      try {
+        onPageChange(e);
+      } catch {}
+    };
 
-      const hasFeatures = Boolean(document.getElementById("features"));
-      const hasFooter = Boolean(document.getElementById("footer"));
+    safeSetup();
 
-      if (hasFeatures && !boundPagesRef.current.features) {
-        boundPagesRef.current.features = true;
-        if (activeIdx === 6) playFeatures(true, isMobile);
+    // Lightweight bounded polling for dynamically imported sections (#features, #footer)
+    let pollTicks = 0;
+    const pollTimer = window.setInterval(() => {
+      try {
+        pollTicks += 1;
+        const reduced = mqReduced.matches && !motionOverride;
+        if (reduced) {
+          window.clearInterval(pollTimer);
+          return;
+        }
+        const isMobile = mqMobile.matches;
+        const activeIdx = window.__v5GetState?.()?.index ?? prevPageIdxRef.current;
+
+        const hasFeatures = Boolean(document.getElementById("features"));
+        const hasFooter = Boolean(document.getElementById("footer"));
+
+        if (hasFeatures && !boundPagesRef.current.features) {
+          boundPagesRef.current.features = true;
+          if (activeIdx === 6) playFeatures(true, isMobile);
+        }
+        if (hasFooter && !boundPagesRef.current.footer) {
+          boundPagesRef.current.footer = true;
+          if (activeIdx === 7) playFooter(true, isMobile);
+        }
+
+        if ((boundPagesRef.current.features && boundPagesRef.current.footer) || pollTicks >= 32) {
+          window.clearInterval(pollTimer);
+        }
+      } catch {
+        window.clearInterval(pollTimer);
       }
-      if (hasFooter && !boundPagesRef.current.footer) {
-        boundPagesRef.current.footer = true;
-        if (activeIdx === 7) playFooter(true, isMobile);
-      }
+    }, 250);
 
-      if (boundPagesRef.current.features && boundPagesRef.current.footer) {
-        observer.disconnect();
-      }
-    });
-
-    observer.observe(document.querySelector("main") || document.body, {
-      childList: true,
-      subtree: true,
-    });
-
-    window.addEventListener("v5:pagechange", onPageChange);
-    mqMobile.addEventListener("change", setup);
-    mqReduced.addEventListener("change", setup);
+    window.addEventListener("v5:pagechange", safePageChange);
+    addV5MediaListener(mqMobile, safeSetup);
+    addV5MediaListener(mqReduced, safeSetup);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("v5:pagechange", onPageChange);
-      mqMobile.removeEventListener("change", setup);
-      mqReduced.removeEventListener("change", setup);
+      window.clearInterval(pollTimer);
+      window.removeEventListener("v5:pagechange", safePageChange);
+      removeV5MediaListener(mqMobile, safeSetup);
+      removeV5MediaListener(mqReduced, safeSetup);
       resetAllAnimated();
     };
   }, [isHome]);

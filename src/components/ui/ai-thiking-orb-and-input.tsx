@@ -1181,7 +1181,7 @@ export default function MorphOrb(props: MorphOrbProps) {
     const onMq = (e: MediaQueryListEvent) => {
       reducedRef.current = e.matches;
     };
-    mq.addEventListener("change", onMq);
+    mq.addEventListener?.("change", onMq);
 
     const rt = createRuntime({
       root,
@@ -1254,7 +1254,7 @@ export default function MorphOrb(props: MorphOrbProps) {
       ro.disconnect();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
-      mq.removeEventListener("change", onMq);
+      mq.removeEventListener?.("change", onMq);
       window.clearTimeout(timers.current.typing);
       window.clearTimeout(timers.current.shake);
       window.clearTimeout(timers.current.flash);

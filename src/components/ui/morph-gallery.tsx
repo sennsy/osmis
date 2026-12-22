@@ -309,8 +309,8 @@ export function MorphGallery({
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     const sync = () => setReduced(mq.matches)
     sync()
-    mq.addEventListener("change", sync)
-    return () => mq.removeEventListener("change", sync)
+    mq.addEventListener?.("change", sync)
+    return () => mq.removeEventListener?.("change", sync)
   }, [])
 
   const go = React.useCallback(

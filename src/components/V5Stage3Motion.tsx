@@ -7,6 +7,8 @@ import {
   BRUTAL_MOBILE,
   MOBILE_QUERY,
   REDUCED_MOTION_QUERY,
+  addV5MediaListener,
+  removeV5MediaListener,
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
@@ -476,52 +478,78 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
       triggerPageChoreography(initialIdx);
     };
 
-    setup();
+    const safeSetup = () => {
+      try {
+        setup();
+      } catch {}
+    };
 
-    const observer = new MutationObserver(() => {
-      const reduced = mqReduced.matches && !motionOverride;
-      if (reduced) return;
-      const isMobile = mqMobile.matches;
-      const activeIdx = window.__v5GetState?.()?.index ?? prevPageIdxRef.current;
+    const safePageChange = (e: Event) => {
+      try {
+        onPageChange(e);
+      } catch {}
+    };
 
-      const hasOrg = Boolean(document.getElementById("organization"));
-      const hasDiv = Boolean(document.getElementById("divisions"));
-      const hasGallery = Boolean(document.getElementById("gallery"));
+    const safeStepChange = () => {
+      try {
+        onStepChange();
+      } catch {}
+    };
 
-      if (hasOrg && !boundPagesRef.current.org) {
-        boundPagesRef.current.org = true;
-        if (activeIdx === 3) playOrganization(true, isMobile);
+    safeSetup();
+
+    // Lightweight bounded polling for dynamically imported sections (#organization, #divisions, #gallery)
+    let pollTicks = 0;
+    const pollTimer = window.setInterval(() => {
+      try {
+        pollTicks += 1;
+        const reduced = mqReduced.matches && !motionOverride;
+        if (reduced) {
+          window.clearInterval(pollTimer);
+          return;
+        }
+        const isMobile = mqMobile.matches;
+        const activeIdx = window.__v5GetState?.()?.index ?? prevPageIdxRef.current;
+
+        const hasOrg = Boolean(document.getElementById("organization"));
+        const hasDiv = Boolean(document.getElementById("divisions"));
+        const hasGallery = Boolean(document.getElementById("gallery"));
+
+        if (hasOrg && !boundPagesRef.current.org) {
+          boundPagesRef.current.org = true;
+          if (activeIdx === 3) playOrganization(true, isMobile);
+        }
+        if (hasDiv && !boundPagesRef.current.div) {
+          boundPagesRef.current.div = true;
+          if (activeIdx === 4) playDivisions(true, isMobile);
+        }
+        if (hasGallery && !boundPagesRef.current.gallery) {
+          boundPagesRef.current.gallery = true;
+          if (activeIdx === 5) playGallery(true, isMobile);
+        }
+
+        if (
+          (boundPagesRef.current.org && boundPagesRef.current.div && boundPagesRef.current.gallery) ||
+          pollTicks >= 32
+        ) {
+          window.clearInterval(pollTimer);
+        }
+      } catch {
+        window.clearInterval(pollTimer);
       }
-      if (hasDiv && !boundPagesRef.current.div) {
-        boundPagesRef.current.div = true;
-        if (activeIdx === 4) playDivisions(true, isMobile);
-      }
-      if (hasGallery && !boundPagesRef.current.gallery) {
-        boundPagesRef.current.gallery = true;
-        if (activeIdx === 5) playGallery(true, isMobile);
-      }
+    }, 250);
 
-      if (boundPagesRef.current.org && boundPagesRef.current.div && boundPagesRef.current.gallery) {
-        observer.disconnect();
-      }
-    });
-
-    observer.observe(document.querySelector("main") || document.body, {
-      childList: true,
-      subtree: true,
-    });
-
-    window.addEventListener("v5:pagechange", onPageChange);
-    window.addEventListener("v5:stepchange", onStepChange);
-    mqMobile.addEventListener("change", setup);
-    mqReduced.addEventListener("change", setup);
+    window.addEventListener("v5:pagechange", safePageChange);
+    window.addEventListener("v5:stepchange", safeStepChange);
+    addV5MediaListener(mqMobile, safeSetup);
+    addV5MediaListener(mqReduced, safeSetup);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("v5:pagechange", onPageChange);
-      window.removeEventListener("v5:stepchange", onStepChange);
-      mqMobile.removeEventListener("change", setup);
-      mqReduced.removeEventListener("change", setup);
+      window.clearInterval(pollTimer);
+      window.removeEventListener("v5:pagechange", safePageChange);
+      window.removeEventListener("v5:stepchange", safeStepChange);
+      removeV5MediaListener(mqMobile, safeSetup);
+      removeV5MediaListener(mqReduced, safeSetup);
       resetAllAnimated();
     };
   }, [isHome]);

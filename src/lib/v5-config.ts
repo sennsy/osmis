@@ -48,6 +48,28 @@ export function isV5Mobile(): boolean {
   return window.matchMedia(MOBILE_QUERY).matches;
 }
 
+export function addV5MediaListener(
+  mq: MediaQueryList,
+  listener: () => void
+): void {
+  if (typeof mq.addEventListener === "function") {
+    mq.addEventListener("change", listener);
+  } else if (typeof (mq as MediaQueryList & { addListener?: (cb: () => void) => void }).addListener === "function") {
+    (mq as MediaQueryList & { addListener: (cb: () => void) => void }).addListener(listener);
+  }
+}
+
+export function removeV5MediaListener(
+  mq: MediaQueryList,
+  listener: () => void
+): void {
+  if (typeof mq.removeEventListener === "function") {
+    mq.removeEventListener("change", listener);
+  } else if (typeof (mq as MediaQueryList & { removeListener?: (cb: () => void) => void }).removeListener === "function") {
+    (mq as MediaQueryList & { removeListener: (cb: () => void) => void }).removeListener(listener);
+  }
+}
+
 export interface V5PageChangeDetail {
   index: number;
   id: string;

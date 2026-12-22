@@ -347,8 +347,8 @@ export function DishOrbitCarousel({
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     const on = () => (reducedRef.current = mq.matches)
     on()
-    mq.addEventListener("change", on)
-    return () => mq.removeEventListener("change", on)
+    mq.addEventListener?.("change", on)
+    return () => mq.removeEventListener?.("change", on)
   }, [])
 
   // The swap. Every dish is in the DOM; GSAP only moves the outgoing and incoming ones.

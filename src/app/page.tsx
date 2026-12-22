@@ -164,42 +164,6 @@ export default function Home() {
       <ScrollChoreography />
       <div data-v5-page="hero">
         <Hero />
-        <div className="v5-edge-marquee">
-          <ScrollMarquee
-            variant="giant"
-            className={styles.heroGiantMarquee}
-            rows={[
-              {
-                direction: 'left',
-                style: 'mixed',
-                items: [
-                  t.osmisName || 'OSMIS',
-                  t.mottoWords?.[0]?.word || 'MEMBINA',
-                  t.mottoWords?.[1]?.word || 'MENJAGA',
-                  t.mottoWords?.[2]?.word || 'MENGABDI',
-                ],
-              },
-              {
-                direction: 'right',
-                style: 'outline',
-                items: [
-                  t.values?.amanah || 'AMANAH',
-                  t.values?.disiplin || 'DISIPLIN',
-                  t.values?.khidmah || 'KHIDMAH',
-                  t.values?.ukhuwah || 'UKHUWAH',
-                ],
-              },
-              {
-                direction: 'left',
-                style: 'mixed',
-                items: [
-                  "AL-QUR'AN & AS-SUNNAH",
-                  'SANTUN & SOPAN',
-                ],
-              },
-            ]}
-          />
-        </div>
       </div>
 
       {/* Vision & Mission Section */}

@@ -10,6 +10,8 @@ import {
   REDUCED_MOTION_QUERY,
   V5_PAGES,
   V5_TOTAL_PAGES,
+  addV5MediaListener,
+  removeV5MediaListener,
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
@@ -18,6 +20,7 @@ import V5DebugOverlay from "./V5DebugOverlay";
 import V5Stage2Motion from "./V5Stage2Motion";
 import V5Stage3Motion from "./V5Stage3Motion";
 import V5Stage4Motion from "./V5Stage4Motion";
+import V5ContextMenu from "./V5ContextMenu";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,6 +90,11 @@ export default function V5ScrollController() {
   const isHome = pathname === "/";
 
   const activeIndexRef = useRef(0);
+  const lastEmittedRef = useRef<{ idx: number; step: number; isMobile: boolean | null }>({
+    idx: -1,
+    step: -1,
+    isMobile: null,
+  });
   const lockUntilRef = useRef(0);
   const isTransitioningRef = useRef(false);
   const rafRef = useRef<number | null>(null);
@@ -119,19 +127,34 @@ export default function V5ScrollController() {
         scroller?: string;
         reducedMotion?: boolean;
         motionOverride?: boolean;
+        force?: boolean;
       }
     ) => {
       const safeIdx = Math.max(0, Math.min(V5_TOTAL_PAGES - 1, index));
       activeIndexRef.current = safeIdx;
       const def = V5_PAGES[safeIdx];
+      const reg = window.__v5StepRegistry?.[def.id];
+      const step = reg ? reg.getStep() : 0;
+      const maxStep = reg ? reg.getMaxStep() : 0;
+      const isMobile = opts?.isMobile ?? window.matchMedia(MOBILE_QUERY).matches;
+
+      const changed =
+        opts?.force ||
+        lastEmittedRef.current.idx !== safeIdx ||
+        lastEmittedRef.current.step !== step ||
+        lastEmittedRef.current.isMobile !== isMobile;
+
+      // Avoid runaway React re-renders & event storms on every scroll frame when page hasn't changed
+      if (!changed && !DEBUG_SCROLL) {
+        return;
+      }
+
+      lastEmittedRef.current = { idx: safeIdx, step, isMobile };
+
       const pageEl =
         document.querySelector<HTMLElement>(`[data-v5-page="${def.id}"]`) ||
         document.getElementById(def.id);
       const topPx = pageEl ? pageEl.getBoundingClientRect().top : 0;
-
-      const reg = window.__v5StepRegistry?.[def.id];
-      const step = reg ? reg.getStep() : 0;
-      const maxStep = reg ? reg.getMaxStep() : 0;
 
       const detail: V5PageChangeDetail = {
         index: safeIdx,
@@ -142,41 +165,60 @@ export default function V5ScrollController() {
         maxStep,
         total: V5_TOTAL_PAGES,
         topPx,
-        isMobile: opts?.isMobile ?? window.matchMedia(MOBILE_QUERY).matches,
+        isMobile,
         scroller: opts?.scroller ?? "normal",
         reducedMotion: opts?.reducedMotion ?? window.matchMedia(REDUCED_MOTION_QUERY).matches,
         motionOverride: opts?.motionOverride ?? hasMotionOverride(),
         lenisStatus: window.__lenis ? "active" : "disabled",
       };
 
-      setDebugState(detail);
-      setStCount(ScrollTrigger.getAll().length);
-      setMetrics({
-        dpr: window.devicePixelRatio || 1,
-        innerHeight: window.innerHeight || 0,
-      });
+      if (changed || DEBUG_SCROLL) {
+        setDebugState(detail);
+      }
+      if (DEBUG_SCROLL) {
+        setStCount(ScrollTrigger.getAll().length);
+        setMetrics({
+          dpr: window.devicePixelRatio || 1,
+          innerHeight: window.innerHeight || 0,
+        });
+      }
 
-      window.dispatchEvent(new CustomEvent<V5PageChangeDetail>("v5:pagechange", { detail }));
+      if (changed) {
+        window.dispatchEvent(new CustomEvent<V5PageChangeDetail>("v5:pagechange", { detail }));
+      }
     },
     []
   );
 
-  // Measure fixed navbar height with ResizeObserver so no page is covered
+  // Measure fixed navbar height with ResizeObserver (guarded against oscillation)
   useEffect(() => {
     if (!isHome || typeof window === "undefined") return;
 
+    let prevNavH = 0;
     const updateNavOffset = () => {
-      const nav = document.querySelector<HTMLElement>("nav[class*='navbar']") || document.querySelector<HTMLElement>("nav");
-      const h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 72;
-      document.documentElement.style.setProperty("--v5-nav-offset", `${Math.max(48, h)}px`);
+      try {
+        const nav =
+          document.querySelector<HTMLElement>("nav[class*='navbar']") ||
+          document.querySelector<HTMLElement>("nav");
+        const h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 72;
+        const clamped = Math.max(48, Math.min(180, h));
+        if (Math.abs(clamped - prevNavH) >= 2) {
+          prevNavH = clamped;
+          document.documentElement.style.setProperty("--v5-nav-offset", `${clamped}px`);
+        }
+      } catch {}
     };
 
     updateNavOffset();
-    const nav = document.querySelector<HTMLElement>("nav[class*='navbar']") || document.querySelector<HTMLElement>("nav");
+    const nav =
+      document.querySelector<HTMLElement>("nav[class*='navbar']") ||
+      document.querySelector<HTMLElement>("nav");
     let ro: ResizeObserver | undefined;
     if (nav && typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateNavOffset);
-      ro.observe(nav);
+      try {
+        ro = new ResizeObserver(updateNavOffset);
+        ro.observe(nav);
+      } catch {}
     }
     window.addEventListener("resize", updateNavOffset, { passive: true });
     return () => {
@@ -248,15 +290,22 @@ export default function V5ScrollController() {
         setSnapActive(true);
 
         const scroller = document.getElementById("v5m-scroller");
+        let refreshTimer: ReturnType<typeof setTimeout> | undefined;
         if (scroller) {
-          ScrollTrigger.defaults({ scroller: "#v5m-scroller" });
-          ScrollTrigger.refresh();
+          try {
+            ScrollTrigger.defaults({ scroller: "#v5m-scroller" });
+          } catch {}
+          refreshTimer = setTimeout(() => {
+            try {
+              ScrollTrigger.refresh();
+            } catch {}
+          }, 220);
         }
 
         const pageEls = getPageElements();
         const scrollerLabel = scroller ? "#v5m-scroller" : "missing";
 
-        const syncFromMobileScroll = () => {
+        const syncFromMobileScroll = (force = false) => {
           if (!scroller || pageEls.length === 0) return;
           const vh = scroller.clientHeight || window.innerHeight || 1;
           const approxIdx = Math.round(scroller.scrollTop / vh);
@@ -266,6 +315,7 @@ export default function V5ScrollController() {
             scroller: scrollerLabel,
             reducedMotion: mqReduced.matches,
             motionOverride,
+            force,
           });
         };
 
@@ -275,7 +325,7 @@ export default function V5ScrollController() {
           scrollTick = true;
           rafRef.current = requestAnimationFrame(() => {
             scrollTick = false;
-            syncFromMobileScroll();
+            syncFromMobileScroll(false);
           });
         };
 
@@ -283,32 +333,34 @@ export default function V5ScrollController() {
 
         let io: IntersectionObserver | undefined;
         if (scroller && typeof IntersectionObserver !== "undefined") {
-          io = new IntersectionObserver(
-            (entries) => {
-              let bestEntry: IntersectionObserverEntry | null = null;
-              for (const entry of entries) {
-                if (
-                  entry.isIntersecting &&
-                  (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)
-                ) {
-                  bestEntry = entry;
+          try {
+            io = new IntersectionObserver(
+              (entries) => {
+                let bestEntry: IntersectionObserverEntry | null = null;
+                for (const entry of entries) {
+                  if (
+                    entry.isIntersecting &&
+                    (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)
+                  ) {
+                    bestEntry = entry;
+                  }
                 }
-              }
-              if (bestEntry) {
-                const idx = pageEls.indexOf(bestEntry.target as HTMLElement);
-                if (idx >= 0) {
-                  emitState(idx, {
-                    isMobile: true,
-                    scroller: scrollerLabel,
-                    reducedMotion: mqReduced.matches,
-                    motionOverride,
-                  });
+                if (bestEntry) {
+                  const idx = pageEls.indexOf(bestEntry.target as HTMLElement);
+                  if (idx >= 0 && idx !== activeIndexRef.current) {
+                    emitState(idx, {
+                      isMobile: true,
+                      scroller: scrollerLabel,
+                      reducedMotion: mqReduced.matches,
+                      motionOverride,
+                    });
+                  }
                 }
-              }
-            },
-            { root: scroller, threshold: [0.55, 0.75, 0.95] }
-          );
-          pageEls.forEach((el) => io?.observe(el));
+              },
+              { root: scroller, threshold: [0.6, 0.85] }
+            );
+            pageEls.forEach((el) => io?.observe(el));
+          } catch {}
         }
 
         const goToMobile = (target: string | number, opts?: { immediate?: boolean }) => {
@@ -331,6 +383,7 @@ export default function V5ScrollController() {
             scroller: scrollerLabel,
             reducedMotion: mqReduced.matches,
             motionOverride,
+            force: true,
           });
         };
 
@@ -353,32 +406,52 @@ export default function V5ScrollController() {
 
         // Initial hash support on mobile
         const initialHash = window.location.hash?.slice(1);
+        let initTimer: ReturnType<typeof setTimeout> | undefined;
         if (initialHash) {
-          setTimeout(() => goToMobile(initialHash, { immediate: true }), 80);
+          initTimer = setTimeout(() => goToMobile(initialHash, { immediate: true }), 80);
         } else {
-          syncFromMobileScroll();
+          syncFromMobileScroll(true);
         }
 
+        // Ignore small address-bar resizes on Android Chrome to prevent scroll-resize loops
+        let lastW = window.innerWidth;
+        let lastH = window.innerHeight;
+        let resizeTimer: ReturnType<typeof setTimeout> | undefined;
         const onResizeMobile = () => {
-          const activeEl = pageEls[activeIndexRef.current];
-          if (scroller && activeEl) {
-            const exactTop = Math.round(
-              scroller.scrollTop + activeEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top
-            );
-            scroller.scrollTo({ top: exactTop, behavior: "auto" });
-          }
-          syncFromMobileScroll();
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const isSignificant = Math.abs(w - lastW) > 10 || Math.abs(h - lastH) > 140;
+          if (!isSignificant) return;
+          lastW = w;
+          lastH = h;
+          if (resizeTimer) clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            const activeEl = pageEls[activeIndexRef.current];
+            if (scroller && activeEl) {
+              const rectTop = activeEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+              if (Math.abs(rectTop) > 4) {
+                scroller.scrollTo({
+                  top: Math.round(scroller.scrollTop + rectTop),
+                  behavior: "auto",
+                });
+              }
+            }
+            syncFromMobileScroll(false);
+          }, 180);
         };
         window.addEventListener("resize", onResizeMobile, { passive: true });
-        window.visualViewport?.addEventListener("resize", onResizeMobile, { passive: true });
 
         cleanupBranch = () => {
+          if (refreshTimer) clearTimeout(refreshTimer);
+          if (initTimer) clearTimeout(initTimer);
+          if (resizeTimer) clearTimeout(resizeTimer);
           scroller?.removeEventListener("scroll", onMobileScroll);
           io?.disconnect();
           window.removeEventListener("resize", onResizeMobile);
-          window.visualViewport?.removeEventListener("resize", onResizeMobile);
           if (rafRef.current) cancelAnimationFrame(rafRef.current);
-          ScrollTrigger.defaults({ scroller: undefined });
+          try {
+            ScrollTrigger.defaults({ scroller: undefined });
+          } catch {}
           root.classList.remove("v5m-active");
         };
         return;
@@ -567,13 +640,20 @@ export default function V5ScrollController() {
         }
       };
 
+      let lastDeskW = window.innerWidth;
+      let lastDeskH = window.innerHeight;
       let resizeTimer: ReturnType<typeof setTimeout> | undefined;
       const onResizeDesktop = () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (Math.abs(w - lastDeskW) <= 10 && Math.abs(h - lastDeskH) <= 140) return;
+        lastDeskW = w;
+        lastDeskH = h;
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           ScrollTrigger.refresh();
           goToDesktop(activeIndexRef.current, { immediate: true });
-        }, 120);
+        }, 140);
       };
 
       // Sync active topPx in debug overlay whenever Lenis or window finishes settling
@@ -602,7 +682,6 @@ export default function V5ScrollController() {
       window.addEventListener("wheel", onWheel, { passive: false });
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("resize", onResizeDesktop, { passive: true });
-      window.visualViewport?.addEventListener("resize", onResizeDesktop, { passive: true });
       window.addEventListener("scroll", onNativeScroll, { passive: true });
       window.addEventListener("v5:stepchange", onStepUpdated);
 
@@ -634,7 +713,6 @@ export default function V5ScrollController() {
         window.removeEventListener("wheel", onWheel);
         window.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("resize", onResizeDesktop);
-        window.visualViewport?.removeEventListener("resize", onResizeDesktop);
         window.removeEventListener("scroll", onNativeScroll);
         window.removeEventListener("v5:stepchange", onStepUpdated);
         if (resizeTimer) clearTimeout(resizeTimer);
@@ -645,12 +723,12 @@ export default function V5ScrollController() {
 
     setup();
 
-    mqMobile.addEventListener("change", setup);
-    mqReduced.addEventListener("change", setup);
+    addV5MediaListener(mqMobile, setup);
+    addV5MediaListener(mqReduced, setup);
 
     return () => {
-      mqMobile.removeEventListener("change", setup);
-      mqReduced.removeEventListener("change", setup);
+      removeV5MediaListener(mqMobile, setup);
+      removeV5MediaListener(mqReduced, setup);
       cleanupBranch?.();
       window.__v5GoTo = undefined;
       window.__v5GetState = undefined;
@@ -668,6 +746,7 @@ export default function V5ScrollController() {
       <V5Stage2Motion isHome={isHome} />
       <V5Stage3Motion isHome={isHome} />
       <V5Stage4Motion isHome={isHome} />
+      <V5ContextMenu isHome={isHome} />
       {snapActive && (
         <V5PageIndicator
           activeIndex={debugState.index}
