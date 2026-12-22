@@ -216,6 +216,7 @@ export function MatchboxCarousel({
         aria-label={`${i + 1} of ${N}: ${it.title}`}
         aria-hidden={!active}
         onClick={() => !active && !drag.wasDrag() && go(k > 0 ? 1 : -1, i)}
+        data-up={g.up ? "1" : "0"}
         className={active ? "mbx-box mbx-on" : "mbx-box"}
         style={{
           position: "absolute",
@@ -224,7 +225,7 @@ export function MatchboxCarousel({
           width: g.bw,
           height: g.bd,
           transformStyle: "preserve-3d",
-          willChange: far ? "auto" : "transform, opacity",
+          willChange: far ? "auto" : "transform",
           transform: `translate3d(${x - g.bw / 2}px, ${g.y0 - g.bd / 2}px, 0)`,
           transition: jump || drag.offset ? "none" : `transform ${moving ? SHIFT : OPEN}ms ${EASE}, opacity .4s`,
           opacity: far ? 0 : 1,
@@ -288,8 +289,8 @@ export function MatchboxCarousel({
       style={{
         position: "relative",
         width: "100%",
-        aspectRatio: box.w < 640 ? "16 / 11" : "16 / 9.2",
-        minHeight: box.w < 640 ? 340 : 620,
+        aspectRatio: box.w < 640 ? "4 / 5" : "16 / 9.2",
+        minHeight: box.w < 640 ? 400 : 620,
         overflow: "visible",
         background: table,
         borderRadius: 0,
@@ -390,26 +391,48 @@ function Arrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
 
 type G = ReturnType<typeof layout>;
 
-/** Box size and spacing from the container — scaled up so the open tray is large and easy to read on desktop. */
+/** Box size and spacing from the container — wide landscape boxes on all screens; tray slides down on mobile, right on desktop. */
 function layout(W: number, H: number, view: string) {
   const tilt = view === "flat" ? 0 : view === "low" ? 48 : 12;
-  // Always lay boxes horizontally (landscape) so the tray slides out sideways beside the green sleeve
-  const up = false;
-  const isNarrow = W < 640;
-  const ratio = isNarrow ? 0.72 : 0.68; // height / width (< 1 = stretched wide horizontally)
-  const maxOpenW = isNarrow ? W * 0.94 : W * 0.90;
-  const maxPairH = H * (isNarrow ? 0.66 : 0.72);
+  const up = W < 640; // Mobile: tray slides down; Desktop: tray slides right
+  if (up) {
+    // Keep sleeve and tray stretched wide horizontally (landscape) while stacking vertically
+    const ratio = 0.56; // height / width (< 1 = wide horizontal)
+    const maxPairH = H * 0.72;
+    const bw = Math.max(200, Math.min(W * 0.80, 460));
+    const bd = Math.max(106, Math.min(bw * ratio, maxPairH / 2.03));
+    const m = Math.max(bw, bd);
+    const slide = bd * 1.03;
+    return {
+      up,
+      bw,
+      bd,
+      m,
+      t: m * 0.11,
+      slide,
+      P: bw * 1.1,
+      x0: W / 2,
+      y0: 0,
+      cy: H * 0.415 - bd * 0.5,
+      tilt,
+      persp: Math.max(W, H) * 2.4,
+      e: Math.max(1.5, m * 0.011),
+    };
+  }
+  const ratio = 0.68; // height / width (< 1 = stretched wide horizontally)
+  const maxOpenW = W * 0.92;
+  const maxPairH = H * 0.74;
   const bw = Math.max(
-    140,
+    180,
     Math.min(
-      W * (isNarrow ? 0.47 : 0.44),
-      maxOpenW / 1.96,
+      W * 0.45,
+      maxOpenW / 2.0,
       maxPairH / ratio
     )
   );
   const bd = bw * ratio;
   const m = Math.max(bw, bd);
-  const slide = bw * 0.96;
+  const slide = bw;
   return {
     up,
     bw,
@@ -420,7 +443,7 @@ function layout(W: number, H: number, view: string) {
     P: bw * 1.12,
     x0: W / 2 - slide / 2,
     y0: 0,
-    cy: H * (isNarrow ? 0.43 : 0.44),
+    cy: H * 0.44,
     tilt,
     persp: Math.max(W, H) * 2.5,
     e: Math.max(1.5, m * 0.012),
@@ -602,10 +625,10 @@ function Tray({
   const inner = "#E3DACB";
 
   // Safe visible inset so the sleeve mouth on the left/top and 3D walls on the right/bottom never crop content
-  const safeLeft = g.up ? e * 2 : Math.max(e * 2, g.bw - e - g.slide + e * 3.2);
-  const safeRight = g.up ? e * 2 : Math.max(e * 3, th * 0.35);
-  const safeTop = g.up ? Math.max(e * 2, g.bd - e - g.slide + e * 3.2) : e * 2;
-  const safeBottom = g.up ? Math.max(e * 3, th * 0.35) : e * 2.5;
+  const safeLeft = g.up ? e * 2 : Math.max(e * 2, g.bw - g.slide + e * 2.4);
+  const safeRight = g.up ? e * 2 : Math.max(e * 2.4, th * 0.35);
+  const safeTop = g.up ? Math.max(e * 2, g.bd - g.slide + e * 2.2) : e * 2;
+  const safeBottom = g.up ? Math.max(e * 2.4, th * 0.35) : e * 2.4;
 
   return (
     <div
@@ -845,7 +868,8 @@ const css = (s: string) => `
 .${s} .mbx-link:focus-visible{box-shadow:inset 0 0 0 2px #163828}
 .${s} .mbx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .${s} img{-webkit-user-drag:none;user-select:none}
-.${s} .mbx-box:not(.mbx-on):hover .mbx-tray{transform:translate3d(6%,0,0)!important}
+.${s} .mbx-box[data-up="0"]:not(.mbx-on):hover .mbx-tray{transform:translate3d(6%,0,0)!important}
+.${s} .mbx-box[data-up="1"]:not(.mbx-on):hover .mbx-tray{transform:translate3d(0,6%,0)!important}
 .${s} .mbx-tray-scroll::-webkit-scrollbar{width:6px}
 .${s} .mbx-tray-scroll::-webkit-scrollbar-track{background:rgba(22,56,40,.06)}
 .${s} .mbx-tray-scroll::-webkit-scrollbar-thumb{background:rgba(22,56,40,.35);border-radius:4px}

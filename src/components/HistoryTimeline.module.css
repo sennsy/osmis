@@ -32,12 +32,101 @@
 .photoRevealBox {
   position: relative;
   width: 100%;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   border: 1.5px solid rgba(22, 56, 40, 0.18);
   flex-shrink: 0;
   box-sizing: border-box;
   transform-origin: center center;
+}
+
+.trayContainer {
+  container-type: inline-size;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: #FAF6EE;
+}
+
+.trayBody {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(8px, 1.5vw, 14px) clamp(10px, 1.6vw, 16px) clamp(12px, 1.8vw, 18px);
+  box-sizing: border-box;
+  gap: clamp(8px, 1.4vw, 14px);
+  align-items: start;
+}
+
+.trayPhotoCol {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.trayPhotoCaption {
+  font-size: clamp(9px, 0.8vw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #163828;
+  opacity: 0.85;
+  line-height: 1.25;
+}
+
+.trayInfoCol {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1vw, 12px);
+}
+
+.trayStructureList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.trayRoleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: clamp(6px, 0.9vw, 10px) clamp(8px, 1.1vw, 12px);
+  border-radius: 7px;
+  background: rgba(22, 56, 40, 0.055);
+  border-left: 3.5px solid #163828;
+  box-sizing: border-box;
+  width: 100%;
+  break-inside: avoid;
+}
+
+@container (min-width: 240px) {
+  .trayBodyWithPhoto {
+    display: grid;
+    grid-template-columns: minmax(88px, 38%) minmax(0, 1fr);
+    gap: clamp(8px, 2.2cqw, 16px);
+    align-items: start;
+  }
+
+  .trayBodyWithPhoto .trayPhotoCol {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@container (min-width: 440px) {
+  .trayBodyNoPhoto .trayStructureList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
 }
 
 .container {

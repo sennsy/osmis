@@ -275,205 +275,166 @@ export default function HistoryTimeline() {
         tint: SLEEVE_TINTS[pIndex % SLEEVE_TINTS.length],
         src: periodIs2627 ? PHOTO_2026_2027 : undefined,
         content: (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              width: '100%',
-              minHeight: '100%',
-              padding: 'clamp(10px, 1.8vw, 16px) clamp(12px, 2vw, 20px) clamp(14px, 2.2vw, 22px)',
-              boxSizing: 'border-box',
-              gap: 'clamp(10px, 1.6vw, 16px)',
-              background: '#FAF6EE',
-            }}
-          >
-            {/* Khusus 2026-2027: foto dibuat penuh (full width tanpa sisa ruang hijau di kiri/kanan) */}
-            {periodIs2627 && (
-              <div
-                data-board-photo=""
-                className={styles.photoRevealBox}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={PHOTO_2026_2027}
-                  alt={`Foto Pengurus OSMIS ${period.year}`}
-                  width={1280}
-                  height={960}
-                  draggable={false}
-                  loading="lazy"
-                  decoding="async"
-                  style={{
-                    width: '100%',
-                    height: 'auto',
-                    objectFit: 'cover',
-                    display: 'block',
-                  }}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: '10px',
-                    bottom: '10px',
-                    padding: '4px 10px',
-                    borderRadius: '6px',
-                    background: 'rgba(22, 56, 40, 0.9)',
-                    color: '#FAF6EE',
-                    fontSize: 'clamp(9.5px, 0.9vw, 12.5px)',
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  FOTO PENGURUS {yearLabel}
-                </div>
-              </div>
-            )}
-            {!periodIs2627 && (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignSelf: 'flex-start',
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  background: 'rgba(140, 90, 24, 0.12)',
-                  border: '1px dashed rgba(140, 90, 24, 0.45)',
-                  color: '#8c5a18',
-                  fontSize: 'clamp(10px, 0.92vw, 12px)',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {language === 'ar'
-                  ? 'أرشيف الصور قريباً'
-                  : language === 'en'
-                    ? 'Photo archive coming soon'
-                    : 'Arsip foto menyusul'}
-              </div>
-            )}
-
-            {/* Header Susunan Struktur — disusun ke bawah agar lega & tidak terpotong */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px',
-                width: '100%',
-                boxSizing: 'border-box',
-                borderBottom: '2px solid rgba(22, 56, 40, 0.2)',
-                paddingBottom: '8px',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 'clamp(12px, 1.25vw, 18px)',
-                  fontWeight: 800,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                  color: '#163828',
-                  lineHeight: 1.3,
-                }}
-              >
-                SUSUNAN STRUKTUR PENGURUS {yearLabel}
-              </div>
-              <div
-                style={{
-                  fontSize: 'clamp(11.5px, 1.1vw, 16px)',
-                  fontWeight: 700,
-                  color: '#8c5a18',
-                  lineHeight: 1.35,
-                }}
-              >
-                {language === 'ar' ? 'الرئيس' : language === 'en' ? 'President' : 'Ketua'}: {leaderName}
-              </div>
-            </div>
-
-            {/* Daftar Susunan Pengurus — disusun 1 kolom penuh ke bawah */}
-            {periodStructure && periodStructure.length > 0 ? (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  width: '100%',
-                  boxSizing: 'border-box',
-                }}
-              >
-                {periodStructure.map((row, idx) => (
+          <div className={styles.trayContainer}>
+            <div className={`${styles.trayBody} ${periodIs2627 ? styles.trayBodyWithPhoto : styles.trayBodyNoPhoto}`}>
+              {/* Khusus 2026-2027: foto pengurus utuh (tanpa crop) di kolom kiri agar struktur langsung terlihat */}
+              {periodIs2627 && (
+                <div className={styles.trayPhotoCol}>
                   <div
-                    key={idx}
+                    data-board-photo=""
+                    className={styles.photoRevealBox}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={PHOTO_2026_2027}
+                      alt={`Foto Pengurus OSMIS ${period.year}`}
+                      width={1280}
+                      height={960}
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        objectFit: 'cover',
+                        display: 'block',
+                      }}
+                    />
+                  </div>
+                  <div className={styles.trayPhotoCaption}>
+                    FOTO PENGURUS {yearLabel}
+                  </div>
+                </div>
+              )}
+
+              <div className={styles.trayInfoCol}>
+                {!periodIs2627 && (
+                  <div
                     style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '4px',
-                      padding: 'clamp(8px, 1.2vw, 12px) clamp(10px, 1.5vw, 16px)',
-                      borderRadius: '8px',
-                      background: 'rgba(22, 56, 40, 0.055)',
-                      borderLeft: '4px solid #163828',
-                      boxSizing: 'border-box',
-                      width: '100%',
+                      display: 'inline-flex',
+                      alignSelf: 'flex-start',
+                      padding: '4px 10px',
+                      borderRadius: '6px',
+                      background: 'rgba(140, 90, 24, 0.12)',
+                      border: '1px dashed rgba(140, 90, 24, 0.45)',
+                      color: '#8c5a18',
+                      fontSize: 'clamp(9.5px, 0.85vw, 11.5px)',
+                      fontWeight: 700,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
                     }}
                   >
-                    <span
-                      style={{
-                        fontSize: 'clamp(10.5px, 1.02vw, 14.5px)',
-                        fontWeight: 800,
-                        letterSpacing: '0.07em',
-                        color: '#8c5a18',
-                        textTransform: 'uppercase',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {language === 'ar' && row.roleAr ? row.roleAr : row.role}
-                    </span>
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                      }}
-                    >
-                      {row.members.map((member, mIdx) => (
-                        <div
-                          key={mIdx}
+                    {language === 'ar'
+                      ? 'أرشيف الصور قريباً'
+                      : language === 'en'
+                        ? 'Photo archive coming soon'
+                        : 'Arsip foto menyusul'}
+                  </div>
+                )}
+
+                {/* Header Susunan Struktur */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '3px',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    borderBottom: '2px solid rgba(22, 56, 40, 0.2)',
+                    paddingBottom: '6px',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 'clamp(11px, 1.05vw, 15.5px)',
+                      fontWeight: 800,
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                      color: '#163828',
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    SUSUNAN STRUKTUR PENGURUS {yearLabel}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 'clamp(10.5px, 0.95vw, 13.5px)',
+                      fontWeight: 700,
+                      color: '#8c5a18',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {language === 'ar' ? 'الرئيس' : language === 'en' ? 'President' : 'Ketua'}: {leaderName}
+                  </div>
+                </div>
+
+                {/* Daftar Susunan Pengurus */}
+                {periodStructure && periodStructure.length > 0 ? (
+                  <div className={styles.trayStructureList}>
+                    {periodStructure.map((row, idx) => (
+                      <div key={idx} className={styles.trayRoleCard}>
+                        <span
                           style={{
-                            fontSize: 'clamp(11.5px, 1.15vw, 16.5px)',
-                            lineHeight: 1.4,
-                            color: '#141e17',
-                            fontWeight: 600,
-                            display: 'flex',
-                            alignItems: 'baseline',
-                            gap: '6px',
+                            fontSize: 'clamp(9.5px, 0.85vw, 12px)',
+                            fontWeight: 800,
+                            letterSpacing: '0.06em',
+                            color: '#8c5a18',
+                            textTransform: 'uppercase',
+                            lineHeight: 1.25,
                           }}
                         >
-                          {row.members.length > 1 && (
-                            <span
+                          {language === 'ar' && row.roleAr ? row.roleAr : row.role}
+                        </span>
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '1.5px',
+                          }}
+                        >
+                          {row.members.map((member, mIdx) => (
+                            <div
+                              key={mIdx}
                               style={{
-                                color: '#8c5a18',
-                                fontSize: '0.85em',
-                                fontWeight: 800,
-                                flexShrink: 0,
+                                fontSize: 'clamp(10.5px, 0.95vw, 13.5px)',
+                                lineHeight: 1.35,
+                                color: '#141e17',
+                                fontWeight: 600,
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: '5px',
                               }}
                             >
-                              •
-                            </span>
-                          )}
-                          <span>{member}</span>
+                              {row.members.length > 1 && (
+                                <span
+                                  style={{
+                                    color: '#8c5a18',
+                                    fontSize: '0.85em',
+                                    fontWeight: 800,
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  •
+                                </span>
+                              )}
+                              <span>{member}</span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                ) : (
+                  <div style={{ fontSize: 'clamp(12px, 1vw, 14.5px)', opacity: 0.78 }}>
+                    {language === 'ar'
+                      ? 'بيانات هيكل الإدارة غير متوفرة بعد'
+                      : language === 'en'
+                        ? 'Committee structure data is not yet available'
+                        : 'Data susunan pengurus belum tersedia'}
+                  </div>
+                )}
               </div>
-            ) : (
-              <div style={{ fontSize: 'clamp(14px, 1.15vw, 16.5px)', opacity: 0.78 }}>
-                {language === 'ar'
-                  ? 'بيانات هيكل الإدارة غير متوفرة بعد'
-                  : language === 'en'
-                    ? 'Committee structure data is not yet available'
-                    : 'Data susunan pengurus belum tersedia'}
-              </div>
-            )}
+            </div>
           </div>
         ),
       };
