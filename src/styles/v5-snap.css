@@ -55,6 +55,18 @@ html.v5-active [data-v5-page="hero"] > #hero {
   justify-content: space-between;
 }
 
+html.v5-active [data-v5-page="hero"],
+html.v5m-active [data-v5-page="hero"],
+html.v5-active [data-v5-page="hero"] img,
+html.v5m-active [data-v5-page="hero"] img,
+html.v5-active [data-v5-page="hero"] canvas,
+html.v5m-active [data-v5-page="hero"] canvas {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 html.v5-active [data-v5-page="introduction"] > #introduction {
   width: 100%;
   height: 100%;

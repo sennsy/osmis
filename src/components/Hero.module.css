@@ -12,6 +12,9 @@
   padding: clamp(5.5rem, 9vh, 7rem) 1.5rem clamp(1.75rem, 3.5vh, 2.75rem);
   background-color: var(--bg-color);
   color: var(--text-color);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* ───────────────────── DEPTH DECORATIVE LAYERS (noth.in inspired) ───────────────────── */
@@ -134,11 +137,13 @@
   width: clamp(240px, 42vw, 410px);
   height: auto;
   object-fit: contain;
-  opacity: 0.12;
+  opacity: 0.06;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 
 [data-theme='dark'] .watermark {
-  opacity: 0.08;
+  opacity: 0.04;
 }
 
 /* ───────────────────── CENTERED IDENTITY ZONE ───────────────────── */
