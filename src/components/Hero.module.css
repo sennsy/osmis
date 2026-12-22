@@ -134,6 +134,11 @@
   width: clamp(240px, 42vw, 410px);
   height: auto;
   object-fit: contain;
+  opacity: 0.12;
+}
+
+[data-theme='dark'] .watermark {
+  opacity: 0.08;
 }
 
 /* ───────────────────── CENTERED IDENTITY ZONE ───────────────────── */

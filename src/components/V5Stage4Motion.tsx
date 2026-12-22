@@ -172,14 +172,6 @@ export default function V5Stage4Motion({ isHome }: V5Stage4MotionProps) {
             }
           );
         }
-      } else {
-        if (gridWrap) {
-          animateWithWillChange(
-            gridWrap,
-            { y: 0, opacity: 1 },
-            { y: -38 * BRUTAL, opacity: 0.45, duration: 0.72, ease: "power3.out" }
-          );
-        }
       }
     };
 

@@ -177,13 +177,14 @@ export default function V5ContextMenu({ isHome }: V5ContextMenuProps) {
       return;
     }
 
-    const onContextMenu = (e: MouseEvent) => {
+    const handleContextMenu = (e: MouseEvent) => {
       if (isEditableElement(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
 
       const pos = clampPosition(e.clientX, e.clientY);
       setMenu({ open: true, x: pos.x, y: pos.y });
+      return false;
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -196,12 +197,13 @@ export default function V5ContextMenu({ isHome }: V5ContextMenuProps) {
         return;
       }
 
-      // Block common DevTools / Inspect / View Source shortcuts on the home page
+      // Block common DevTools / Inspect / View Source / Save shortcuts on the home page
       const isInspectShortcut =
         e.key === "F12" ||
-        (mod && e.shiftKey && (key === "i" || key === "j" || key === "c")) ||
+        e.keyCode === 123 ||
+        (mod && e.shiftKey && (key === "i" || key === "j" || key === "c" || key === "k" || key === "e")) ||
         (mod && e.altKey && (key === "i" || key === "j" || key === "c" || key === "u")) ||
-        (mod && key === "u");
+        (mod && (key === "u" || key === "s"));
 
       if (isInspectShortcut) {
         e.preventDefault();
@@ -218,8 +220,10 @@ export default function V5ContextMenu({ isHome }: V5ContextMenuProps) {
     };
 
     const onDismiss = () => closeMenu();
+    const prevWindowContextMenu = window.oncontextmenu;
+    window.oncontextmenu = handleContextMenu;
 
-    document.addEventListener("contextmenu", onContextMenu, true);
+    window.addEventListener("contextmenu", handleContextMenu, true);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("wheel", onDismiss, { passive: true });
@@ -228,7 +232,8 @@ export default function V5ContextMenu({ isHome }: V5ContextMenuProps) {
     window.addEventListener("v5:pagechange", onDismiss);
 
     return () => {
-      document.removeEventListener("contextmenu", onContextMenu, true);
+      window.oncontextmenu = prevWindowContextMenu;
+      window.removeEventListener("contextmenu", handleContextMenu, true);
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("wheel", onDismiss);

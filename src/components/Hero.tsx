@@ -33,7 +33,9 @@ export default function Hero() {
   const { resolvedTheme } = useTheme();
   const { lenis } = useLenis();
   const [mounted, setMounted] = useState(false);
+  const [videoDone, setVideoDone] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const watermarkRef = useRef<HTMLImageElement>(null);
   const archWrapperRef = useRef<HTMLDivElement>(null);
   const titleRevealRef = useRef<HTMLDivElement>(null);
@@ -43,9 +45,24 @@ export default function Hero() {
 
   useEffect(() => {
     setMounted(true);
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setVideoDone(true);
+      return;
+    }
+    const vid = videoRef.current;
+    if (vid) {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => setVideoDone(true));
+      }
+    }
   }, []);
 
   const isDark = mounted && resolvedTheme === 'dark';
+  const showVideo = !videoDone && !isDark;
 
   useEffect(() => {
     const heroEl = heroRef.current;
@@ -259,12 +276,27 @@ export default function Hero() {
 
   return (
     <section id="hero" ref={heroRef} className={styles.hero}>
-      {/* Far Depth Layer: Subtle Watermark Logo only (minimalist) */}
+      {/* Far Depth Layer: Intro Video Logo -> Subtle Watermark Logo */}
       <div
         ref={mouseFarRef}
         className={`${styles.depthLayer} ${styles.depthLayerFar}`}
         aria-hidden="true"
       >
+        <video
+          ref={videoRef}
+          src="/video_utama.webm"
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className={styles.videoWatermark}
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
+          onEnded={() => setVideoDone(true)}
+          onError={() => setVideoDone(true)}
+          style={{ opacity: showVideo ? 0.85 : 0 }}
+        />
         <img
           ref={watermarkRef}
           src="/logo_utama.png"
@@ -279,7 +311,7 @@ export default function Hero() {
           className={styles.watermark}
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
-          style={{ opacity: isDark ? 0.08 : 0.12 }}
+          style={{ opacity: showVideo ? 0 : isDark ? 0.08 : 0.12 }}
         />
       </div>
 

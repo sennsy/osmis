@@ -47,10 +47,12 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
     const mqReduced = window.matchMedia(REDUCED_MOTION_QUERY);
     const motionOverride = hasMotionOverride();
 
-    const clearStageProps = (el: Element | null) => {
+    const clearStageProps = (el: Element | null, keepOpacity = false) => {
       if (!el) return;
       gsap.killTweensOf(el);
-      gsap.set(el, { clearProps: "transform,opacity,willChange" });
+      gsap.set(el, {
+        clearProps: keepOpacity ? "transform,willChange" : "transform,opacity,willChange",
+      });
     };
 
     const resetAllAnimated = () => {
@@ -73,9 +75,10 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
         "#history [data-board-photo]",
       ];
       selectors.forEach((sel) => {
+        const keepOpacity = sel.includes("watermark");
         document.querySelectorAll(sel).forEach((el) => {
           el.classList.remove("v5-mission-active", "v5-mission-pending");
-          clearStageProps(el);
+          clearStageProps(el, keepOpacity);
         });
       });
     };
@@ -166,14 +169,6 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
               { y: 0, opacity: 1, duration: 0.95, delay: 0.18, ease: "power3.out" }
             );
           }
-        } else {
-          if (archWrapper) {
-            animateWithWillChange(
-              archWrapper,
-              { y: 0, scale: 1, opacity: 1 },
-              { y: -38 * BRUTAL_MOBILE, scale: 0.96, opacity: 0.55, duration: 0.75, ease: "power3.out" }
-            );
-          }
         }
         return;
       }
@@ -231,48 +226,6 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
             scrollBtn,
             { y: 36 * BRUTAL, opacity: 0.2 },
             { y: 0, opacity: 1, duration: 1.0, delay: 0.22, ease: "power3.out" }
-          );
-        }
-      } else {
-        // Gentle opposing counter-drift when departing Hero
-        if (watermark) {
-          animateWithWillChange(
-            watermark,
-            { xPercent: -50, yPercent: -50, y: 0, rotate: 0 },
-            { xPercent: -50, yPercent: -50, y: 210 * BRUTAL, rotate: 10 * BRUTAL, duration: 0.9, ease: "power3.out" },
-            "transform"
-          );
-        }
-        if (archWrapper) {
-          animateWithWillChange(
-            archWrapper,
-            { y: 0, scale: 1, opacity: 1 },
-            { y: -95 * BRUTAL, scale: 0.95, opacity: 0.3, duration: 0.85, ease: "power3.out" }
-          );
-        }
-        if (halftone) {
-          animateWithWillChange(
-            halftone,
-            { y: 0 },
-            { y: -155 * BRUTAL, duration: 0.85, ease: "power3.out" },
-            "transform"
-          );
-        }
-        if (iconEls.length > 0) {
-          const scatterX = [-210, -130, -55, 55, 130, 210];
-          const scatterY = [-140, 120, -125, 130, -145, 115];
-          const scatterRot = [-12, 10, -8, 9, -11, 10];
-          animateWithWillChange(
-            iconEls,
-            { x: 0, y: 0, rotate: 0, opacity: 1 },
-            {
-              x: (i: number) => (scatterX[i] ?? 0) * BRUTAL,
-              y: (i: number) => (scatterY[i] ?? 0) * BRUTAL,
-              rotate: (i: number) => (scatterRot[i] ?? 0) * BRUTAL,
-              opacity: 0.18,
-              duration: 0.85,
-              ease: "power3.out",
-            }
           );
         }
       }

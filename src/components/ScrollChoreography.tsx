@@ -286,7 +286,9 @@ export default function ScrollChoreography() {
     });
 
     return () => {
-      mqDesktop.removeEventListener('change', syncDesktop);
+      if (typeof mqDesktop.removeEventListener === 'function') {
+        mqDesktop.removeEventListener('change', syncDesktop);
+      }
       activeTriggers.forEach((st) => st.kill());
       ctx.revert();
     };

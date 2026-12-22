@@ -29,8 +29,8 @@ function easePower4InOut(t: number): number {
   return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 }
 
-const TRANSITION_DURATION_S = 1.0;
-const INERTIA_COOLDOWN_MS = 200;
+const TRANSITION_DURATION_S = 0.85;
+const INERTIA_COOLDOWN_MS = 120;
 
 function getPageElements(): HTMLElement[] {
   return V5_PAGES.map((p) =>
@@ -656,13 +656,21 @@ export default function V5ScrollController() {
         }, 140);
       };
 
-      // Sync active topPx in debug overlay whenever Lenis or window finishes settling
+      // Keep activeIndexRef synced when user scrolls via scrollbar drag or native scroll
       const onNativeScroll = () => {
         if (isTransitioningRef.current) return;
         const els = getPageElements();
-        const curEl = els[activeIndexRef.current];
-        if (!curEl) return;
-        emitState(activeIndexRef.current, {
+        if (els.length === 0) return;
+        let closestIdx = activeIndexRef.current;
+        let closestDist = Infinity;
+        for (let i = 0; i < els.length; i++) {
+          const d = Math.abs(els[i].getBoundingClientRect().top);
+          if (d < closestDist) {
+            closestDist = d;
+            closestIdx = i;
+          }
+        }
+        emitState(closestIdx, {
           isMobile: false,
           scroller: window.__lenis ? "window/Lenis" : "window",
           reducedMotion: mqReduced.matches,

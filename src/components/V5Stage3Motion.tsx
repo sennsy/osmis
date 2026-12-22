@@ -207,14 +207,6 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
             { y: 0, scale: 1, opacity: 1, duration: 1.25, delay: 0.1, ease: "expo.out" }
           );
         }
-      } else {
-        if (showcase) {
-          animateWithWillChange(
-            showcase,
-            { y: 0, scale: 1, opacity: 1 },
-            { y: -44 * BRUTAL, scale: 0.975, opacity: 0.55, duration: 0.75, ease: "power3.out" }
-          );
-        }
       }
     };
 
@@ -306,14 +298,6 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
           );
         }
         prevDivStepRef.current = window.__v5StepRegistry?.divisions?.getStep() ?? 0;
-      } else {
-        if (card) {
-          animateWithWillChange(
-            card,
-            { x: 0, opacity: 1 },
-            { x: 120 * BRUTAL, opacity: 0.35, duration: 0.75, ease: "power3.out" }
-          );
-        }
       }
     };
 
@@ -416,14 +400,6 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
             loadMore,
             { y: 52 * BRUTAL, opacity: 0.2 },
             { y: 0, opacity: 1, duration: 1.02, delay: 0.2, ease: "power3.out" }
-          );
-        }
-      } else {
-        if (loadMore) {
-          animateWithWillChange(
-            loadMore,
-            { y: 0, opacity: 1 },
-            { y: 32 * BRUTAL, opacity: 0.4, duration: 0.7, ease: "power3.out" }
           );
         }
       }
