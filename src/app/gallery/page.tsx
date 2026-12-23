@@ -32,6 +32,7 @@ const CHRONOLOGICAL_CATEGORY_ORDER: string[] = [
   'classmeetings2', // Classmeeting S2 (25/26)
   'agustusan', // Agustusan 2026
   'dokumentasi-osmis-26-27', // Dokumentasi OSMIS 26-27
+  'classmeeting-s1-26-27', // Classmeeting S1 (26/27)
 ];
 
 export default function FullGalleryPage() {

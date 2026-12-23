@@ -15,7 +15,6 @@ import {
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
-import V5PageIndicator from "./V5PageIndicator";
 import V5DebugOverlay from "./V5DebugOverlay";
 import V5Stage2Motion from "./V5Stage2Motion";
 import V5Stage3Motion from "./V5Stage3Motion";
@@ -100,7 +99,6 @@ export default function V5ScrollController() {
   const rafRef = useRef<number | null>(null);
   const verifyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [snapActive, setSnapActive] = useState(false);
   const [stCount, setStCount] = useState(0);
   const [metrics, setMetrics] = useState({ dpr: 1, innerHeight: 0 });
   const [debugState, setDebugState] = useState<V5PageChangeDetail>({
@@ -233,7 +231,6 @@ export default function V5ScrollController() {
     const root = document.documentElement;
     if (!isHome) {
       root.classList.remove("v5-active", "v5m-active");
-      setSnapActive(false);
       window.__v5GoTo = undefined;
       window.__v5GetState = undefined;
       return;
@@ -260,7 +257,6 @@ export default function V5ScrollController() {
 
       // Strictly honor prefers-reduced-motion: normal scroll, zero JS page controller
       if (reduced) {
-        setSnapActive(false);
         ScrollTrigger.defaults({ scroller: undefined });
         emitState(0, {
           isMobile,
@@ -287,7 +283,6 @@ export default function V5ScrollController() {
       // ─────────────────── MOBILE PATH (#v5m-scroller) ───────────────────
       if (isMobile) {
         root.classList.add("v5m-active");
-        setSnapActive(true);
 
         const scroller = document.getElementById("v5m-scroller");
         let refreshTimer: ReturnType<typeof setTimeout> | undefined;
@@ -459,7 +454,6 @@ export default function V5ScrollController() {
 
       // ─────────────────── DESKTOP PATH (Single Lenis Page Controller) ───────────────────
       root.classList.add("v5-active");
-      setSnapActive(true);
       ScrollTrigger.defaults({ scroller: undefined });
 
       const getPageTop = (idx: number): number => {
@@ -743,10 +737,6 @@ export default function V5ScrollController() {
     };
   }, [isHome, emitState]);
 
-  const handleJump = useCallback((idx: number) => {
-    window.__v5GoTo?.(idx);
-  }, []);
-
   if (!isHome) return null;
 
   return (
@@ -755,13 +745,6 @@ export default function V5ScrollController() {
       <V5Stage3Motion isHome={isHome} />
       <V5Stage4Motion isHome={isHome} />
       <V5ContextMenu isHome={isHome} />
-      {snapActive && (
-        <V5PageIndicator
-          activeIndex={debugState.index}
-          isMobile={debugState.isMobile}
-          onJump={handleJump}
-        />
-      )}
       {DEBUG_SCROLL && (
         <V5DebugOverlay
           state={debugState}
