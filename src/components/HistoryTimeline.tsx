@@ -40,13 +40,19 @@ export default function HistoryTimeline() {
     selectedIdxRef.current = selectedIdx;
   }, [selectedIdx]);
 
-  // Sinkronisasi pemilihan buku & tema light/dark antara halaman utama dan iframe rak buku
+  // Sinkronisasi pemilihan buku, visibilitas viewport, & tema light/dark antara halaman utama dan iframe rak buku
+  const isStageVisibleRef = useRef(true);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const postTheme = () => {
       const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       const iframe = stageRef.current?.querySelector('iframe');
       iframe?.contentWindow?.postMessage({ type: 'osmis-shelf:theme', theme }, '*');
+    };
+    const postVisibility = (visible: boolean) => {
+      const iframe = stageRef.current?.querySelector('iframe');
+      iframe?.contentWindow?.postMessage({ type: 'osmis-shelf:visibility', visible }, '*');
     };
     const onMessage = (event: MessageEvent) => {
       const msg = event.data;
@@ -61,15 +67,32 @@ export default function HistoryTimeline() {
         }
       } else if (msg.type === 'osmis-shelf:ready') {
         postTheme();
+        postVisibility(isStageVisibleRef.current);
       }
     };
     window.addEventListener('message', onMessage);
     postTheme();
-    const observer = new MutationObserver(postTheme);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const themeObserver = new MutationObserver(postTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    let visObserver: IntersectionObserver | null = null;
+    if (stageRef.current && 'IntersectionObserver' in window) {
+      visObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isStageVisibleRef.current = entry.isIntersecting;
+          postVisibility(entry.isIntersecting);
+        },
+        { rootMargin: '240px 0px' }
+      );
+      visObserver.observe(stageRef.current);
+    }
+
     return () => {
       window.removeEventListener('message', onMessage);
-      observer.disconnect();
+      themeObserver.disconnect();
+      visObserver?.disconnect();
     };
   }, [periods.length]);
 
@@ -171,35 +194,16 @@ export default function HistoryTimeline() {
           if (yearEl) {
             gsap.fromTo(
               yearEl,
-              { x: -80, opacity: 0.08, force3D: true },
+              { x: -64, opacity: 0.08, force3D: true },
               {
-                x: 80,
-                opacity: 0.15,
+                x: 64,
+                opacity: 0.14,
                 ease: 'none',
                 force3D: true,
                 scrollTrigger: {
                   trigger: section,
                   start: 'top 94%',
                   end: 'bottom 20%',
-                  scrub: true,
-                },
-              }
-            );
-          }
-          if (stageEl) {
-            gsap.fromTo(
-              stageEl,
-              { y: 36, scale: 0.95, opacity: 0.78, force3D: true },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                ease: 'power3.out',
-                force3D: true,
-                scrollTrigger: {
-                  trigger: stageEl,
-                  start: 'top 95%',
-                  end: 'top 58%',
                   scrub: true,
                 },
               }

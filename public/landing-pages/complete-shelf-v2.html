@@ -207,8 +207,12 @@
       height: 100%;
       cursor: default;
       opacity: 0;
-      touch-action: none;
+      touch-action: pan-y;
       transition: opacity 900ms var(--ease-out);
+    }
+
+    .mode-detail #scene {
+      touch-action: none;
     }
 
     .webgl-ready #scene {
@@ -1922,6 +1926,8 @@
         max-height: 46svh !important;
         padding: 14px 16px 12px !important;
         border-radius: 16px !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
       .detail-panel .eyebrow {
         font-size: 0.56rem !important;
@@ -3239,6 +3245,7 @@
     const mod = (value, length) => ((value % length) + length) % length;
     const pad = (value) => String(value).padStart(2, "0");
 
+    const isMobileDevice = window.innerWidth < 820 || window.matchMedia("(pointer: coarse)").matches;
     let reducedMotion = reducedMotionQuery.matches;
     let renderer;
     let scene;
@@ -3264,6 +3271,7 @@
     let currentSpread = 0;
     let pointerDirty = false;
     let suspended = false;
+    let inViewport = true;
     let viewWidth = window.innerWidth;
     let viewHeight = window.innerHeight;
     let detailViewOffsetX = 0;
@@ -3372,8 +3380,8 @@
     const spacing = 1.5;
     const PAGINATED_LEAF_COUNT = 4;
     const SPREAD_COUNT = PAGINATED_LEAF_COUNT + 1;
-    const FLEXIBLE_PAGE_SEGMENTS = 18;
-    const FLEXIBLE_PAGE_VERTICAL_SEGMENTS = 8;
+    const FLEXIBLE_PAGE_SEGMENTS = isMobileDevice ? 8 : 18;
+    const FLEXIBLE_PAGE_VERTICAL_SEGMENTS = isMobileDevice ? 4 : 8;
     const PAGE_TURN_COMMIT_PROGRESS = 0.18;
     const COVER_OPEN_COMMIT_PROGRESS = 0.16;
     const COVER_CLOSE_COMMIT_PROGRESS = 0.2;
@@ -3382,17 +3390,33 @@
     let openingViewOffsetX = 0;
     let closingViewOffsetX = 0;
 
+    function createBookMaterial(options) {
+      if (!isMobileDevice) {
+        return new THREE.MeshPhysicalMaterial(options);
+      }
+      const clean = { ...options };
+      delete clean.sheen;
+      delete clean.sheenRoughness;
+      delete clean.sheenColor;
+      delete clean.clearcoat;
+      delete clean.clearcoatRoughness;
+      delete clean.normalMap;
+      delete clean.normalScale;
+      delete clean.roughnessMap;
+      return new THREE.MeshStandardMaterial(clean);
+    }
+
     const shared = {
       box: new THREE.BoxGeometry(1, 1, 1),
       plane: new THREE.PlaneGeometry(1, 1),
-      page: new THREE.MeshPhysicalMaterial({
+      page: createBookMaterial({
         color: 0xe7dfcf,
         roughness: 0.95,
         metalness: 0,
         sheen: 0.025,
         sheenRoughness: 1
       }),
-      pageSheet: new THREE.MeshPhysicalMaterial({
+      pageSheet: createBookMaterial({
         color: 0xeee6d7,
         roughness: 0.955,
         metalness: 0,
@@ -3400,7 +3424,7 @@
         sheenRoughness: 1,
         side: THREE.DoubleSide
       }),
-      headband: new THREE.MeshPhysicalMaterial({
+      headband: createBookMaterial({
         color: 0xc6a66d,
         roughness: 0.58,
         metalness: 0.16,
@@ -3576,14 +3600,16 @@
     let sharedPaperFaceTexture = null;
     let sharedPageEdgeTextures = null;
     let sharedContactShadowTexture = null;
+    let sharedMobileClothBumpTexture = null;
 
     function configureCanvasTexture(texture, {
       color = true,
       anisotropy = 16
     } = {}) {
       if (color) texture.colorSpace = THREE.SRGBColorSpace;
+      const effectiveAnisotropy = isMobileDevice ? Math.min(anisotropy, 2) : anisotropy;
       texture.anisotropy = Math.min(
-        anisotropy,
+        effectiveAnisotropy,
         renderer.capabilities.getMaxAnisotropy()
       );
       texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -3682,22 +3708,28 @@
 
     function paintFrontCover(ctx, canvasTexture, book) {
       const random = seededRandom(hashSeed(book.id) + book.seed);
-      ctx.clearRect(0, 0, canvasTexture.width, canvasTexture.height);
+      const w = 768;
+      const h = 1152;
+      const scale = canvasTexture.width / w;
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = book.color;
-      ctx.fillRect(0, 0, canvasTexture.width, canvasTexture.height);
+      ctx.fillRect(0, 0, w, h);
 
-      const edge = ctx.createLinearGradient(0, 0, canvasTexture.width, 0);
+      const edge = ctx.createLinearGradient(0, 0, w, 0);
       edge.addColorStop(0, "rgba(0,0,0,0.22)");
       edge.addColorStop(0.075, "rgba(255,255,255,0.035)");
       edge.addColorStop(0.5, "rgba(255,255,255,0.01)");
       edge.addColorStop(0.94, "rgba(0,0,0,0.05)");
       edge.addColorStop(1, "rgba(0,0,0,0.17)");
       ctx.fillStyle = edge;
-      ctx.fillRect(0, 0, canvasTexture.width, canvasTexture.height);
+      ctx.fillRect(0, 0, w, h);
 
-      for (let line = 0; line < 1000; line += 1) {
-        const x = random() * canvasTexture.width;
-        const y = random() * canvasTexture.height;
+      const threadCount = isMobileDevice ? 240 : 1000;
+      for (let line = 0; line < threadCount; line += 1) {
+        const x = random() * w;
+        const y = random() * h;
         const length = 4 + random() * 22;
         ctx.strokeStyle = random() > 0.5 ? "rgba(255,255,255,0.022)" : "rgba(0,0,0,0.022)";
         ctx.lineWidth = 0.6 + random() * 0.8;
@@ -3715,9 +3747,9 @@
       ctx.strokeStyle = coverIsLight ? "#163828" : (book.foil || "#e5c678");
       ctx.globalAlpha = 0.85;
       ctx.lineWidth = 2.4;
-      ctx.strokeRect(42, 42, canvasTexture.width - 84, canvasTexture.height - 84);
+      ctx.strokeRect(42, 42, w - 84, h - 84);
       ctx.lineWidth = 1.4;
-      ctx.strokeRect(56, 56, canvasTexture.width - 112, canvasTexture.height - 112);
+      ctx.strokeRect(56, 56, w - 112, h - 112);
       ctx.globalAlpha = 1;
 
       // Subtle text shadow for crisp legibility on textured cloth
@@ -3734,11 +3766,11 @@
       ctx.textBaseline = "middle";
       ctx.font = '600 24px Inter, "Helvetica Neue", Arial, sans-serif';
       ctx.letterSpacing = "4px";
-      ctx.fillText(book.roman, canvasTexture.width / 2, 118);
+      ctx.fillText(book.roman, w / 2, 118);
       ctx.restore();
 
       // Transparent OSMIS logo directly on cloth (NO circle background!)
-      drawOsmisLogoMedallion(ctx, canvasTexture.width / 2, canvasTexture.height * 0.425, 200, textAccent, !coverIsLight);
+      drawOsmisLogoMedallion(ctx, w / 2, h * 0.425, 200, textAccent, !coverIsLight);
 
       // High-contrast crisp period year & leader name
       ctx.save();
@@ -3753,23 +3785,24 @@
       ctx.letterSpacing = "0px";
       const titleSize = book.title.length > 10 ? 72 : 92;
       ctx.font = `600 ${titleSize}px "Iowan Old Style", Baskerville, Georgia, serif`;
-      ctx.fillText(book.title, canvasTexture.width / 2, canvasTexture.height * 0.745);
+      ctx.fillText(book.title, w / 2, h * 0.745);
 
       ctx.fillStyle = textAccent;
-      ctx.fillRect(canvasTexture.width / 2 - 64, canvasTexture.height * 0.805, 128, 2);
+      ctx.fillRect(w / 2 - 64, h * 0.805, 128, 2);
 
       const leaderText = (book.leader || "").slice(0, 34);
       ctx.fillStyle = textPrimary;
       ctx.font = '600 21px Inter, "Helvetica Neue", Arial, sans-serif';
       ctx.letterSpacing = "0.8px";
-      ctx.fillText(leaderText, canvasTexture.width / 2, canvasTexture.height * 0.858);
+      ctx.fillText(leaderText, w / 2, h * 0.858);
+      ctx.restore();
       ctx.restore();
     }
 
     function makeCoverTexture(book) {
       const canvasTexture = document.createElement("canvas");
-      canvasTexture.width = 768;
-      canvasTexture.height = 1152;
+      canvasTexture.width = isMobileDevice ? 512 : 768;
+      canvasTexture.height = isMobileDevice ? 768 : 1152;
       const ctx = canvasTexture.getContext("2d");
 
       paintFrontCover(ctx, canvasTexture, book);
@@ -3788,49 +3821,57 @@
     function makeFoilTexture() {
       // Only keep subtle metallic foil border frame so text never double-prints over cover!
       const foilCanvas = document.createElement("canvas");
-      foilCanvas.width = 768;
-      foilCanvas.height = 1152;
+      foilCanvas.width = isMobileDevice ? 384 : 768;
+      foilCanvas.height = isMobileDevice ? 576 : 1152;
       const ctx = foilCanvas.getContext("2d");
+      const scale = foilCanvas.width / 768;
 
-      ctx.clearRect(0, 0, foilCanvas.width, foilCanvas.height);
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, 768, 1152);
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 2.6;
-      ctx.strokeRect(42, 42, foilCanvas.width - 84, foilCanvas.height - 84);
+      ctx.strokeRect(42, 42, 768 - 84, 1152 - 84);
       ctx.lineWidth = 1.2;
-      ctx.strokeRect(56, 56, foilCanvas.width - 112, foilCanvas.height - 112);
+      ctx.strokeRect(56, 56, 768 - 112, 1152 - 112);
+      ctx.restore();
 
       return configureCanvasTexture(new THREE.CanvasTexture(foilCanvas));
     }
 
     function makeClothBumpTexture(book) {
+      if (isMobileDevice && sharedMobileClothBumpTexture) {
+        return sharedMobileClothBumpTexture;
+      }
       const bumpCanvas = document.createElement("canvas");
-      bumpCanvas.width = 256;
-      bumpCanvas.height = 256;
+      bumpCanvas.width = isMobileDevice ? 128 : 256;
+      bumpCanvas.height = isMobileDevice ? 128 : 256;
       const ctx = bumpCanvas.getContext("2d");
       const random = seededRandom(hashSeed(`${book.id}-cloth`) + book.seed);
+      const sz = bumpCanvas.width;
 
       ctx.fillStyle = "#7f7f7f";
-      ctx.fillRect(0, 0, bumpCanvas.width, bumpCanvas.height);
+      ctx.fillRect(0, 0, sz, sz);
 
-      for (let line = 0; line < 256; line += 2) {
+      for (let line = 0; line < sz; line += 2) {
         const value = Math.round(98 + random() * 70);
         ctx.strokeStyle = `rgb(${value},${value},${value})`;
         ctx.globalAlpha = 0.34 + random() * 0.18;
         ctx.lineWidth = 0.65 + random() * 0.45;
         ctx.beginPath();
         ctx.moveTo(0, line + (random() - 0.5));
-        ctx.lineTo(256, line + (random() - 0.5));
+        ctx.lineTo(sz, line + (random() - 0.5));
         ctx.stroke();
       }
 
-      for (let line = 1; line < 256; line += 3) {
+      for (let line = 1; line < sz; line += 3) {
         const value = Math.round(105 + random() * 58);
         ctx.strokeStyle = `rgb(${value},${value},${value})`;
         ctx.globalAlpha = 0.25 + random() * 0.14;
         ctx.lineWidth = 0.55 + random() * 0.35;
         ctx.beginPath();
         ctx.moveTo(line + (random() - 0.5), 0);
-        ctx.lineTo(line + (random() - 0.5), 256);
+        ctx.lineTo(line + (random() - 0.5), sz);
         ctx.stroke();
       }
 
@@ -3839,13 +3880,16 @@
       texture.wrapS = THREE.RepeatWrapping;
       texture.wrapT = THREE.RepeatWrapping;
       texture.repeat.set(5, 8);
-      return configureCanvasTexture(texture, {
+      const configured = configureCanvasTexture(texture, {
         color: false,
         anisotropy: 12
       });
+      if (isMobileDevice) sharedMobileClothBumpTexture = configured;
+      return configured;
     }
 
     function makeClothSurfaceMaps(book) {
+      if (isMobileDevice) return null;
       const size = 256;
       const heightField = new Float32Array(size * size);
       const normalCanvas = document.createElement("canvas");
@@ -3915,6 +3959,7 @@
     }
 
     function makeEmbossMap(sourceTexture, name) {
+      if (isMobileDevice) return null;
       const texture = new THREE.CanvasTexture(sourceTexture.image);
       texture.name = name;
       texture.wrapS = sourceTexture.wrapS;
@@ -3940,7 +3985,8 @@
       ctx.fillStyle = paperWash;
       ctx.fillRect(0, 0, width, height);
 
-      for (let fiber = 0; fiber < 2400; fiber += 1) {
+      const fiberCount = isMobileDevice ? 360 : 2400;
+      for (let fiber = 0; fiber < fiberCount; fiber += 1) {
         const x = random() * width;
         const y = random() * height;
         const length = 5 + random() * 34;
@@ -3958,7 +4004,8 @@
         ctx.stroke();
       }
 
-      for (let fleck = 0; fleck < 1200; fleck += 1) {
+      const fleckCount = isMobileDevice ? 180 : 1200;
+      for (let fleck = 0; fleck < fleckCount; fleck += 1) {
         const tone = Math.round(112 + random() * 94);
         ctx.fillStyle = `rgba(${tone},${tone - 5},${tone - 13},${0.016 + random() * 0.025})`;
         const size = 0.5 + random() * 1.1;
@@ -4145,14 +4192,15 @@
         const canvas = document.createElement("canvas");
         const logicalWidth = 512;
         const logicalHeight = 768;
-        // 2x resolution so interior text & photos stay razor sharp when opened.
-        canvas.width = logicalWidth * 2;
-        canvas.height = logicalHeight * 2;
+        const pageScale = isMobileDevice ? 1.25 : 2;
+        // High resolution so interior text & photos stay crisp when opened without exceeding mobile VRAM.
+        canvas.width = Math.round(logicalWidth * pageScale);
+        canvas.height = Math.round(logicalHeight * pageScale);
         const ctx = canvas.getContext("2d");
 
         const renderPage = (photoImg) => {
           ctx.save();
-          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.setTransform(pageScale, 0, 0, pageScale, 0, 0);
           ctx.clearRect(0, 0, logicalWidth, logicalHeight);
           const random = seededRandom(hashSeed(`${book.id}-leaf-${pageIndex}`) + book.seed);
           drawPaperSurface(ctx, logicalWidth, logicalHeight, random);
@@ -4505,24 +4553,30 @@
 
     function makeSpineTexture(book) {
       const spineCanvas = document.createElement("canvas");
-      spineCanvas.width = 384;
-      spineCanvas.height = 1536;
+      spineCanvas.width = isMobileDevice ? 192 : 384;
+      spineCanvas.height = isMobileDevice ? 768 : 1536;
       const ctx = spineCanvas.getContext("2d");
+      const scale = spineCanvas.width / 384;
+      const w = 384;
+      const h = 1536;
       const random = seededRandom(hashSeed(`${book.id}-spine-cloth`) + book.seed);
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.fillStyle = book.color;
-      ctx.fillRect(0, 0, spineCanvas.width, spineCanvas.height);
+      ctx.fillRect(0, 0, w, h);
 
-      const shade = ctx.createLinearGradient(0, 0, spineCanvas.width, 0);
+      const shade = ctx.createLinearGradient(0, 0, w, 0);
       shade.addColorStop(0, "rgba(0,0,0,0.2)");
       shade.addColorStop(0.14, "rgba(255,255,255,0.055)");
       shade.addColorStop(0.62, "rgba(255,255,255,0.012)");
       shade.addColorStop(1, "rgba(0,0,0,0.16)");
       ctx.fillStyle = shade;
-      ctx.fillRect(0, 0, spineCanvas.width, spineCanvas.height);
+      ctx.fillRect(0, 0, w, h);
 
-      for (let thread = 0; thread < 1900; thread += 1) {
-        const x = random() * spineCanvas.width;
-        const y = random() * spineCanvas.height;
+      const threadCount = isMobileDevice ? 320 : 1900;
+      for (let thread = 0; thread < threadCount; thread += 1) {
+        const x = random() * w;
+        const y = random() * h;
         const vertical = random() > 0.42;
         ctx.strokeStyle = random() > 0.5
           ? `rgba(255,255,255,${0.018 + random() * 0.038})`
@@ -4537,16 +4591,12 @@
         ctx.stroke();
       }
 
-      const bottomShade = ctx.createLinearGradient(
-        0,
-        spineCanvas.height * 0.82,
-        0,
-        spineCanvas.height
-      );
+      const bottomShade = ctx.createLinearGradient(0, h * 0.82, 0, h);
       bottomShade.addColorStop(0, "rgba(0,0,0,0)");
       bottomShade.addColorStop(1, "rgba(0,0,0,0.12)");
       ctx.fillStyle = bottomShade;
-      ctx.fillRect(0, 0, spineCanvas.width, spineCanvas.height);
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
 
       return configureCanvasTexture(
         new THREE.CanvasTexture(spineCanvas),
@@ -4556,24 +4606,29 @@
 
     function makeSpineFoilTexture(book) {
       const foilCanvas = document.createElement("canvas");
-      foilCanvas.width = 384;
-      foilCanvas.height = 1536;
+      foilCanvas.width = isMobileDevice ? 192 : 384;
+      foilCanvas.height = isMobileDevice ? 768 : 1536;
       const ctx = foilCanvas.getContext("2d");
+      const scale = foilCanvas.width / 384;
+      const w = 384;
+      const h = 1536;
 
-      ctx.clearRect(0, 0, foilCanvas.width, foilCanvas.height);
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 2.4;
-      ctx.strokeRect(34, 38, foilCanvas.width - 68, foilCanvas.height - 76);
+      ctx.strokeRect(34, 38, w - 68, h - 76);
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = '500 24px Inter, "Helvetica Neue", Arial, sans-serif';
       ctx.letterSpacing = "5px";
-      ctx.fillText(book.roman, foilCanvas.width * 0.5, 118);
+      ctx.fillText(book.roman, w * 0.5, 118);
 
       ctx.save();
-      ctx.translate(foilCanvas.width * 0.5, foilCanvas.height * 0.5);
+      ctx.translate(w * 0.5, h * 0.5);
       ctx.rotate(Math.PI / 2);
       ctx.font = `400 ${book.title.length > 10 ? 58 : 68}px "Iowan Old Style", Baskerville, Georgia, serif`;
       ctx.letterSpacing = "0px";
@@ -4581,37 +4636,44 @@
       ctx.restore();
 
       ctx.beginPath();
-      ctx.arc(foilCanvas.width * 0.5, foilCanvas.height - 120, 24, 0, Math.PI * 2);
+      ctx.arc(w * 0.5, h - 120, 24, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(foilCanvas.width * 0.5 - 24, foilCanvas.height - 120);
-      ctx.lineTo(foilCanvas.width * 0.5 + 24, foilCanvas.height - 120);
+      ctx.moveTo(w * 0.5 - 24, h - 120);
+      ctx.lineTo(w * 0.5 + 24, h - 120);
       ctx.stroke();
+      ctx.restore();
 
       return configureCanvasTexture(new THREE.CanvasTexture(foilCanvas));
     }
 
     function makeBackCoverTexture(book) {
       const backCanvas = document.createElement("canvas");
-      backCanvas.width = 768;
-      backCanvas.height = 1152;
+      backCanvas.width = isMobileDevice ? 384 : 768;
+      backCanvas.height = isMobileDevice ? 576 : 1152;
       const ctx = backCanvas.getContext("2d");
+      const scale = backCanvas.width / 768;
+      const w = 768;
+      const h = 1152;
       const random = seededRandom(hashSeed(`${book.id}-back-cloth`) + book.seed);
 
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.fillStyle = book.color;
-      ctx.fillRect(0, 0, backCanvas.width, backCanvas.height);
+      ctx.fillRect(0, 0, w, h);
 
-      const edgeShade = ctx.createLinearGradient(0, 0, backCanvas.width, 0);
+      const edgeShade = ctx.createLinearGradient(0, 0, w, 0);
       edgeShade.addColorStop(0, "rgba(0,0,0,0.15)");
       edgeShade.addColorStop(0.05, "rgba(255,255,255,0.028)");
       edgeShade.addColorStop(0.84, "rgba(255,255,255,0)");
       edgeShade.addColorStop(1, "rgba(0,0,0,0.11)");
       ctx.fillStyle = edgeShade;
-      ctx.fillRect(0, 0, backCanvas.width, backCanvas.height);
+      ctx.fillRect(0, 0, w, h);
 
-      for (let thread = 0; thread < 2600; thread += 1) {
-        const x = random() * backCanvas.width;
-        const y = random() * backCanvas.height;
+      const threadCount = isMobileDevice ? 400 : 2600;
+      for (let thread = 0; thread < threadCount; thread += 1) {
+        const x = random() * w;
+        const y = random() * h;
         const length = 5 + random() * 30;
         ctx.strokeStyle = random() > 0.5
           ? `rgba(255,255,255,${0.018 + random() * 0.03})`
@@ -4624,41 +4686,48 @@
       }
 
       const vignette = ctx.createRadialGradient(
-        backCanvas.width * 0.62,
-        backCanvas.height * 0.38,
+        w * 0.62,
+        h * 0.38,
         20,
-        backCanvas.width * 0.62,
-        backCanvas.height * 0.38,
-        backCanvas.width * 0.75
+        w * 0.62,
+        h * 0.38,
+        w * 0.75
       );
       vignette.addColorStop(0, "rgba(255,255,255,0.03)");
       vignette.addColorStop(1, "rgba(0,0,0,0.09)");
       ctx.fillStyle = vignette;
-      ctx.fillRect(0, 0, backCanvas.width, backCanvas.height);
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
 
       return configureCanvasTexture(new THREE.CanvasTexture(backCanvas));
     }
 
     function makeBackFoilTexture(book) {
       const foilCanvas = document.createElement("canvas");
-      foilCanvas.width = 768;
-      foilCanvas.height = 1152;
+      foilCanvas.width = isMobileDevice ? 384 : 768;
+      foilCanvas.height = isMobileDevice ? 576 : 1152;
       const ctx = foilCanvas.getContext("2d");
+      const scale = foilCanvas.width / 768;
+      const w = 768;
+      const h = 1152;
 
-      ctx.clearRect(0, 0, foilCanvas.width, foilCanvas.height);
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 2;
-      ctx.strokeRect(52, 52, foilCanvas.width - 104, foilCanvas.height - 104);
+      ctx.strokeRect(52, 52, w - 104, h - 104);
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `400 ${book.title.length > 10 ? 52 : 62}px "Iowan Old Style", Baskerville, Georgia, serif`;
-      ctx.fillText(book.title, foilCanvas.width * 0.5, foilCanvas.height * 0.52);
+      ctx.fillText(book.title, w * 0.5, h * 0.52);
 
       ctx.font = '500 16px Inter, "Helvetica Neue", Arial, sans-serif';
       ctx.letterSpacing = "3px";
-      ctx.fillText("OSMIS · MA'HAD IMAM SYAFI'I", foilCanvas.width * 0.5, foilCanvas.height * 0.585);
+      ctx.fillText("OSMIS · MA'HAD IMAM SYAFI'I", w * 0.5, h * 0.585);
+      ctx.restore();
 
       return configureCanvasTexture(new THREE.CanvasTexture(foilCanvas));
     }
@@ -4666,8 +4735,8 @@
     function createMesh(geometry, material, name, cast = true, receive = true) {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = name;
-      mesh.castShadow = cast;
-      mesh.receiveShadow = receive;
+      mesh.castShadow = !isMobileDevice && cast;
+      mesh.receiveShadow = !isMobileDevice && receive;
       return mesh;
     }
 
@@ -4724,7 +4793,7 @@
       const clothBumpTexture = makeClothBumpTexture(book);
       const clothSurfaceMaps = makeClothSurfaceMaps(book);
       const paperFaceTexture = makePaperFaceTexture(book);
-      const interiorPageTextures = makeInteriorPageTextures(book);
+      const interiorPageTextures = [];
       const endpaperTexture = makeEndpaperTexture(book);
       const pageEdgeTextures = makePageEdgeTextures(book);
       const spineTexture = makeSpineTexture(book);
@@ -4734,11 +4803,11 @@
       const foilEmbossTexture = makeEmbossMap(foilTexture, `${book.id}-front-foil-emboss`);
       const spineEmbossTexture = makeEmbossMap(spineFoilTexture, `${book.id}-spine-foil-emboss`);
       const backEmbossTexture = makeEmbossMap(backFoilTexture, `${book.id}-back-foil-emboss`);
-      const cloth = new THREE.MeshPhysicalMaterial({
+      const cloth = createBookMaterial({
         color: book.color,
-        normalMap: clothSurfaceMaps.normal,
-        normalScale: new THREE.Vector2(0.34, 0.34),
-        roughnessMap: clothSurfaceMaps.roughness,
+        normalMap: clothSurfaceMaps?.normal || null,
+        normalScale: clothSurfaceMaps ? new THREE.Vector2(0.34, 0.34) : undefined,
+        roughnessMap: clothSurfaceMaps?.roughness || null,
         roughness: 0.98,
         metalness: 0.02,
         bumpMap: clothBumpTexture,
@@ -4748,11 +4817,11 @@
         sheenColor: new THREE.Color(book.foil),
         transparent: true
       });
-      const coverArt = new THREE.MeshPhysicalMaterial({
+      const coverArt = createBookMaterial({
         map: coverTexture,
-        normalMap: clothSurfaceMaps.normal,
-        normalScale: new THREE.Vector2(0.28, 0.28),
-        roughnessMap: clothSurfaceMaps.roughness,
+        normalMap: clothSurfaceMaps?.normal || null,
+        normalScale: clothSurfaceMaps ? new THREE.Vector2(0.28, 0.28) : undefined,
+        roughnessMap: clothSurfaceMaps?.roughness || null,
         bumpMap: clothBumpTexture,
         bumpScale: 0.0035,
         roughness: 0.92,
@@ -4763,12 +4832,12 @@
         sheenRoughness: 0.78,
         transparent: true
       });
-      const foilArt = new THREE.MeshPhysicalMaterial({
+      const foilArt = createBookMaterial({
         color: book.foil,
         map: foilTexture,
         alphaMap: foilTexture,
         bumpMap: foilEmbossTexture,
-        bumpScale: 0.016,
+        bumpScale: foilEmbossTexture ? 0.016 : 0,
         roughness: book.id === "cursor" ? 0.22 : 0.2,
         metalness: book.id === "cursor" ? 0.34 : 0.94,
         clearcoat: 0.18,
@@ -4778,11 +4847,11 @@
         polygonOffset: true,
         polygonOffsetFactor: -2
       });
-      const spineArt = new THREE.MeshPhysicalMaterial({
+      const spineArt = createBookMaterial({
         map: spineTexture,
-        normalMap: clothSurfaceMaps.normal,
-        normalScale: new THREE.Vector2(0.3, 0.3),
-        roughnessMap: clothSurfaceMaps.roughness,
+        normalMap: clothSurfaceMaps?.normal || null,
+        normalScale: clothSurfaceMaps ? new THREE.Vector2(0.3, 0.3) : undefined,
+        roughnessMap: clothSurfaceMaps?.roughness || null,
         bumpMap: clothBumpTexture,
         bumpScale: 0.004,
         roughness: 0.95,
@@ -4792,12 +4861,12 @@
         transparent: true,
         side: THREE.DoubleSide
       });
-      const spineFoilArt = new THREE.MeshPhysicalMaterial({
+      const spineFoilArt = createBookMaterial({
         color: book.foil,
         map: spineFoilTexture,
         alphaMap: spineFoilTexture,
         bumpMap: spineEmbossTexture,
-        bumpScale: 0.017,
+        bumpScale: spineEmbossTexture ? 0.017 : 0,
         roughness: 0.19,
         metalness: 0.92,
         clearcoat: 0.16,
@@ -4808,11 +4877,11 @@
         polygonOffsetFactor: -2,
         side: THREE.DoubleSide
       });
-      const backArt = new THREE.MeshPhysicalMaterial({
+      const backArt = createBookMaterial({
         map: backCoverTexture,
-        normalMap: clothSurfaceMaps.normal,
-        normalScale: new THREE.Vector2(0.28, 0.28),
-        roughnessMap: clothSurfaceMaps.roughness,
+        normalMap: clothSurfaceMaps?.normal || null,
+        normalScale: clothSurfaceMaps ? new THREE.Vector2(0.28, 0.28) : undefined,
+        roughnessMap: clothSurfaceMaps?.roughness || null,
         bumpMap: clothBumpTexture,
         bumpScale: 0.0035,
         roughness: 0.96,
@@ -4822,12 +4891,12 @@
         transparent: true,
         side: THREE.DoubleSide
       });
-      const backFoilArt = new THREE.MeshPhysicalMaterial({
+      const backFoilArt = createBookMaterial({
         color: book.foil,
         map: backFoilTexture,
         alphaMap: backFoilTexture,
         bumpMap: backEmbossTexture,
-        bumpScale: 0.016,
+        bumpScale: backEmbossTexture ? 0.016 : 0,
         roughness: 0.21,
         metalness: 0.9,
         clearcoat: 0.14,
@@ -4838,10 +4907,10 @@
         polygonOffsetFactor: -2,
         side: THREE.DoubleSide
       });
-      const endpaperMaterial = new THREE.MeshPhysicalMaterial({
+      const endpaperMaterial = createBookMaterial({
         color: new THREE.Color(book.palette.paperPale).lerp(new THREE.Color(0xf2ead8), 0.5),
         map: endpaperTexture,
-        bumpMap: paperFaceTexture,
+        bumpMap: isMobileDevice ? null : paperFaceTexture,
         bumpScale: 0.0018,
         roughness: 0.94,
         metalness: 0,
@@ -4850,10 +4919,10 @@
         side: THREE.DoubleSide,
         transparent: true
       });
-      const foreEdgeMaterial = new THREE.MeshPhysicalMaterial({
+      const foreEdgeMaterial = createBookMaterial({
         color: 0xffffff,
         map: pageEdgeTextures.fore,
-        bumpMap: pageEdgeTextures.fore,
+        bumpMap: isMobileDevice ? null : pageEdgeTextures.fore,
         bumpScale: 0.0022,
         roughness: 0.93,
         metalness: 0,
@@ -4862,10 +4931,10 @@
         side: THREE.DoubleSide,
         transparent: true
       });
-      const headTailEdgeMaterial = new THREE.MeshPhysicalMaterial({
+      const headTailEdgeMaterial = createBookMaterial({
         color: 0xffffff,
         map: pageEdgeTextures.headTail,
-        bumpMap: pageEdgeTextures.headTail,
+        bumpMap: isMobileDevice ? null : pageEdgeTextures.headTail,
         bumpScale: 0.0015,
         roughness: 0.94,
         metalness: 0,
@@ -4874,41 +4943,32 @@
         side: THREE.DoubleSide,
         transparent: true
       });
-      const grooveMaterial = new THREE.MeshPhysicalMaterial({
+      const grooveMaterial = createBookMaterial({
         color: new THREE.Color(book.color).multiplyScalar(0.42),
         roughness: 0.9,
         metalness: 0,
-        bumpMap: clothBumpTexture,
+        bumpMap: isMobileDevice ? null : clothBumpTexture,
         bumpScale: 0.006,
         side: THREE.DoubleSide,
         transparent: true
       });
       const pageMaterial = createFadeMaterial(shared.page);
       const headbandMaterial = createFadeMaterial(shared.headband);
-      const interiorPageMaterials = interiorPageTextures.map((texture) => {
-        const material = createFadeMaterial(shared.pageSheet);
-        material.map = texture;
-        material.bumpMap = paperFaceTexture;
-        material.bumpScale = 0.0012;
-        material.roughness = 0.96;
-        material.side = THREE.FrontSide;
-        material.needsUpdate = true;
-        return material;
-      });
+      const interiorPageMaterials = [];
       const blankPageMaterial = createFadeMaterial(shared.pageSheet);
       blankPageMaterial.map = paperFaceTexture;
-      blankPageMaterial.bumpMap = paperFaceTexture;
+      blankPageMaterial.bumpMap = isMobileDevice ? null : paperFaceTexture;
       blankPageMaterial.bumpScale = 0.0012;
       blankPageMaterial.roughness = 0.96;
       blankPageMaterial.side = THREE.FrontSide;
       blankPageMaterial.needsUpdate = true;
-      const signatureMaterial = new THREE.MeshPhysicalMaterial({
+      const signatureMaterial = createBookMaterial({
         color: new THREE.Color(0x8d816f).lerp(new THREE.Color(book.palette.paperPale), 0.34),
         roughness: 0.98,
         metalness: 0,
         transparent: true
       });
-      const ribbonMaterial = new THREE.MeshPhysicalMaterial({
+      const ribbonMaterial = createBookMaterial({
         color: new THREE.Color(book.foil).lerp(new THREE.Color(book.color), 0.28),
         roughness: 0.62,
         metalness: 0.08,
@@ -5097,14 +5157,9 @@
 
       const pagePivots = [];
       const pageSurfaces = [];
+      const pageSlots = [];
       for (let pageIndex = 0; pageIndex < 6; pageIndex += 1) {
         const leafOrder = 5 - pageIndex;
-        const frontPageMaterial = leafOrder < 4
-          ? interiorPageMaterials[leafOrder * 2]
-          : blankPageMaterial;
-        const backPageMaterial = leafOrder < 4
-          ? interiorPageMaterials[leafOrder * 2 + 1]
-          : blankPageMaterial;
         const pagePivot = new THREE.Group();
         pagePivot.name = `${book.id}-page-${pageIndex}`;
         pagePivot.position.set(
@@ -5129,7 +5184,7 @@
         const visiblePageWidth = pageWidth - spineWidth * 0.42;
         const frontPage = createMesh(
           frontPageGeometry,
-          frontPageMaterial,
+          blankPageMaterial,
           `${book.id}-page-sheet-${pageIndex}-front`,
           false,
           true
@@ -5141,7 +5196,7 @@
 
         const backPage = createMesh(
           backPageGeometry,
-          backPageMaterial,
+          blankPageMaterial,
           `${book.id}-page-sheet-${pageIndex}-back`,
           false,
           true
@@ -5151,6 +5206,9 @@
         backPage.rotation.y = Math.PI;
         pagePivot.add(backPage);
         pageSurfaces.push(backPage);
+        if (leafOrder < 4) {
+          pageSlots.push({ leafOrder, frontPage, backPage });
+        }
         pagePivot.userData.flex = {
           curve: 0,
           curveVelocity: 0,
@@ -5348,6 +5406,9 @@
         pageBlock,
         pagePivots,
         pageSurfaces,
+        pageSlots,
+        interiorLoaded: false,
+        interiorPageMaterials,
         pageGestureSurfaces: [...pageSurfaces, pageBlock],
         hit,
         coverTexture,
@@ -5367,6 +5428,7 @@
         backEmbossTexture,
         contactShadow,
         opacity: 1,
+        targetOpacity: 1,
         lastOffset: null,
         fadeMaterials: [
           cloth,
@@ -5381,7 +5443,6 @@
           headTailEdgeMaterial,
           grooveMaterial,
           pageMaterial,
-          ...interiorPageMaterials,
           blankPageMaterial,
           headbandMaterial,
           signatureMaterial,
@@ -5400,7 +5461,6 @@
           headTailEdgeMaterial,
           grooveMaterial,
           pageMaterial,
-          ...interiorPageMaterials,
           blankPageMaterial,
           headbandMaterial,
           signatureMaterial,
@@ -5414,6 +5474,30 @@
           depth
         }
       };
+    }
+
+    function ensureBookInteriorPages(rig) {
+      if (!rig || rig.interiorLoaded) return;
+      rig.interiorLoaded = true;
+      const textures = makeInteriorPageTextures(rig.data);
+      const mats = textures.map((texture) => {
+        const material = createFadeMaterial(shared.pageSheet);
+        material.map = texture;
+        material.bumpMap = isMobileDevice ? null : rig.paperFaceTexture;
+        material.bumpScale = 0.0012;
+        material.roughness = 0.96;
+        material.side = THREE.FrontSide;
+        material.needsUpdate = true;
+        return material;
+      });
+      rig.interiorPageTextures = textures;
+      rig.interiorPageMaterials = mats;
+      rig.fadeMaterials.push(...mats);
+      rig.materials.push(...mats);
+      rig.pageSlots.forEach(({ leafOrder, frontPage, backPage }) => {
+        frontPage.material = mats[leafOrder * 2];
+        backPage.material = mats[leafOrder * 2 + 1];
+      });
     }
 
     function configureResponsiveTargets() {
@@ -5543,6 +5627,24 @@
     }
 
     function addLights() {
+      if (isMobileDevice) {
+        roomLights.hemisphere = new THREE.HemisphereLight(0xfff8e8, 0x5b4030, 0.98);
+        scene.add(roomLights.hemisphere);
+
+        const key = new THREE.DirectionalLight(0xffe8c2, 1.48);
+        key.name = "shadow-key";
+        key.position.set(-4.2, 7.0, 5.6);
+        scene.add(key);
+        roomLights.key = key;
+
+        const fill = new THREE.DirectionalLight(0xd8e3e7, 0.56);
+        fill.name = "cool-fill";
+        fill.position.set(5.2, 3.6, 4.4);
+        scene.add(fill);
+        roomLights.fill = fill;
+        return;
+      }
+
       roomLights.hemisphere = new THREE.HemisphereLight(0xfff8e8, 0x5b4030, 0.56);
       scene.add(roomLights.hemisphere);
 
@@ -5606,6 +5708,7 @@
     }
 
     function addDust() {
+      if (isMobileDevice) return;
       const dustCount = 110;
       const positions = new Float32Array(dustCount * 3);
       const random = seededRandom(20260728);
@@ -6145,10 +6248,12 @@
         updateFlexiblePage(pagePivot, 0, 0, true);
       });
       rig.opacity = opacity;
+      rig.targetOpacity = opacity;
+      rig.root.visible = opacity > 0.015 || rig === activeBook;
       rig.fadeMaterials.forEach((material) => {
         material.opacity = opacity;
       });
-      rig.contactShadow.visible = true;
+      rig.contactShadow.visible = opacity > 0.015;
       rig.contactShadow.material.opacity = opacity * 0.24;
       rig.hit.visible = opacity > 0.12;
       rig.lastOffset = offset;
@@ -6614,12 +6719,14 @@
           ? origin
           : inspectButton;
       activeBook = bookRigs[selectedIndex];
+      ensureBookInteriorPages(activeBook);
       activeBook.contactShadow.visible = false;
       populateDetail(activeBook.data);
       updatePageControls(false);
       detailPanel.inert = false;
       detailPanel.setAttribute("aria-hidden", "false");
       browseUi.inert = true;
+      canvas.style.touchAction = "none";
       experience.classList.add("mode-detail", "is-opening");
       pointerLabel.setAttribute("aria-hidden", "true");
       setHovered(-1);
@@ -6748,6 +6855,7 @@
         }
       });
       experience.classList.remove("mode-detail");
+      canvas.style.touchAction = "pan-y";
       detailPanel.setAttribute("aria-hidden", "true");
       detailPanel.inert = true;
       liveRegion.textContent = `Returning ${activeBook.data.title} to the shelf.`;
@@ -6815,6 +6923,7 @@
       activeBook.contactShadow.visible = true;
       controls.target.copy(shelfCameraTarget);
       browseUi.inert = false;
+      canvas.style.touchAction = "pan-y";
       mode = "hero";
       transitionTime = 0;
       activeBook = null;
@@ -6870,6 +6979,19 @@
         }
         rig.lastOffset = offset;
 
+        const fadeProgress = clamp((distance - 2.55) / 0.7, 0, 1);
+        const targetOpacity = 1 - smoothstep(fadeProgress);
+        rig.targetOpacity = targetOpacity;
+        rig.opacity = reducedMotion
+          ? targetOpacity
+          : damp(rig.opacity, targetOpacity, 18, delta);
+        rig.root.visible = rig.opacity > 0.015 || rig === activeBook;
+        if (!rig.root.visible) {
+          rig.hit.visible = false;
+          rig.root.position.set(targetX, targetY, targetZ);
+          return;
+        }
+
         rig.root.position.x = damp(rig.root.position.x, targetX, speed, delta);
         rig.root.position.y = damp(rig.root.position.y, targetY, speed, delta);
         rig.root.position.z = damp(rig.root.position.z, targetZ, speed, delta);
@@ -6878,11 +7000,6 @@
         const nextScale = damp(rig.root.scale.x, targetScale, speed, delta);
         rig.root.scale.setScalar(nextScale);
 
-        const fadeProgress = clamp((distance - 2.55) / 0.7, 0, 1);
-        const targetOpacity = 1 - smoothstep(fadeProgress);
-        rig.opacity = reducedMotion
-          ? targetOpacity
-          : damp(rig.opacity, targetOpacity, 18, delta);
         rig.fadeMaterials.forEach((material) => {
           material.opacity = rig.opacity;
         });
@@ -6891,7 +7008,7 @@
         rig.hit.visible = rig.opacity > 0.12;
 
         const isHovered = hoveredIndex === index && mode === "hero";
-        const hoverPreview = isHovered && !reducedMotion;
+        const hoverPreview = isHovered && !reducedMotion && !isMobileDevice;
         const hoverAngle = hoverPreview ? -0.085 : 0;
         rig.frontPivot.rotation.y = damp(
           rig.frontPivot.rotation.y,
@@ -6899,23 +7016,25 @@
           reducedMotion ? 1000 : 13,
           delta
         );
-        rig.pagePivots.forEach((pagePivot) => {
-          pagePivot.rotation.y = damp(
-            pagePivot.rotation.y,
-            0,
-            reducedMotion ? 1000 : 13,
-            delta
-          );
-          pagePivot.rotation.z = damp(
-            pagePivot.rotation.z,
-            0,
-            reducedMotion ? 1000 : 13,
-            delta
-          );
-          updateFlexiblePage(pagePivot, 0, delta);
-        });
+        if (Math.abs(rig.frontPivot.rotation.y) > 0.0005 || mode !== "hero") {
+          rig.pagePivots.forEach((pagePivot) => {
+            pagePivot.rotation.y = damp(
+              pagePivot.rotation.y,
+              0,
+              reducedMotion ? 1000 : 13,
+              delta
+            );
+            pagePivot.rotation.z = damp(
+              pagePivot.rotation.z,
+              0,
+              reducedMotion ? 1000 : 13,
+              delta
+            );
+            updateFlexiblePage(pagePivot, 0, delta);
+          });
+        }
 
-        const idle = reducedMotion ? 0 : Math.sin(elapsed * 0.72 + index * 0.8) * 0.012 * focus;
+        const idle = (reducedMotion || isMobileDevice) ? 0 : Math.sin(elapsed * 0.72 + index * 0.8) * 0.012 * focus;
         rig.motion.position.y = damp(rig.motion.position.y, idle + (hoverPreview ? 0.035 : 0), 9, delta);
         rig.motion.rotation.x = damp(
           rig.motion.rotation.x,
@@ -6963,7 +7082,7 @@
     }
 
     function updateDust(elapsed) {
-      if (reducedMotion) return;
+      if (reducedMotion || isMobileDevice) return;
       const dust = scene.getObjectByName("paper-dust");
       if (dust) {
         dust.rotation.y = elapsed * 0.012;
@@ -6972,7 +7091,7 @@
     }
 
     function requestFrame() {
-      if (!rafId && !suspended) {
+      if (!rafId && !suspended && inViewport) {
         rafId = requestAnimationFrame(frame);
       }
     }
@@ -6990,6 +7109,7 @@
 
     function frame(time) {
       rafId = 0;
+      if (!inViewport || suspended) return;
       const delta = Math.min((time - lastTime) / 1000, 0.05);
       const elapsed = time / 1000;
       lastTime = time;
@@ -7016,12 +7136,36 @@
       renderer.render(scene, camera);
 
       const shelfMoving = Math.abs(position - targetPosition) > 0.0005 || wheelIdle > 0;
-      const shouldContinue = !reducedMotion
+      let mobileBooksSettling = false;
+      if (isMobileDevice && mode === "hero") {
+        for (let i = 0; i < bookRigs.length; i += 1) {
+          const r = bookRigs[i];
+          if (!r.root.visible) continue;
+          if (
+            Math.abs(r.opacity - (r.targetOpacity ?? r.opacity)) > 0.004
+            || Math.abs(r.frontPivot.rotation.y) > 0.002
+          ) {
+            mobileBooksSettling = true;
+            break;
+          }
+        }
+      }
+      const mobileDetailSettling = isMobileDevice && mode === "detail" && activeBook && (
+        pageDrag.active
+        || Math.abs(activeBook.frontPivot.rotation.y - (readingOpen ? (-Math.PI + 0.055) : 0)) > 0.002
+        || activeBook.pagePivots.some((p) => (
+          Math.abs(p.userData.flex?.curveVelocity || 0) > 0.002
+          || Math.abs(p.userData.flex?.twistVelocity || 0) > 0.002
+        ))
+      );
+      const shouldContinue = (!reducedMotion && !isMobileDevice)
         || mode === "opening"
         || mode === "closing"
         || shelfMoving
+        || mobileBooksSettling
+        || mobileDetailSettling
         || themeIsMoving;
-      if (shouldContinue && !suspended) requestFrame();
+      if (shouldContinue && !suspended && inViewport) requestFrame();
     }
 
     function resize() {
@@ -7029,7 +7173,7 @@
       viewHeight = window.innerHeight;
       configureResponsiveTargets();
       renderer.setSize(viewWidth, viewHeight, false);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, viewWidth < 820 ? 1.5 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.15 : 2));
       camera.aspect = viewWidth / viewHeight;
       camera.updateProjectionMatrix();
 
@@ -7167,6 +7311,10 @@
       canvas.removeEventListener("pointerup", onPagePointerEnd, true);
       canvas.removeEventListener("pointercancel", onPagePointerEnd, true);
       canvas.removeEventListener("lostpointercapture", onPagePointerEnd, true);
+      canvas.removeEventListener("touchstart", onHeroTouchStart);
+      canvas.removeEventListener("touchmove", onHeroTouchMove);
+      canvas.removeEventListener("touchend", onHeroTouchEnd);
+      canvas.removeEventListener("touchcancel", onHeroTouchEnd);
       window.removeEventListener("pointerup", onWindowPagePointerEnd);
       window.removeEventListener("pointercancel", onWindowPagePointerEnd);
       experience.removeEventListener("wheel", onWheel);
@@ -7216,6 +7364,15 @@
         }
       } else if (msg.type === "osmis-shelf:theme" && (msg.theme === "light" || msg.theme === "dark")) {
         applyOsmisSiteTheme(msg.theme);
+      } else if (msg.type === "osmis-shelf:visibility") {
+        inViewport = Boolean(msg.visible);
+        if (inViewport) {
+          lastTime = performance.now();
+          requestFrame();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       } else if (msg.type === "threeui:customization" && msg.payload && typeof msg.payload.cssText === "string") {
         let styleEl = document.getElementById("threeui-page-customization");
         if (!styleEl) {
@@ -7225,6 +7382,60 @@
         }
         styleEl.textContent = msg.payload.cssText;
       }
+    }
+
+    const touchSwipe = {
+      active: false,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      locked: null
+    };
+
+    function onHeroTouchStart(event) {
+      if (mode !== "hero" || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      touchSwipe.active = true;
+      touchSwipe.startX = touch.clientX;
+      touchSwipe.startY = touch.clientY;
+      touchSwipe.lastX = touch.clientX;
+      touchSwipe.locked = null;
+    }
+
+    function onHeroTouchMove(event) {
+      if (!touchSwipe.active || mode !== "hero" || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - touchSwipe.startX;
+      const dy = touch.clientY - touchSwipe.startY;
+      if (touchSwipe.locked === null) {
+        if (Math.hypot(dx, dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+          touchSwipe.locked = "horizontal";
+          touchSwipe.lastX = touch.clientX;
+        } else {
+          touchSwipe.locked = "vertical";
+          touchSwipe.active = false;
+          return;
+        }
+      }
+      if (touchSwipe.locked === "horizontal") {
+        if (event.cancelable) event.preventDefault();
+        const stepDx = touch.clientX - touchSwipe.lastX;
+        touchSwipe.lastX = touch.clientX;
+        targetPosition -= clamp(stepDx * 0.0055, -0.45, 0.45);
+        wheelIdle = 0.14;
+        requestFrame();
+      }
+    }
+
+    function onHeroTouchEnd() {
+      if (touchSwipe.locked === "horizontal") {
+        targetPosition = Math.round(targetPosition);
+        wheelIdle = 0;
+        requestFrame();
+      }
+      touchSwipe.active = false;
+      touchSwipe.locked = null;
     }
 
     async function initialize() {
@@ -7252,7 +7463,7 @@
       try {
         renderer = new THREE.WebGLRenderer({
           canvas,
-          antialias: true,
+          antialias: !isMobileDevice,
           alpha: true,
           powerPreference: "high-performance"
         });
@@ -7264,17 +7475,23 @@
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.94;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.enabled = !isMobileDevice;
+      if (!isMobileDevice) {
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
       renderer.setClearColor(0x000000, 0);
 
       scene = new THREE.Scene();
       scene.fog = null;
-      const pmremGenerator = new THREE.PMREMGenerator(renderer);
-      environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-      scene.environment = environmentTarget.texture;
-      scene.environmentIntensity = 0.72;
-      pmremGenerator.dispose();
+      if (!isMobileDevice) {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+        scene.environment = environmentTarget.texture;
+        scene.environmentIntensity = 0.72;
+        pmremGenerator.dispose();
+      } else {
+        scene.environment = null;
+      }
 
       camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
       shelfStage = new THREE.Group();
@@ -7297,10 +7514,14 @@
       controls.maxPolarAngle = Math.PI * 0.76;
       controls.target.copy(shelfCameraTarget);
       controls.addEventListener("change", requestFrame);
+      canvas.style.touchAction = "pan-y";
 
-      RectAreaLightUniformsLib.init();
+      if (!isMobileDevice) {
+        RectAreaLightUniformsLib.init();
+      }
       addRoom();
       addLights();
+      addDust();
       buildMarkers();
 
       bookRigs = BOOKS.map((book, index) => {
@@ -7313,11 +7534,16 @@
       selectedIndex = -1;
       updateSelection(initialIndex, false);
       alignShelfToSelection();
+      bookRigs.forEach((rig, index) => snapRigToShelfSlot(rig, index));
       resize();
 
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("pointerleave", onPointerLeave);
       canvas.addEventListener("click", onCanvasClick);
+      canvas.addEventListener("touchstart", onHeroTouchStart, { passive: true });
+      canvas.addEventListener("touchmove", onHeroTouchMove, { passive: false });
+      canvas.addEventListener("touchend", onHeroTouchEnd, { passive: true });
+      canvas.addEventListener("touchcancel", onHeroTouchEnd, { passive: true });
       canvas.addEventListener("pointerdown", onDetailBookPointerDown, { capture: true });
       canvas.addEventListener("pointermove", onDetailBookPointerMove, { capture: true });
       canvas.addEventListener("pointerup", onDetailBookPointerEnd, { capture: true });
