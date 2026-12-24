@@ -543,7 +543,7 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
       const strip = section.querySelector<HTMLElement>(".dsh-strip");
 
       if (plates) {
-        if (absN < 0.008) {
+        if (absN < 0.04) {
           plates.style.transform = "";
           plates.style.opacity = "";
         } else {
@@ -556,7 +556,7 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
         }
       }
       if (strip) {
-        if (absN < 0.008) {
+        if (absN < 0.04) {
           strip.style.transform = "";
           strip.style.opacity = "";
         } else {

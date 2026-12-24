@@ -396,8 +396,8 @@ export default function V5ScrollController() {
           id: V5_PAGES[activeIndexRef.current]?.id ?? "hero",
           num: V5_PAGES[activeIndexRef.current]?.num ?? "01",
           label: V5_PAGES[activeIndexRef.current]?.label ?? "OSMIS",
-          step: 0,
-          maxStep: 0,
+          step: window.__v5StepRegistry?.[V5_PAGES[activeIndexRef.current]?.id]?.getStep() ?? 0,
+          maxStep: window.__v5StepRegistry?.[V5_PAGES[activeIndexRef.current]?.id]?.getMaxStep() ?? 0,
           total: V5_TOTAL_PAGES,
           topPx: pageEls[activeIndexRef.current]?.getBoundingClientRect().top ?? 0,
           isMobile: true,
@@ -444,11 +444,87 @@ export default function V5ScrollController() {
         };
         window.addEventListener("resize", onResizeMobile, { passive: true });
 
+        // Mobile vertical swipe inside #divisions steps sideways through the 6 divisions before snapping away
+        let divTouchStartY: number | null = null;
+        let divTouchStartX: number | null = null;
+        let divTouchTarget: EventTarget | null = null;
+        let divSwipeHandled = false;
+        let divCooldownUntil = 0;
+
+        const isDivisionsCentered = () => {
+          const divPage = document.querySelector<HTMLElement>('[data-v5-page="divisions"]');
+          if (!divPage || !scroller) return false;
+          const r = divPage.getBoundingClientRect();
+          const sr = scroller.getBoundingClientRect();
+          return Math.abs(r.top - sr.top) < 28;
+        };
+
+        const onDivTouchStart = (e: TouchEvent) => {
+          if (e.touches.length !== 1 || !isDivisionsCentered()) {
+            divTouchStartY = null;
+            return;
+          }
+          const t = e.touches[0];
+          divTouchStartY = t.clientY;
+          divTouchStartX = t.clientX;
+          divTouchTarget = e.target;
+          divSwipeHandled = false;
+        };
+
+        const onDivTouchMove = (e: TouchEvent) => {
+          if (divTouchStartY === null || divTouchStartX === null || e.touches.length !== 1) return;
+          if (!isDivisionsCentered()) return;
+          const reg = window.__v5StepRegistry?.divisions;
+          if (!reg) return;
+
+          const t = e.touches[0];
+          const dy = t.clientY - divTouchStartY;
+          const dx = t.clientX - divTouchStartX;
+          // Ignore horizontal-dominant swipes (let carousel drag handle those)
+          if (Math.abs(dx) > Math.abs(dy) * 1.1) return;
+          if (Math.abs(dy) < 12) return;
+
+          // Respect inner scrollable lists (e.g. Program Kerja / Peraturan inside card)
+          const divPage = document.querySelector<HTMLElement>('[data-v5-page="divisions"]');
+          const scrollDeltaY = -dy;
+          if (canInnerElementScroll(divTouchTarget, scrollDeltaY, divPage)) return;
+
+          const curStep = reg.getStep();
+          const maxStep = reg.getMaxStep();
+          const dir: 1 | -1 = dy < 0 ? 1 : -1;
+          const canStep = (dir === 1 && curStep < maxStep) || (dir === -1 && curStep > 0);
+          if (!canStep) return;
+
+          e.preventDefault();
+          const now = performance.now();
+          if (!divSwipeHandled && Math.abs(dy) >= 34 && now >= divCooldownUntil) {
+            divSwipeHandled = true;
+            divCooldownUntil = now + 420;
+            reg.setStep(curStep + dir);
+          }
+        };
+
+        const onDivTouchEnd = () => {
+          divTouchStartY = null;
+          divTouchStartX = null;
+          divTouchTarget = null;
+          divSwipeHandled = false;
+        };
+
+        scroller?.addEventListener("touchstart", onDivTouchStart, { passive: true });
+        scroller?.addEventListener("touchmove", onDivTouchMove, { passive: false });
+        scroller?.addEventListener("touchend", onDivTouchEnd, { passive: true });
+        scroller?.addEventListener("touchcancel", onDivTouchEnd, { passive: true });
+
         cleanupBranch = () => {
           if (refreshTimer) clearTimeout(refreshTimer);
           if (initTimer) clearTimeout(initTimer);
           if (resizeTimer) clearTimeout(resizeTimer);
           scroller?.removeEventListener("scroll", onMobileScroll);
+          scroller?.removeEventListener("touchstart", onDivTouchStart);
+          scroller?.removeEventListener("touchmove", onDivTouchMove);
+          scroller?.removeEventListener("touchend", onDivTouchEnd);
+          scroller?.removeEventListener("touchcancel", onDivTouchEnd);
           io?.disconnect();
           window.removeEventListener("resize", onResizeMobile);
           if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -620,6 +696,20 @@ export default function V5ScrollController() {
           return;
         }
 
+        // Allow smooth vertical scrolling inside tall unclipped desktop pages (e.g. Gallery with 10 folders)
+        if (curPageEl) {
+          const rect = curPageEl.getBoundingClientRect();
+          const vh = window.innerHeight || 1;
+          if (rect.height > vh + 8) {
+            if (e.deltaY > 0 && rect.bottom > vh + 8) {
+              return;
+            }
+            if (e.deltaY < 0 && rect.top < -8) {
+              return;
+            }
+          }
+        }
+
         e.preventDefault();
         stepOrNavigate(e.deltaY > 0 ? 1 : -1);
       };
@@ -658,21 +748,33 @@ export default function V5ScrollController() {
         }, 140);
       };
 
-      // Keep activeIndexRef synced when user scrolls via scrollbar drag or native scroll
+      // Keep activeIndexRef synced when user scrolls through tall desktop pages or via scrollbar drag
       const onNativeScroll = () => {
         if (isTransitioningRef.current) return;
         const els = getPageElements();
         if (els.length === 0) return;
-        let closestIdx = activeIndexRef.current;
-        let closestDist = Infinity;
+        const probeY = (window.innerHeight || 1) * 0.35;
+        let activeIdx = activeIndexRef.current;
+        let found = false;
         for (let i = 0; i < els.length; i++) {
-          const d = Math.abs(els[i].getBoundingClientRect().top);
-          if (d < closestDist) {
-            closestDist = d;
-            closestIdx = i;
+          const r = els[i].getBoundingClientRect();
+          if (r.top <= probeY && r.bottom > probeY) {
+            activeIdx = i;
+            found = true;
+            break;
           }
         }
-        emitState(closestIdx, {
+        if (!found) {
+          let closestDist = Infinity;
+          for (let i = 0; i < els.length; i++) {
+            const d = Math.abs(els[i].getBoundingClientRect().top);
+            if (d < closestDist) {
+              closestDist = d;
+              activeIdx = i;
+            }
+          }
+        }
+        emitState(activeIdx, {
           isMobile: false,
           scroller: window.__lenis ? "window/Lenis" : "window",
           reducedMotion: mqReduced.matches,

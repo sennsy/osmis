@@ -28,6 +28,30 @@ const ACCENT_PALETTE = [
   '#2dd4bf', // 06 Sarana & Prasarana - Teal
 ];
 
+const DIVISION_ICON_BY_ID: Record<string, string> = {
+  '01': '/amn.png?v=2',
+  '02': '/ibadah.png?v=2',
+  '03': '/kebersihan-olahraga.png?v=2',
+  '04': '/kesehatan-dapur.png?v=2',
+  '05': '/bahasa.png?v=2',
+  '06': '/sarpras.png?v=2',
+};
+
+function resolveDivisionIcon(div: any): string {
+  const idStr = String(div?.id ?? '').padStart(2, '0');
+  const rawIcon = typeof div?.icon === 'string' ? div.icon.trim() : '';
+  if (rawIcon.startsWith('http://') || rawIcon.startsWith('https://') || rawIcon.startsWith('data:')) {
+    return rawIcon;
+  }
+  if (DIVISION_ICON_BY_ID[idStr]) {
+    return DIVISION_ICON_BY_ID[idStr];
+  }
+  if (rawIcon) {
+    return rawIcon.includes('?') ? rawIcon : `${rawIcon}?v=2`;
+  }
+  return '/logo_utama.png';
+}
+
 function formatKetuaTitle(name: string): string {
   return normalizeLeaderName(name.trim());
 }
@@ -57,7 +81,7 @@ export default function DivisionCards() {
         ? (t as any)[activeDivForMembers.nameKey]
         : activeDivForMembers.name;
     // TODO: Ganti fallback /logo_utama.png dengan foto asli pengurus 2026-2027
-    const qismLogo = (activeDivForMembers as any).icon || '/logo_utama.png';
+    const qismLogo = resolveDivisionIcon(activeDivForMembers);
     const mainLogo = '/logo_utama.png';
 
     const headsList: LanyardMember[] = (activeDivForMembers.heads || []).map((h: any, idx: number) => {
@@ -183,9 +207,7 @@ export default function DivisionCards() {
         title: shortHeadName,
         subtitle: language === 'ar' ? 'رئيس القسم' : language === 'en' ? 'HEAD' : 'KETUA',
         // TODO: Ganti fallback /logo_utama.png dengan foto asli pengurus 2026-2027
-        image:
-          div.icon ||
-          (primaryHead?.image ? getImageUrl(primaryHead.image) : '/logo_utama.png'),
+        image: resolveDivisionIcon(div),
         alt: `${divName} - ${allHeadsNames}`,
         label: divName,
         rating: idx + 1,
@@ -272,7 +294,7 @@ export default function DivisionCards() {
               <TeamLanyardRail
                 items={lanyardMembers}
                 mainLogo="/logo_utama.png"
-                qismLogo={(activeDivForMembers as any).icon}
+                qismLogo={resolveDivisionIcon(activeDivForMembers)}
                 eyebrow={`#${language === 'ar' ? toArabicNumerals(activeDivForMembers.id) : activeDivForMembers.id} • ${
                   language === 'ar' ? toArabicNumerals(lanyardMembers.length) : lanyardMembers.length
                 } ${t.members || 'Anggota'} OSMIS`}

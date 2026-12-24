@@ -18,7 +18,7 @@ export interface V5PageDef {
 export const V5_PAGES: V5PageDef[] = [
   { id: "hero", num: "01", label: "OSMIS" },
   { id: "introduction", num: "02", label: "VISI & MISI", staged: true },
-  { id: "history", num: "03", label: "PERJALANAN", navIndex: 0, staged: true },
+  { id: "history", num: "03", label: "PERJALANAN", navIndex: 0 },
   { id: "organization", num: "04", label: "PENGURUS", navIndex: 1 },
   { id: "divisions", num: "05", label: "DIVISI", navIndex: 2, staged: true },
   { id: "gallery", num: "06", label: "GALERI", navIndex: 3 },

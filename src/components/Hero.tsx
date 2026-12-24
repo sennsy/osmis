@@ -20,12 +20,12 @@ interface DivisionItem {
 }
 
 const HERO_DIVISIONS: DivisionItem[] = [
-  { id: 'keamanan', nameKey: 'divKeamanan', name: 'Keamanan', icon: '/amn.png' },
-  { id: 'ibadah', nameKey: 'divIbadah', name: 'Ibadah', icon: '/ibadah.png' },
-  { id: 'kebersihan_olahraga', nameKey: 'divKebersihan', name: 'Kebersihan dan Olahraga', icon: '/kebersihan-olahraga.png' },
-  { id: 'kesehatan_dapur', nameKey: 'divKesehatan', name: 'Kesehatan dan Dapur', icon: '/kesehatan-dapur.png' },
-  { id: 'bahasa', nameKey: 'divBahasa', name: 'Bahasa', icon: '/bahasa.png' },
-  { id: 'sarpras', nameKey: 'divSarpras', name: 'Sarana dan Prasarana', icon: '/sarpras.png' },
+  { id: 'keamanan', nameKey: 'divKeamanan', name: 'Keamanan', icon: '/amn.png?v=2' },
+  { id: 'ibadah', nameKey: 'divIbadah', name: 'Ibadah', icon: '/ibadah.png?v=2' },
+  { id: 'kebersihan_olahraga', nameKey: 'divKebersihan', name: 'Kebersihan dan Olahraga', icon: '/kebersihan-olahraga.png?v=2' },
+  { id: 'kesehatan_dapur', nameKey: 'divKesehatan', name: 'Kesehatan dan Dapur', icon: '/kesehatan-dapur.png?v=2' },
+  { id: 'bahasa', nameKey: 'divBahasa', name: 'Bahasa', icon: '/bahasa.png?v=2' },
+  { id: 'sarpras', nameKey: 'divSarpras', name: 'Sarana dan Prasarana', icon: '/sarpras.png?v=2' },
 ];
 
 export default function Hero() {

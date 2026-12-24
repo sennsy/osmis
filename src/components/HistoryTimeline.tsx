@@ -283,7 +283,7 @@ export default function HistoryTimeline() {
                   <div
                     data-board-photo=""
                     className={styles.photoRevealBox}
-                    style={{ background: 'rgba(22, 56, 40, 0.06)' }}
+                    style={{ background: 'transparent' }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -292,15 +292,12 @@ export default function HistoryTimeline() {
                       width={1280}
                       height={960}
                       draggable={false}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       style={{
                         width: '100%',
                         height: 'auto',
-                        maxHeight: 'clamp(140px, 28vh, 250px)',
-                        objectFit: 'contain',
                         display: 'block',
-                        margin: '0 auto',
                       }}
                     />
                   </div>
@@ -311,29 +308,6 @@ export default function HistoryTimeline() {
               )}
 
               <div className={styles.trayInfoCol}>
-                {!periodIs2627 && (
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignSelf: 'flex-start',
-                      padding: '4px 10px',
-                      borderRadius: '6px',
-                      background: 'rgba(140, 90, 24, 0.12)',
-                      border: '1px dashed rgba(140, 90, 24, 0.45)',
-                      color: '#8c5a18',
-                      fontSize: 'clamp(9.5px, 0.85vw, 11.5px)',
-                      fontWeight: 700,
-                      letterSpacing: '0.06em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {language === 'ar'
-                      ? 'أرشيف الصور قريباً'
-                      : language === 'en'
-                        ? 'Photo archive coming soon'
-                        : 'Arsip foto menyusul'}
-                  </div>
-                )}
 
                 {/* Header Susunan Struktur */}
                 <div

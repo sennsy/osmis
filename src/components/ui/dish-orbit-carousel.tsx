@@ -637,7 +637,26 @@ export function DishOrbitCarousel({
         <div className="dsh-plates" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)}>
           {dishes.map((d, i) => (
             <div key={i} ref={(el) => { orbits.current[i] = el }} className="dsh-orbit" aria-hidden={i !== index}>
-              <img src={d.image} alt={d.alt ?? d.title + " " + d.subtitle} width={245} height={245} loading="lazy" decoding="async" draggable={false} />
+              <img
+                src={d.image}
+                alt={d.alt ?? d.title + " " + d.subtitle}
+                width={245}
+                height={245}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                onError={(e) => {
+                  const img = e.currentTarget
+                  const fallbackStep = img.dataset.fb || "0"
+                  if (fallbackStep === "0" && img.src.includes("?")) {
+                    img.dataset.fb = "1"
+                    img.src = d.image.split("?")[0]
+                  } else if (fallbackStep !== "2") {
+                    img.dataset.fb = "2"
+                    img.src = "/logo_utama.png"
+                  }
+                }}
+              />
             </div>
           ))}
         </div>
@@ -737,7 +756,26 @@ export function DishOrbitCarousel({
               {dishes.map((d, i) => (
                 <div key={i} className="dsh-th">
                   <button type="button" className="dsh-btn" aria-current={i === index ? "true" : undefined} onClick={() => go(i)}>
-                    <img src={d.image} alt="" width={54} height={54} loading="lazy" decoding="async" draggable={false} />
+                    <img
+                      src={d.image}
+                      alt=""
+                      width={54}
+                      height={54}
+                      loading="eager"
+                      decoding="async"
+                      draggable={false}
+                      onError={(e) => {
+                        const img = e.currentTarget
+                        const fallbackStep = img.dataset.fb || "0"
+                        if (fallbackStep === "0" && img.src.includes("?")) {
+                          img.dataset.fb = "1"
+                          img.src = d.image.split("?")[0]
+                        } else if (fallbackStep !== "2") {
+                          img.dataset.fb = "2"
+                          img.src = "/logo_utama.png"
+                        }
+                      }}
+                    />
                     <span>{d.label ?? d.title + " " + d.subtitle}</span>
                   </button>
                 </div>
