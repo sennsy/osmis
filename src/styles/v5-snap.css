@@ -153,20 +153,40 @@ html.v5-active [data-v5-page="introduction"] .ps3-cta-btn {
 html.v5-active [data-v5-page="history"] > #history {
   width: 100%;
   height: 100%;
-  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 0.75rem !important;
+  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 calc(2.4rem + env(safe-area-inset-bottom)) !important;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   overflow: hidden;
+  box-sizing: border-box;
+}
+
+html.v5-active [data-v5-page="history"] [class*="outerWrap"] {
+  flex: 0 0 auto;
 }
 
 html.v5-active [data-v5-page="history"] [class*="header"] {
-  margin-bottom: clamp(0.45rem, 1.2vh, 1rem) !important;
+  margin-bottom: clamp(0.35rem, 1vh, 0.75rem) !important;
 }
 
 html.v5-active [data-v5-page="history"] [class*="header"] h2 {
   font-size: clamp(1.6rem, 3.2vw, 2.5rem) !important;
   margin-bottom: 0.15rem !important;
+}
+
+html.v5-active [data-v5-page="history"] [class*="desktopTimeline"] {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+}
+
+html.v5-active [data-v5-page="history"] [class*="shelfFrameWrap"] {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100% !important;
+  max-height: 100%;
+  overflow: hidden;
 }
 
 html.v5-active [data-v5-page="history"] [class*="matchboxStage"] {
@@ -539,20 +559,48 @@ html.v5m-active [data-v5-page="introduction"] .ps3-cta-btn {
 html.v5m-active [data-v5-page="history"] > #history {
   width: 100%;
   height: 100%;
-  padding: calc(var(--v5-nav-offset) + 0.35rem) 0 calc(1.75rem + env(safe-area-inset-bottom)) !important;
+  padding: calc(var(--v5-nav-offset) + 0.65rem) 0 calc(2.75rem + env(safe-area-inset-bottom)) !important;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start !important;
   overflow: hidden;
+  box-sizing: border-box;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="outerWrap"] {
+  flex: 0 0 auto;
 }
 
 html.v5m-active [data-v5-page="history"] [class*="header"] {
-  margin-bottom: 0.45rem !important;
+  margin-bottom: 0.25rem !important;
 }
 
 html.v5m-active [data-v5-page="history"] [class*="header"] h2 {
-  font-size: clamp(1.3rem, 5.2vw, 1.85rem) !important;
+  font-size: clamp(1.25rem, 5vw, 1.65rem) !important;
   margin-bottom: 0.15rem !important;
+  line-height: 1.1;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="header"] p {
+  font-size: 0.68rem !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="desktopTimeline"] {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  width: 100%;
+  display: flex !important;
+  flex-direction: column;
+}
+
+html.v5m-active [data-v5-page="history"] [class*="shelfFrameWrap"] {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
 }
 
 html.v5m-active [data-v5-page="history"] [class*="matchboxStage"] {

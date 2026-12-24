@@ -496,9 +496,9 @@
   }
 
   .shelfFrameWrap {
-    height: clamp(640px, 86svh, 760px);
+    height: clamp(440px, 68svh, 580px);
     border-radius: 0;
-    overflow: visible;
+    overflow: hidden;
   }
 }
 

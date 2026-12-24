@@ -1888,23 +1888,24 @@
 
     @media (max-width: 820px) {
       .browse-ui {
-        right: 14px !important;
-        bottom: 12px !important;
-        left: 14px !important;
-        gap: 10px !important;
+        right: 12px !important;
+        bottom: 10px !important;
+        left: 12px !important;
+        gap: 6px 10px !important;
         grid-template-columns: 1fr auto !important;
         align-items: center;
       }
       .browse-ui .selection {
         grid-template-columns: auto minmax(0, 1fr) !important;
-        gap: 8px !important;
+        gap: 6px !important;
         align-items: baseline;
       }
       .browse-ui .selection__title {
-        font-size: 1.45rem !important;
+        font-size: 1.25rem !important;
+        line-height: 1.05 !important;
       }
       .browse-ui .selection__note {
-        font-size: 0.72rem !important;
+        font-size: 0.7rem !important;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1914,46 +1915,55 @@
         justify-items: center;
       }
       .browse-ui .markers {
+        display: flex !important;
         justify-content: center;
         flex-wrap: nowrap;
+        min-height: 12px;
+        gap: 4px;
       }
       .detail-panel {
         top: auto !important;
-        right: 10px !important;
-        bottom: 10px !important;
-        left: 10px !important;
+        right: 8px !important;
+        bottom: 8px !important;
+        left: 8px !important;
         width: auto !important;
-        max-height: 46svh !important;
-        padding: 14px 16px 12px !important;
+        max-height: 44svh !important;
+        padding: 12px 14px 10px !important;
         border-radius: 16px !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
       .detail-panel .eyebrow {
-        font-size: 0.56rem !important;
+        font-size: 0.54rem !important;
         margin-bottom: 2px !important;
       }
       .detail-panel .detail-title {
-        font-size: clamp(1.3rem, 5.6vw, 1.65rem) !important;
+        font-size: clamp(1.2rem, 5.2vw, 1.5rem) !important;
       }
       .detail-panel .close-button {
-        top: 12px !important;
-        right: 12px !important;
-        width: 32px !important;
-        height: 32px !important;
+        top: 10px !important;
+        right: 10px !important;
+        width: 30px !important;
+        height: 30px !important;
       }
       .detail-panel .meta-list {
         display: none !important;
       }
       .detail-panel .detail-roster {
-        margin-top: 10px !important;
-        padding-top: 8px !important;
+        margin-top: 8px !important;
+        padding-top: 6px !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
         max-height: none !important;
-        gap: 6px !important;
+        overflow-y: auto !important;
+        gap: 5px !important;
       }
       .detail-panel .page-navigation {
-        margin-top: 8px !important;
-        padding-top: 8px !important;
+        margin-top: 6px !important;
+        padding-top: 6px !important;
+      }
+      .detail-panel .detail-controls {
+        margin-top: 6px !important;
       }
       .detail-panel .detail-buttons {
         width: 100%;
@@ -1963,12 +1973,13 @@
       }
       .detail-panel .reset-button {
         flex: 1 1 0;
-        min-height: 34px;
-        font-size: 0.7rem !important;
+        min-height: 32px;
+        padding: 6px 10px !important;
+        font-size: 0.68rem !important;
       }
       .detail-panel .page-button {
-        width: 34px !important;
-        height: 34px !important;
+        width: 32px !important;
+        height: 32px !important;
       }
     }
   </style>
@@ -4192,7 +4203,7 @@
         const canvas = document.createElement("canvas");
         const logicalWidth = 512;
         const logicalHeight = 768;
-        const pageScale = isMobileDevice ? 1.25 : 2;
+        const pageScale = isMobileDevice ? 1.5 : 2;
         // High resolution so interior text & photos stay crisp when opened without exceeding mobile VRAM.
         canvas.width = Math.round(logicalWidth * pageScale);
         canvas.height = Math.round(logicalHeight * pageScale);
@@ -4956,6 +4967,7 @@
       const headbandMaterial = createFadeMaterial(shared.headband);
       const interiorPageMaterials = [];
       const blankPageMaterial = createFadeMaterial(shared.pageSheet);
+      blankPageMaterial.color.setHex(0xffffff);
       blankPageMaterial.map = paperFaceTexture;
       blankPageMaterial.bumpMap = isMobileDevice ? null : paperFaceTexture;
       blankPageMaterial.bumpScale = 0.0012;
@@ -5482,6 +5494,7 @@
       const textures = makeInteriorPageTextures(rig.data);
       const mats = textures.map((texture) => {
         const material = createFadeMaterial(shared.pageSheet);
+        material.color.setHex(0xffffff);
         material.map = texture;
         material.bumpMap = isMobileDevice ? null : rig.paperFaceTexture;
         material.bumpScale = 0.0012;
@@ -5502,18 +5515,27 @@
 
     function configureResponsiveTargets() {
       const narrow = viewWidth < 820;
-      shelfCameraPosition.set(0, narrow ? 2.02 : 1.92, narrow ? 8.4 : 8.1);
-      shelfCameraTarget.set(0, narrow ? 1.56 : 1.55, 0);
-      // Keep the opened 3D book cleanly centered in the upper half above the mobile bottom sheet.
-      inspectPosition.set(narrow ? 0 : -2.25, narrow ? 2.05 : 1.56, narrow ? 0.1 : 0);
-      inspectCameraPosition.set(narrow ? 0 : -0.52, narrow ? 2.05 : 1.78, narrow ? 7.6 : 5.25);
-      inspectCameraTarget.set(narrow ? 0 : -2.25, narrow ? 1.38 : 1.56, narrow ? 0.1 : 0);
-
       if (narrow) {
+        // Lift the shelf into the upper ~65% so bottom browse controls sit on clean background.
+        shelfCameraPosition.set(0, 1.35, 7.6);
+        shelfCameraTarget.set(0, 0.85, 0);
+        // Frame the inspect book squarely in the upper ~54% band above the mobile detail sheet.
+        const detailCamZ = 4.9;
+        const detailWorldH = 2 * (detailCamZ - 0.1) * Math.tan(THREE.MathUtils.degToRad(16));
+        const detailTargetY = 1.56 - detailWorldH * 0.23;
+        inspectPosition.set(0, 1.56, 0.1);
+        inspectCameraPosition.set(0, detailTargetY + 0.08, detailCamZ);
+        inspectCameraTarget.set(0, detailTargetY, 0.1);
         detailViewOffsetX = 0;
         detailSafeWidth = viewWidth;
         return;
       }
+
+      shelfCameraPosition.set(0, 1.92, 8.1);
+      shelfCameraTarget.set(0, 1.55, 0);
+      inspectPosition.set(-2.25, 1.56, 0);
+      inspectCameraPosition.set(-0.52, 1.78, 5.25);
+      inspectCameraTarget.set(-2.25, 1.56, 0);
 
       const panelBounds = detailPanel.getBoundingClientRect();
       const panelLeft = panelBounds.left > 0 ? panelBounds.left : viewWidth * 0.64;
@@ -5526,10 +5548,17 @@
     }
 
     function getInspectScale() {
-      if (!activeBook || viewWidth < 820) return 0.64;
+      if (!activeBook) return 0.72;
       const distance = Math.abs(inspectCameraPosition.z - inspectPosition.z);
       const worldHeight = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
       const pixelsPerWorld = viewHeight / Math.max(worldHeight, 0.001);
+      if (viewWidth < 820) {
+        const openWidthPx = activeBook.base.width * 2.06 * pixelsPerWorld;
+        const heightPx = activeBook.base.height * 1.06 * pixelsPerWorld;
+        const scaleForWidth = (viewWidth * 0.88) / Math.max(openWidthPx, 1);
+        const scaleForHeight = (viewHeight * 0.44) / Math.max(heightPx, 1);
+        return clamp(Math.min(scaleForWidth, scaleForHeight), 0.54, 0.94);
+      }
       const estimatedBookWidth = activeBook.base.width * pixelsPerWorld * 1.16;
       const scaleForSafeWidth = (detailSafeWidth * 0.72) / Math.max(estimatedBookWidth, 1);
       return clamp(scaleForSafeWidth, 0.9, 1.32);
@@ -5628,18 +5657,22 @@
 
     function addLights() {
       if (isMobileDevice) {
-        roomLights.hemisphere = new THREE.HemisphereLight(0xfff8e8, 0x5b4030, 0.98);
+        roomLights.hemisphere = new THREE.HemisphereLight(0xffffff, 0xcabfaa, 1.5);
         scene.add(roomLights.hemisphere);
 
-        const key = new THREE.DirectionalLight(0xffe8c2, 1.48);
+        const ambient = new THREE.AmbientLight(0xfffdf8, 0.45);
+        ambient.name = "mobile-ambient";
+        scene.add(ambient);
+
+        const key = new THREE.DirectionalLight(0xfffbf2, 1.65);
         key.name = "shadow-key";
-        key.position.set(-4.2, 7.0, 5.6);
+        key.position.set(-1.6, 2.8, 7.5);
         scene.add(key);
         roomLights.key = key;
 
-        const fill = new THREE.DirectionalLight(0xd8e3e7, 0.56);
+        const fill = new THREE.DirectionalLight(0xf2f6fa, 0.95);
         fill.name = "cool-fill";
-        fill.position.set(5.2, 3.6, 4.4);
+        fill.position.set(4.2, 2.2, 5.8);
         scene.add(fill);
         roomLights.fill = fill;
         return;
@@ -5779,10 +5812,17 @@
       themeTargets.shelfDark.set(palette.shelfDark);
       themeTargets.shadow.set(palette.shelfDark);
       themeTargets.fog.set(palette.wall);
-      themeTargets.hemisphere.set(palette.paperPale);
-      themeTargets.hemisphereGround.set(palette.shelf);
-      themeTargets.key.set(palette.light);
-      themeTargets.fill.set(palette.fill);
+      if (isMobileDevice) {
+        themeTargets.hemisphere.set(0xfffdf8);
+        themeTargets.hemisphereGround.set(0xcabfaa);
+        themeTargets.key.set(0xfff8eb);
+        themeTargets.fill.set(0xeef4f8);
+      } else {
+        themeTargets.hemisphere.set(palette.paperPale);
+        themeTargets.hemisphereGround.set(palette.shelf);
+        themeTargets.key.set(palette.light);
+        themeTargets.fill.set(palette.fill);
+      }
       themeTargets.rim.set(book.foil);
 
       if (!themeInitialized || reducedMotion) {
@@ -7120,6 +7160,7 @@
       updateDust(elapsed);
       const themeIsMoving = updateTheme(delta);
 
+      let targetDetailX = inspectPosition.x;
       if (mode === "detail") {
         if (pageDrag.active) {
           pageDrag.progressVelocity = damp(
@@ -7129,8 +7170,18 @@
             delta
           );
         }
+        const openAmount = getDetailOpenAmount();
+        if (viewWidth < 820 && activeBook) {
+          targetDetailX = inspectPosition.x + activeBook.base.width * 0.5 * activeBook.root.scale.x * openAmount;
+          activeBook.root.position.x = damp(
+            activeBook.root.position.x,
+            targetDetailX,
+            reducedMotion ? 1000 : 10,
+            delta
+          );
+        }
         controls.update();
-        updatePaginatedBook(activeBook, delta, getDetailOpenAmount());
+        updatePaginatedBook(activeBook, delta, openAmount);
       }
 
       renderer.render(scene, camera);
@@ -7152,6 +7203,7 @@
       }
       const mobileDetailSettling = isMobileDevice && mode === "detail" && activeBook && (
         pageDrag.active
+        || Math.abs(activeBook.root.position.x - targetDetailX) > 0.002
         || Math.abs(activeBook.frontPivot.rotation.y - (readingOpen ? (-Math.PI + 0.055) : 0)) > 0.002
         || activeBook.pagePivots.some((p) => (
           Math.abs(p.userData.flex?.curveVelocity || 0) > 0.002
@@ -7184,8 +7236,12 @@
         applyDetailViewOffset();
         camera.lookAt(shelfCameraTarget);
       } else if (mode === "detail" && activeBook) {
+        const nextScale = getInspectScale();
+        activeBook.root.scale.setScalar(nextScale);
         activeBook.root.position.copy(inspectPosition);
-        activeBook.root.scale.setScalar(getInspectScale());
+        if (viewWidth < 820) {
+          activeBook.root.position.x += activeBook.base.width * 0.5 * nextScale * getDetailOpenAmount();
+        }
         transitionCameraTarget.copy(inspectCameraTarget);
         currentViewOffsetX = detailViewOffsetX;
         applyDetailViewOffset();
@@ -7474,7 +7530,7 @@
 
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.94;
+      renderer.toneMappingExposure = isMobileDevice ? 1.15 : 0.94;
       renderer.shadowMap.enabled = !isMobileDevice;
       if (!isMobileDevice) {
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -7483,15 +7539,11 @@
 
       scene = new THREE.Scene();
       scene.fog = null;
-      if (!isMobileDevice) {
-        const pmremGenerator = new THREE.PMREMGenerator(renderer);
-        environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-        scene.environment = environmentTarget.texture;
-        scene.environmentIntensity = 0.72;
-        pmremGenerator.dispose();
-      } else {
-        scene.environment = null;
-      }
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = environmentTarget.texture;
+      scene.environmentIntensity = isMobileDevice ? 0.65 : 0.72;
+      pmremGenerator.dispose();
 
       camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
       shelfStage = new THREE.Group();
