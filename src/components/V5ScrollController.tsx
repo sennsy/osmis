@@ -188,7 +188,7 @@ export default function V5ScrollController() {
     []
   );
 
-  // Measure fixed navbar height with ResizeObserver (guarded against oscillation)
+  // Measure fixed navbar bottom (including wrapped mobile pill row) with ResizeObserver
   useEffect(() => {
     if (!isHome || typeof window === "undefined") return;
 
@@ -198,8 +198,9 @@ export default function V5ScrollController() {
         const nav =
           document.querySelector<HTMLElement>("nav[class*='navbar']") ||
           document.querySelector<HTMLElement>("nav");
-        const h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 72;
-        const clamped = Math.max(48, Math.min(180, h));
+        const rect = nav?.getBoundingClientRect();
+        const h = rect ? Math.ceil(Math.max(rect.height, rect.bottom)) : 72;
+        const clamped = Math.max(48, Math.min(200, h));
         if (Math.abs(clamped - prevNavH) >= 2) {
           prevNavH = clamped;
           document.documentElement.style.setProperty("--v5-nav-offset", `${clamped}px`);
@@ -208,6 +209,11 @@ export default function V5ScrollController() {
     };
 
     updateNavOffset();
+    const t1 = setTimeout(updateNavOffset, 150);
+    const t2 = setTimeout(updateNavOffset, 500);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(updateNavOffset).catch(() => {});
+    }
     const nav =
       document.querySelector<HTMLElement>("nav[class*='navbar']") ||
       document.querySelector<HTMLElement>("nav");
@@ -220,6 +226,8 @@ export default function V5ScrollController() {
     }
     window.addEventListener("resize", updateNavOffset, { passive: true });
     return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
       ro?.disconnect();
       window.removeEventListener("resize", updateNavOffset);
     };
@@ -302,9 +310,28 @@ export default function V5ScrollController() {
 
         const syncFromMobileScroll = (force = false) => {
           if (!scroller || pageEls.length === 0) return;
-          const vh = scroller.clientHeight || window.innerHeight || 1;
-          const approxIdx = Math.round(scroller.scrollTop / vh);
-          const safeIdx = Math.max(0, Math.min(pageEls.length - 1, approxIdx));
+          const sRect = scroller.getBoundingClientRect();
+          const probeY = sRect.top + (scroller.clientHeight || window.innerHeight || 1) * 0.35;
+          let safeIdx = activeIndexRef.current;
+          let found = false;
+          for (let i = 0; i < pageEls.length; i++) {
+            const r = pageEls[i].getBoundingClientRect();
+            if (r.top <= probeY && r.bottom > probeY) {
+              safeIdx = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            let bestDist = Infinity;
+            for (let i = 0; i < pageEls.length; i++) {
+              const d = Math.abs(pageEls[i].getBoundingClientRect().top - sRect.top);
+              if (d < bestDist) {
+                bestDist = d;
+                safeIdx = i;
+              }
+            }
+          }
           emitState(safeIdx, {
             isMobile: true,
             scroller: scrollerLabel,
@@ -330,29 +357,10 @@ export default function V5ScrollController() {
         if (scroller && typeof IntersectionObserver !== "undefined") {
           try {
             io = new IntersectionObserver(
-              (entries) => {
-                let bestEntry: IntersectionObserverEntry | null = null;
-                for (const entry of entries) {
-                  if (
-                    entry.isIntersecting &&
-                    (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)
-                  ) {
-                    bestEntry = entry;
-                  }
-                }
-                if (bestEntry) {
-                  const idx = pageEls.indexOf(bestEntry.target as HTMLElement);
-                  if (idx >= 0 && idx !== activeIndexRef.current) {
-                    emitState(idx, {
-                      isMobile: true,
-                      scroller: scrollerLabel,
-                      reducedMotion: mqReduced.matches,
-                      motionOverride,
-                    });
-                  }
-                }
+              () => {
+                syncFromMobileScroll(false);
               },
-              { root: scroller, threshold: [0.6, 0.85] }
+              { root: scroller, threshold: [0.15, 0.45, 0.75] }
             );
             pageEls.forEach((el) => io?.observe(el));
           } catch {}

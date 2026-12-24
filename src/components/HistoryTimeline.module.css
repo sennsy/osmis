@@ -106,22 +106,9 @@
   break-inside: avoid;
 }
 
-@container (min-width: 240px) {
-  .trayBodyWithPhoto {
-    display: grid;
-    grid-template-columns: minmax(88px, 38%) minmax(0, 1fr);
-    gap: clamp(8px, 2.2cqw, 16px);
-    align-items: start;
-  }
-
-  .trayBodyWithPhoto .trayPhotoCol {
-    position: sticky;
-    top: 0;
-  }
-}
-
 @container (min-width: 440px) {
-  .trayBodyNoPhoto .trayStructureList {
+  .trayBodyNoPhoto .trayStructureList,
+  .trayBodyWithPhoto .trayStructureList {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;

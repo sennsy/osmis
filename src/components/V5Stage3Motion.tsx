@@ -223,36 +223,23 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
       const thumbs = section.querySelectorAll<HTMLElement>(".dsh-strip .dsh-th");
 
       if (isMobile) {
-        // Mobile: 4 elements max (strip animated as a single wrapper, not individual thumbs)
+        // Mobile: .dsh-plates and .dsh-strip are scrubbed sideways directly by #v5m-scroller scroll listener
         if (!entering) return;
-        if (plates) {
-          animateWithWillChange(
-            plates,
-            { y: -26 * BRUTAL_MOBILE, scale: 0.92, opacity: 0.35 },
-            { y: 0, scale: 1, opacity: 1, duration: 1.05, ease: "expo.out" }
-          );
-        }
         if (head) {
           animateWithWillChange(
             head,
-            { y: 20 * BRUTAL_MOBILE, opacity: 0.28 },
-            { y: 0, opacity: 1, duration: 0.98, delay: 0.05, ease: "power3.out" }
+            { y: 18 * BRUTAL_MOBILE, opacity: 0.3 },
+            { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }
           );
         }
         if (card) {
           animateWithWillChange(
             card,
-            { y: 34 * BRUTAL_MOBILE, opacity: 0.32 },
-            { y: 0, opacity: 1, duration: 1.08, delay: 0.1, ease: "expo.out" }
+            { y: 28 * BRUTAL_MOBILE, opacity: 0.35 },
+            { y: 0, opacity: 1, duration: 1.0, delay: 0.06, ease: "expo.out" }
           );
         }
-        if (strip) {
-          animateWithWillChange(
-            strip,
-            { y: 24 * BRUTAL_MOBILE, opacity: 0.28 },
-            { y: 0, opacity: 1, duration: 1.0, delay: 0.16, ease: "power3.out" }
-          );
-        }
+        prevDivStepRef.current = window.__v5StepRegistry?.divisions?.getStep() ?? 0;
         return;
       }
 
@@ -298,11 +285,31 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
           );
         }
         prevDivStepRef.current = window.__v5StepRegistry?.divisions?.getStep() ?? 0;
+      } else {
+        // Desktop departure: swing main division logo & strip logos away to the sides
+        if (plates) {
+          animateWithWillChange(
+            plates,
+            { x: 0, rotate: 0, opacity: 1 },
+            { x: -220 * BRUTAL, rotate: -18 * BRUTAL, opacity: 0.15, duration: 0.72, ease: "power2.in" }
+          );
+        }
+        if (thumbs.length > 0) {
+          animateWithWillChange(
+            thumbs,
+            { x: 0, opacity: 1 },
+            {
+              x: (i: number) => (i - (thumbs.length - 1) / 2) * 56 * BRUTAL,
+              opacity: 0.2,
+              duration: 0.65,
+              ease: "power2.in",
+            }
+          );
+        }
       }
     };
 
     const playDivisionStepPulse = (nextStep: number, isMobile: boolean) => {
-      if (isMobile) return;
       if (prevDivStepRef.current === -1 || prevDivStepRef.current === nextStep) {
         prevDivStepRef.current = nextStep;
         return;
@@ -311,10 +318,11 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
 
       const card = document.querySelector<HTMLElement>("#divisions .dsh-card");
       if (card) {
+        const amp = isMobile ? BRUTAL_MOBILE : BRUTAL;
         animateWithWillChange(
           card,
-          { y: 20 * BRUTAL, scale: 0.98 },
-          { y: 0, scale: 1, duration: 0.72, ease: "power3.out" },
+          { y: 18 * amp, scale: 0.985 },
+          { y: 0, scale: 1, duration: 0.62, ease: "power3.out" },
           "transform"
         );
       }
@@ -515,17 +523,90 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
       }
     }, 250);
 
+    // Mobile scroll-linked side-exit for #divisions logo & bottom division thumbnails strip
+    let scrollRaf = 0;
+    let boundScroller: HTMLElement | null = null;
+    const applyMobileDivisionScroll = () => {
+      scrollRaf = 0;
+      const reduced = mqReduced.matches && !motionOverride;
+      if (reduced || !mqMobile.matches) return;
+      const section = document.getElementById("divisions");
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      // Only compute when #divisions is near viewport
+      if (rect.bottom < -vh * 0.25 || rect.top > vh * 1.25) return;
+
+      const norm = Math.max(-1, Math.min(1, -rect.top / vh));
+      const absN = Math.abs(norm);
+      const plates = section.querySelector<HTMLElement>(".dsh-plates");
+      const strip = section.querySelector<HTMLElement>(".dsh-strip");
+
+      if (plates) {
+        if (absN < 0.008) {
+          plates.style.transform = "";
+          plates.style.opacity = "";
+        } else {
+          const x = (norm * -260).toFixed(1);
+          const rot = (norm * -32).toFixed(1);
+          const sc = (1 - absN * 0.14).toFixed(3);
+          const op = Math.max(0.18, 1 - absN * 0.72).toFixed(3);
+          plates.style.transform = `translate3d(${x}px, 0px, 0px) rotate(${rot}deg) scale(${sc})`;
+          plates.style.opacity = op;
+        }
+      }
+      if (strip) {
+        if (absN < 0.008) {
+          strip.style.transform = "";
+          strip.style.opacity = "";
+        } else {
+          const sx = (norm * 180).toFixed(1);
+          const sop = Math.max(0.22, 1 - absN * 0.65).toFixed(3);
+          strip.style.transform = `translate3d(${sx}px, 0px, 0px)`;
+          strip.style.opacity = sop;
+        }
+      }
+    };
+
+    const onMobileScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(applyMobileDivisionScroll);
+    };
+
+    const bindMobileDivisionScroll = () => {
+      if (boundScroller) {
+        boundScroller.removeEventListener("scroll", onMobileScroll);
+        boundScroller = null;
+      }
+      const reduced = mqReduced.matches && !motionOverride;
+      if (reduced || !mqMobile.matches) return;
+      const scroller = document.getElementById("v5m-scroller");
+      if (scroller) {
+        boundScroller = scroller;
+        scroller.addEventListener("scroll", onMobileScroll, { passive: true });
+        applyMobileDivisionScroll();
+      }
+    };
+
+    const onModeChange = () => {
+      safeSetup();
+      bindMobileDivisionScroll();
+    };
+
+    bindMobileDivisionScroll();
     window.addEventListener("v5:pagechange", safePageChange);
     window.addEventListener("v5:stepchange", safeStepChange);
-    addV5MediaListener(mqMobile, safeSetup);
-    addV5MediaListener(mqReduced, safeSetup);
+    addV5MediaListener(mqMobile, onModeChange);
+    addV5MediaListener(mqReduced, onModeChange);
 
     return () => {
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      if (boundScroller) boundScroller.removeEventListener("scroll", onMobileScroll);
       window.clearInterval(pollTimer);
       window.removeEventListener("v5:pagechange", safePageChange);
       window.removeEventListener("v5:stepchange", safeStepChange);
-      removeV5MediaListener(mqMobile, safeSetup);
-      removeV5MediaListener(mqReduced, safeSetup);
+      removeV5MediaListener(mqMobile, onModeChange);
+      removeV5MediaListener(mqReduced, onModeChange);
       resetAllAnimated();
     };
   }, [isHome]);

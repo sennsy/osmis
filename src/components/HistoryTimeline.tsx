@@ -277,12 +277,13 @@ export default function HistoryTimeline() {
         content: (
           <div className={styles.trayContainer}>
             <div className={`${styles.trayBody} ${periodIs2627 ? styles.trayBodyWithPhoto : styles.trayBodyNoPhoto}`}>
-              {/* Khusus 2026-2027: foto pengurus utuh (tanpa crop) di kolom kiri agar struktur langsung terlihat */}
+              {/* Khusus 2026-2027: foto pengurus utuh (tanpa crop) di atas agar struktur tampil penuh & jelas */}
               {periodIs2627 && (
                 <div className={styles.trayPhotoCol}>
                   <div
                     data-board-photo=""
                     className={styles.photoRevealBox}
+                    style={{ background: 'rgba(22, 56, 40, 0.06)' }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -296,8 +297,10 @@ export default function HistoryTimeline() {
                       style={{
                         width: '100%',
                         height: 'auto',
-                        objectFit: 'cover',
+                        maxHeight: 'clamp(140px, 28vh, 250px)',
+                        objectFit: 'contain',
                         display: 'block',
+                        margin: '0 auto',
                       }}
                     />
                   </div>

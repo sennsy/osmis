@@ -179,6 +179,11 @@
   max-width: 560px;
   margin: 0 auto;
   position: relative;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
 }
 
 .archRule {

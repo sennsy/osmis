@@ -60,11 +60,17 @@ html.v5m-active [data-v5-page="hero"],
 html.v5-active [data-v5-page="hero"] img,
 html.v5m-active [data-v5-page="hero"] img,
 html.v5-active [data-v5-page="hero"] canvas,
-html.v5m-active [data-v5-page="hero"] canvas {
+html.v5m-active [data-v5-page="hero"] canvas,
+html.v5-active [data-v5-page="hero"] [class*="halftoneContainer"],
+html.v5m-active [data-v5-page="hero"] [class*="halftoneContainer"],
+html.v5-active [data-v5-page="hero"] .hwf-root,
+html.v5m-active [data-v5-page="hero"] .hwf-root {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
 }
 
 html.v5-active [data-v5-page="introduction"] > #introduction {
@@ -420,10 +426,18 @@ html.v5m-active [data-v5-page="hero"] [class*="scrollBtn"] {
 }
 
 /* Mobile Visi & Misi */
+html.v5m-active [data-v5-page="introduction"] {
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 html.v5m-active [data-v5-page="introduction"] > #introduction {
   width: 100%;
-  height: 100%;
-  padding: calc(var(--v5-nav-offset) + 0.25rem) 0 calc(0.5rem + env(safe-area-inset-bottom));
+  min-height: 100svh;
+  height: auto;
+  padding: calc(var(--v5-nav-offset) + 0.5rem) 0 calc(1rem + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -431,9 +445,8 @@ html.v5m-active [data-v5-page="introduction"] > #introduction {
 
 html.v5m-active [data-v5-page="introduction"] .ps3-root {
   width: 100%;
-  max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: auto;
+  max-height: none;
+  overflow: visible;
   padding: 0.5rem 0.6rem 0.65rem !important;
 }
 
@@ -515,27 +528,35 @@ html.v5m-active [data-v5-page="history"] [class*="matchboxStage"] {
   height: clamp(320px, calc(100svh - var(--v5-nav-offset) - 102px - env(safe-area-inset-bottom)), 520px) !important;
 }
 
-/* Mobile Organization */
+/* Mobile Organization — natural height inside snap scroller so heading & portrait never crop */
+html.v5m-active [data-v5-page="organization"] {
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 html.v5m-active [data-v5-page="organization"] > #organization {
   width: 100%;
-  height: 100%;
-  padding: calc(var(--v5-nav-offset) + 0.3rem) 0 calc(0.6rem + env(safe-area-inset-bottom)) !important;
+  min-height: 100svh;
+  height: auto;
+  padding: calc(var(--v5-nav-offset) + 0.85rem) 0 calc(2.75rem + env(safe-area-inset-bottom)) !important;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  justify-content: flex-start;
+  overflow: visible;
 }
 
 html.v5m-active [data-v5-page="organization"] [class*="container"] {
   width: 100%;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: auto;
-  padding: 0 0.75rem 0.75rem !important;
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+  padding: 0 0.75rem 1rem !important;
 }
 
 html.v5m-active [data-v5-page="organization"] [class*="header"] {
-  margin-bottom: 0.75rem !important;
+  margin-bottom: 0.85rem !important;
 }
 
 html.v5m-active [data-v5-page="organization"] [class*="headerTop"] {
@@ -560,29 +581,37 @@ html.v5m-active [data-v5-page="organization"] [class*="header"] p {
 /* Mobile Divisions */
 html.v5m-active [data-v5-page="divisions"] .dsh-canvas {
   padding-top: calc(var(--v5-nav-offset) + 4px) !important;
-  padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
 }
 
-/* Mobile Gallery (2-col grid, inner scroll zone so all 9 folders are reachable) */
+/* Mobile Gallery — natural height inside snap scroller so zero folders/faces are cropped */
+html.v5m-active [data-v5-page="gallery"] {
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 html.v5m-active [data-v5-page="gallery"] > #gallery {
   width: 100%;
-  height: 100%;
-  padding: calc(var(--v5-nav-offset) + 0.3rem) 0 calc(1.75rem + env(safe-area-inset-bottom)) !important;
+  min-height: 100svh;
+  height: auto;
+  padding: calc(var(--v5-nav-offset) + 0.85rem) 0 calc(3.25rem + env(safe-area-inset-bottom)) !important;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
 }
 
 html.v5m-active [data-v5-page="gallery"] [class*="container"] {
   width: 100%;
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  min-height: auto;
   display: flex;
   flex-direction: column;
 }
 
 html.v5m-active [data-v5-page="gallery"] [class*="header"] {
-  margin-bottom: 0.5rem !important;
+  margin-bottom: 0.65rem !important;
   flex-shrink: 0;
 }
 
@@ -596,46 +625,53 @@ html.v5m-active [data-v5-page="gallery"] [class*="helperHint"] {
 }
 
 html.v5m-active [data-v5-page="gallery"] [class*="foldersGrid"] {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: auto;
-  padding: 0.5rem 0.15rem 0.75rem !important;
-  gap: 1.15rem 0.6rem !important;
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+  padding: 0.6rem 0.15rem 1rem !important;
+  gap: 1.35rem 0.65rem !important;
 }
 
 html.v5m-active [data-v5-page="gallery"] [class*="loadMoreContainer"] {
-  margin-top: 0.5rem !important;
+  margin-top: 1.15rem !important;
+  margin-bottom: 0.5rem !important;
   flex-shrink: 0;
 }
 
 html.v5m-active [data-v5-page="gallery"] [class*="loadMoreBtn"] {
-  min-height: 40px !important;
-  padding: 0.55rem 1rem !important;
-  font-size: 0.72rem !important;
+  min-height: 44px !important;
+  padding: 0.65rem 1.15rem !important;
+  font-size: 0.74rem !important;
 }
 
-/* Mobile Features */
+/* Mobile Features — natural height + slightly compact grid so tile 05 never clips */
+html.v5m-active [data-v5-page="features"] {
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 html.v5m-active [data-v5-page="features"] > #features {
   width: 100%;
-  height: 100%;
-  padding: calc(var(--v5-nav-offset) + 0.3rem) 0 calc(0.65rem + env(safe-area-inset-bottom)) !important;
+  min-height: 100svh;
+  height: auto;
+  padding: calc(var(--v5-nav-offset) + 0.75rem) 0 calc(2.25rem + env(safe-area-inset-bottom)) !important;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  justify-content: flex-start;
+  overflow: visible;
 }
 
 html.v5m-active [data-v5-page="features"] [class*="featuresContainer"] {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: auto;
-  padding: 0 0.65rem 0.6rem !important;
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+  padding: 0 0.75rem 0.75rem !important;
 }
 
 html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] {
-  margin-bottom: 0.65rem !important;
+  margin-bottom: 0.85rem !important;
 }
 
 html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] h2 {
@@ -644,6 +680,11 @@ html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] h2 {
 
 html.v5m-active [data-v5-page="features"] [class*="featuresHeader"] p {
   font-size: 0.68rem !important;
+}
+
+html.v5m-active [data-v5-page="features"] [class*="featuresGridWrapper"] {
+  max-width: min(100%, 356px) !important;
+  margin: 0 auto !important;
 }
 
 /* Mobile Footer */

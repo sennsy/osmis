@@ -228,6 +228,23 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
             { y: 0, opacity: 1, duration: 1.0, delay: 0.22, ease: "power3.out" }
           );
         }
+      } else if (iconEls.length > 0) {
+        // Restore division logos scattering outward to the sides when leaving hero
+        const outX = [-300, -195, -85, 85, 195, 300];
+        const outY = [-140, 110, -120, 120, -110, 140];
+        const outRot = [-22, 18, -15, 15, -18, 22];
+        animateWithWillChange(
+          iconEls,
+          { x: 0, y: 0, rotate: 0, opacity: 1 },
+          {
+            x: (i: number) => (outX[i] ?? 0) * BRUTAL,
+            y: (i: number) => (outY[i] ?? 0) * BRUTAL,
+            rotate: (i: number) => (outRot[i] ?? 0) * BRUTAL,
+            opacity: 0.14,
+            duration: 0.65,
+            ease: "power2.in",
+          }
+        );
       }
     };
 
@@ -655,17 +672,79 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
       }
     }, 250);
 
+    // Mobile scroll-linked scatter outward to the sides for the 6 hero division icons
+    let heroScrollRaf = 0;
+    let heroBoundScroller: HTMLElement | null = null;
+    const applyMobileHeroIconScatter = () => {
+      heroScrollRaf = 0;
+      const reduced = mqReduced.matches && !motionOverride;
+      if (reduced || !mqMobile.matches) return;
+      const heroEl = document.getElementById("hero");
+      if (!heroEl) return;
+      const rect = heroEl.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      if (rect.bottom < -vh * 0.2 || rect.top > vh) return;
+
+      const progress = Math.max(0, Math.min(1, -rect.top / vh));
+      const icons = heroEl.querySelectorAll<HTMLElement>("[data-hero-icon]");
+      const mobileX = [-145, -92, -38, 38, 92, 145];
+      const mobileY = [-44, 34, -38, 38, -34, 44];
+      const mobileRot = [-22, 16, -14, 14, -16, 22];
+
+      icons.forEach((iconEl, idx) => {
+        if (progress < 0.008) {
+          iconEl.style.transform = "";
+          iconEl.style.opacity = "";
+        } else {
+          const x = ((mobileX[idx] ?? 0) * progress).toFixed(1);
+          const y = ((mobileY[idx] ?? 0) * progress).toFixed(1);
+          const rot = ((mobileRot[idx] ?? 0) * progress).toFixed(1);
+          const op = Math.max(0.15, 1 - progress * 0.8).toFixed(3);
+          iconEl.style.transform = `translate3d(${x}px, ${y}px, 0px) rotate(${rot}deg)`;
+          iconEl.style.opacity = op;
+        }
+      });
+    };
+
+    const onMobileHeroScroll = () => {
+      if (heroScrollRaf) return;
+      heroScrollRaf = window.requestAnimationFrame(applyMobileHeroIconScatter);
+    };
+
+    const bindMobileHeroScroll = () => {
+      if (heroBoundScroller) {
+        heroBoundScroller.removeEventListener("scroll", onMobileHeroScroll);
+        heroBoundScroller = null;
+      }
+      const reduced = mqReduced.matches && !motionOverride;
+      if (reduced || !mqMobile.matches) return;
+      const scroller = document.getElementById("v5m-scroller");
+      if (scroller) {
+        heroBoundScroller = scroller;
+        scroller.addEventListener("scroll", onMobileHeroScroll, { passive: true });
+        applyMobileHeroIconScatter();
+      }
+    };
+
+    const onModeChange = () => {
+      safeSetup();
+      bindMobileHeroScroll();
+    };
+
+    bindMobileHeroScroll();
     window.addEventListener("v5:pagechange", safePageChange);
     window.addEventListener("v5:stepchange", safeStepChange);
-    addV5MediaListener(mqMobile, safeSetup);
-    addV5MediaListener(mqReduced, safeSetup);
+    addV5MediaListener(mqMobile, onModeChange);
+    addV5MediaListener(mqReduced, onModeChange);
 
     return () => {
+      if (heroScrollRaf) window.cancelAnimationFrame(heroScrollRaf);
+      if (heroBoundScroller) heroBoundScroller.removeEventListener("scroll", onMobileHeroScroll);
       window.clearInterval(pollTimer);
       window.removeEventListener("v5:pagechange", safePageChange);
       window.removeEventListener("v5:stepchange", safeStepChange);
-      removeV5MediaListener(mqMobile, safeSetup);
-      removeV5MediaListener(mqReduced, safeSetup);
+      removeV5MediaListener(mqMobile, onModeChange);
+      removeV5MediaListener(mqReduced, onModeChange);
       resetAllAnimated();
     };
   }, [isHome]);
