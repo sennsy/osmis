@@ -12,6 +12,7 @@ import {
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
+import { playCharacterV1Reveal, resetCharacterV1Reveal } from "../lib/skiperScroll";
 
 interface V5Stage4MotionProps {
   isHome: boolean;
@@ -62,6 +63,7 @@ export default function V5Stage4Motion({ isHome }: V5Stage4MotionProps) {
       selectors.forEach((sel) => {
         document.querySelectorAll(sel).forEach((el) => clearProps(el));
       });
+      resetCharacterV1Reveal(document.querySelector<HTMLElement>("#features [class*='featuresHeader'] h2"));
     };
 
     const animateWithWillChange = (
@@ -120,11 +122,7 @@ export default function V5Stage4Motion({ isHome }: V5Stage4MotionProps) {
         // Mobile: 2 elements max (header, grid wrapper as a single unit)
         if (!entering) return;
         if (header) {
-          animateWithWillChange(
-            header,
-            { y: 24 * BRUTAL_MOBILE, opacity: 0.25 },
-            { y: 0, opacity: 1, duration: 0.96, ease: "power3.out" }
-          );
+          playCharacterV1Reveal(h2, { isMobile: true, duration: 0.9 });
         }
         if (gridWrap) {
           animateWithWillChange(
@@ -138,11 +136,7 @@ export default function V5Stage4Motion({ isHome }: V5Stage4MotionProps) {
 
       if (entering) {
         if (h2) {
-          animateWithWillChange(
-            h2,
-            { x: -108 * BRUTAL, opacity: 0.18 },
-            { x: 0, opacity: 1, duration: 1.06, ease: "expo.out" }
-          );
+          playCharacterV1Reveal(h2, { isMobile: false, duration: 1.05 });
         }
         if (subtitle) {
           animateWithWillChange(

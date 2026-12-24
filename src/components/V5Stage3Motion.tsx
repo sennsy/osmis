@@ -12,6 +12,7 @@ import {
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
+import { playCharacterV1Reveal, resetCharacterV1Reveal } from "../lib/skiperScroll";
 
 interface V5Stage3MotionProps {
   isHome: boolean;
@@ -75,6 +76,8 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
       selectors.forEach((sel) => {
         document.querySelectorAll(sel).forEach((el) => clearProps(el));
       });
+      resetCharacterV1Reveal(document.querySelector<HTMLElement>("#organization [class*='header'] h2"));
+      resetCharacterV1Reveal(document.querySelector<HTMLElement>("#gallery [class*='header'] h2"));
     };
 
     const animateWithWillChange = (
@@ -147,11 +150,7 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
           );
         }
         if (header) {
-          animateWithWillChange(
-            header,
-            { y: 26 * BRUTAL_MOBILE, opacity: 0.28 },
-            { y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }
-          );
+          playCharacterV1Reveal(header.querySelector<HTMLElement>("h2"), { isMobile: true, duration: 0.9 });
         }
         if (showcase) {
           animateWithWillChange(
@@ -180,11 +179,7 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
           );
         }
         if (h2) {
-          animateWithWillChange(
-            h2,
-            { x: 110 * BRUTAL, opacity: 0.18 },
-            { x: 0, opacity: 1, duration: 1.15, ease: "expo.out" }
-          );
+          playCharacterV1Reveal(h2, { isMobile: false, duration: 1.05 });
         }
         if (h3) {
           animateWithWillChange(
@@ -266,20 +261,23 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
           );
         }
         if (thumbs.length > 0) {
+          // Skiper31 CharacterV2 V-arc convergence on Divisions' existing 6-logo strip
+          const centerIdx = (thumbs.length - 1) / 2;
           animateWithWillChange(
             thumbs,
             {
-              y: 64 * BRUTAL,
-              rotate: (i: number) => (i % 2 === 0 ? -8 : 8) * BRUTAL,
-              opacity: 0.15,
+              x: (i: number) => (i - centerIdx) * 50,
+              y: (i: number) => Math.abs(i - centerIdx) * 50 * 0.72,
+              scale: 0.75,
+              opacity: 0.18,
             },
             {
+              x: 0,
               y: 0,
-              rotate: 0,
+              scale: 1,
               opacity: 1,
-              duration: 1.05,
-              stagger: 0.06,
-              delay: 0.14,
+              duration: 1.08,
+              delay: 0.12,
               ease: "expo.out",
             }
           );
@@ -344,11 +342,7 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
         // Mobile: 3 elements max (header, grid container, CTA button) — zero per-card lag on Realme 5i
         if (!entering) return;
         if (header) {
-          animateWithWillChange(
-            header,
-            { y: -22 * BRUTAL_MOBILE, opacity: 0.25 },
-            { y: 0, opacity: 1, duration: 0.95, ease: "power3.out" }
-          );
+          playCharacterV1Reveal(header.querySelector<HTMLElement>("h2"), { isMobile: true, duration: 0.9 });
         }
         if (grid) {
           animateWithWillChange(
@@ -369,11 +363,7 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
 
       if (entering) {
         if (h2) {
-          animateWithWillChange(
-            h2,
-            { y: -64 * BRUTAL, opacity: 0.18 },
-            { y: 0, opacity: 1, duration: 1.05, ease: "expo.out" }
-          );
+          playCharacterV1Reveal(h2, { isMobile: false, duration: 1.05 });
         }
         if (subtitle) {
           animateWithWillChange(

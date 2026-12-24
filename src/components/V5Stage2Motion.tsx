@@ -12,6 +12,7 @@ import {
   hasMotionOverride,
   type V5PageChangeDetail,
 } from "../lib/v5-config";
+import { playCharacterV1Reveal, resetCharacterV1Reveal } from "../lib/skiperScroll";
 
 interface V5Stage2MotionProps {
   isHome: boolean;
@@ -81,6 +82,7 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
           clearStageProps(el, keepOpacity);
         });
       });
+      resetCharacterV1Reveal(document.querySelector<HTMLElement>("#history [class*='header'] h2"));
     };
 
     // Guard dynamic `will-change` only during active tweens (lightweight for Realme 5i)
@@ -198,25 +200,26 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
           );
         }
         if (iconEls.length > 0) {
-          const fanX = [-180, -110, -45, 45, 110, 180];
-          const fanY = [65, 95, 78, 78, 95, 65];
-          const fanRot = [-11, 9, -7, 7, -9, 11];
+          // Skiper31 CharacterV3 convergence on Hero's existing 6 division logos
+          const centerIdx = (iconEls.length - 1) / 2;
+          const spread = 0.78 * BRUTAL;
           animateWithWillChange(
             iconEls,
             {
-              x: (i: number) => (fanX[i] ?? 0) * BRUTAL,
-              y: (i: number) => (fanY[i] ?? 70) * BRUTAL,
-              rotate: (i: number) => (fanRot[i] ?? 0) * BRUTAL,
-              opacity: 0.15,
+              x: (i: number) => (i - centerIdx) * 90 * spread,
+              rotate: (i: number) => (i - centerIdx) * 50 * spread,
+              y: (i: number) => -Math.abs(i - centerIdx) * 20 * spread,
+              scale: 0.75,
+              opacity: 0.18,
             },
             {
               x: 0,
-              y: 0,
               rotate: 0,
+              y: 0,
+              scale: 1,
               opacity: 1,
-              duration: 1.12,
-              stagger: 0.055,
-              delay: 0.12,
+              duration: 1.15,
+              delay: 0.1,
               ease: "expo.out",
             }
           );
@@ -229,17 +232,17 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
           );
         }
       } else if (iconEls.length > 0) {
-        // Restore division logos scattering outward to the sides when leaving hero
-        const outX = [-300, -195, -85, 85, 195, 300];
-        const outY = [-140, 110, -120, 120, -110, 140];
-        const outRot = [-22, 18, -15, 15, -18, 22];
+        // Skiper31 CharacterV3 fan-out when leaving Hero
+        const centerIdx = (iconEls.length - 1) / 2;
+        const spread = 0.92;
         animateWithWillChange(
           iconEls,
-          { x: 0, y: 0, rotate: 0, opacity: 1 },
+          { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 },
           {
-            x: (i: number) => (outX[i] ?? 0) * BRUTAL,
-            y: (i: number) => (outY[i] ?? 0) * BRUTAL,
-            rotate: (i: number) => (outRot[i] ?? 0) * BRUTAL,
+            x: (i: number) => (i - centerIdx) * 90 * spread,
+            rotate: (i: number) => (i - centerIdx) * 50 * spread,
+            y: (i: number) => -Math.abs(i - centerIdx) * 20 * spread,
+            scale: 0.75,
             opacity: 0.14,
             duration: 0.65,
             ease: "power2.in",
@@ -454,11 +457,8 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
             );
           }
           if (header) {
-            animateWithWillChange(
-              header,
-              { y: -24 * BRUTAL_MOBILE, opacity: 0.25 },
-              { y: 0, opacity: 1, duration: 0.95, ease: "power3.out" }
-            );
+            const h2 = header.querySelector<HTMLElement>("h2");
+            playCharacterV1Reveal(h2, { isMobile: true, duration: 0.9 });
           }
           if (stage) {
             animateWithWillChange(
@@ -480,11 +480,8 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
           );
         }
         if (header) {
-          animateWithWillChange(
-            header,
-            { y: -56 * BRUTAL, opacity: 0.2 },
-            { y: 0, opacity: 1, duration: 1.05, ease: "power3.out" }
-          );
+          const h2 = header.querySelector<HTMLElement>("h2");
+          playCharacterV1Reveal(h2, { isMobile: false, duration: 1.05 });
         }
         if (stage) {
           animateWithWillChange(
@@ -687,20 +684,22 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
 
       const progress = Math.max(0, Math.min(1, -rect.top / vh));
       const icons = heroEl.querySelectorAll<HTMLElement>("[data-hero-icon]");
-      const mobileX = [-145, -92, -38, 38, 92, 145];
-      const mobileY = [-44, 34, -38, 38, -34, 44];
-      const mobileRot = [-22, 16, -14, 14, -16, 22];
+      const centerIdx = (icons.length - 1) / 2;
+      const spread = 0.56;
 
       icons.forEach((iconEl, idx) => {
         if (progress < 0.008) {
           iconEl.style.transform = "";
           iconEl.style.opacity = "";
         } else {
-          const x = ((mobileX[idx] ?? 0) * progress).toFixed(1);
-          const y = ((mobileY[idx] ?? 0) * progress).toFixed(1);
-          const rot = ((mobileRot[idx] ?? 0) * progress).toFixed(1);
-          const op = Math.max(0.15, 1 - progress * 0.8).toFixed(3);
-          iconEl.style.transform = `translate3d(${x}px, ${y}px, 0px) rotate(${rot}deg)`;
+          // Skiper31 CharacterV3 rotating-fan scatter driven by mobile scroll
+          const dist = idx - centerIdx;
+          const x = (dist * 90 * spread * progress).toFixed(1);
+          const y = (-Math.abs(dist) * 20 * spread * progress).toFixed(1);
+          const rot = (dist * 50 * spread * progress).toFixed(1);
+          const sc = (1 - 0.25 * progress).toFixed(3);
+          const op = Math.max(0.18, 1 - progress * 0.78).toFixed(3);
+          iconEl.style.transform = `translate3d(${x}px, ${y}px, 0px) rotate(${rot}deg) scale(${sc})`;
           iconEl.style.opacity = op;
         }
       });

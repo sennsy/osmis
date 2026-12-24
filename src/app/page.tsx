@@ -22,7 +22,6 @@ const OrganizationChart = dynamic(() => import('../components/OrganizationChart'
 const DivisionCards = dynamic(() => import('../components/DivisionCards'));
 const Gallery = dynamic(() => import('../components/Gallery'));
 const DotTiles = dynamic(() => import('../components/ui/dot-tiles').then((m) => m.DotTiles));
-const Skiper31 = dynamic(() => import('../components/ui/skiper-scroll-effect').then((m) => m.Skiper31), { ssr: false });
 
 export default function Home() {
   const { t } = useLanguage();
@@ -250,7 +249,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <Skiper31 />
       </div>
 
       {/* Game Selection Modal */}
