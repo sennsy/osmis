@@ -5,36 +5,20 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from './LanguageProvider';
 import { useOsmisData } from '../lib/storage';
+import { CompleteShelfLandingPage } from '../shaders/landing-pages/LandingPages';
+import '../shaders/threeui.css';
 import styles from './HistoryTimeline.module.css';
 import { toArabicNumerals } from '../utils/arabicNumerals';
-import { MatchboxCarousel, type MatchboxItem } from './ui/matchbox-carousel';
 import { bindWordScatterReveal } from '../lib/scrollMotion';
 
 gsap.registerPlugin(ScrollTrigger);
-
-type StructureRow = { role: string; roleAr?: string; members: string[] };
-
-const PHOTO_2026_2027 = '/assets/aistudio/MVIMG_20260725_212959_1_b6359f91.jpg';
-
-const SLEEVE_TINTS = [
-  '#163828', // Deep OSMIS Green
-  '#2F4B7C', // Archive Slate Blue
-  '#C8553D', // Terracotta
-  '#5A7D5A', // Sage Green
-  '#8C5A18', // Warm Ochre
-  '#1F1D1B', // Charcoal Ink
-  '#3E8A95', // Teal Archive
-  '#6E473B', // Umber
-  '#224434', // Forest Green
-  '#163828', // 2026-2027 Deep OSMIS Green
-];
 
 export default function HistoryTimeline() {
   const { t, language } = useLanguage();
   const { data } = useOsmisData();
   const periods = data.periods;
 
-  // Pastikan hanya periode 2026–2027 (yang mengandung '2027') yang menjadi default & menampilkan foto
+  // Pastikan periode 2026–2027 (yang mengandung '2027') menjadi default & menampilkan foto utuh di dalam arsip
   const defaultIdx = useMemo(() => {
     const idx = periods.findIndex((p: any) => p.year?.includes('2027'));
     return idx >= 0 ? idx : Math.max(0, periods.length - 1);
@@ -56,6 +40,39 @@ export default function HistoryTimeline() {
     selectedIdxRef.current = selectedIdx;
   }, [selectedIdx]);
 
+  // Sinkronisasi pemilihan buku & tema light/dark antara halaman utama dan iframe rak buku
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const postTheme = () => {
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const iframe = stageRef.current?.querySelector('iframe');
+      iframe?.contentWindow?.postMessage({ type: 'osmis-shelf:theme', theme }, '*');
+    };
+    const onMessage = (event: MessageEvent) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'osmis-shelf:select' && typeof msg.index === 'number') {
+        const maxStep = Math.max(0, periods.length - 1);
+        const clamped = Math.max(0, Math.min(maxStep, Math.round(msg.index)));
+        if (clamped !== selectedIdxRef.current) {
+          selectedIdxRef.current = clamped;
+          setSelectedIdx(clamped);
+          window.dispatchEvent(new CustomEvent('v5:stepchange'));
+        }
+      } else if (msg.type === 'osmis-shelf:ready') {
+        postTheme();
+      }
+    };
+    window.addEventListener('message', onMessage);
+    postTheme();
+    const observer = new MutationObserver(postTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => {
+      window.removeEventListener('message', onMessage);
+      observer.disconnect();
+    };
+  }, [periods.length]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const maxStep = Math.max(0, periods.length - 1);
@@ -67,6 +84,11 @@ export default function HistoryTimeline() {
         const clamped = Math.max(0, Math.min(maxStep, next));
         selectedIdxRef.current = clamped;
         setSelectedIdx(clamped);
+        const iframe = stageRef.current?.querySelector('iframe');
+        iframe?.contentWindow?.postMessage(
+          { type: 'osmis-shelf:set-index', index: clamped },
+          '*'
+        );
         window.dispatchEvent(new CustomEvent('v5:stepchange'));
       },
     };
@@ -102,7 +124,7 @@ export default function HistoryTimeline() {
         const stageEl = stageRef.current;
 
         if (!isMobile && yearEl && stageEl) {
-          // Desktop: unpinned opposing parallax (prevents clipping MatchboxCarousel on shorter viewports)
+          // Desktop: opposing parallax watermark + smooth stage reveal (unpinned so shelf never clips)
           gsap.fromTo(
             yearEl,
             { x: -180, y: -24, rotate: -3, opacity: 0.08, force3D: true },
@@ -127,9 +149,8 @@ export default function HistoryTimeline() {
 
           gsap.fromTo(
             stageEl,
-            { x: 64, y: 52, scale: 0.94, opacity: 0.72, force3D: true },
+            { y: 40, scale: 0.985, opacity: 0.78, force3D: true },
             {
-              x: 0,
               y: 0,
               scale: 1,
               opacity: 1,
@@ -186,58 +207,6 @@ export default function HistoryTimeline() {
           }
         }
 
-        // 2026–2027 board photo: crisp reveal without cropping group edges/faces
-        const photoBoxes = section.querySelectorAll<HTMLElement>('[data-board-photo]');
-        photoBoxes.forEach((box) => {
-          const innerImg = box.querySelector<HTMLImageElement>('img');
-          gsap.fromTo(
-            box,
-            {
-              scale: isMobile ? 0.92 : 0.86,
-              rotate: isMobile ? -1.5 : -4,
-              clipPath: 'inset(6% 4% 6% 4% round 12px)',
-              opacity: 0.65,
-              force3D: true,
-            },
-            {
-              scale: 1,
-              rotate: 0,
-              clipPath: 'inset(0% 0% 0% 0% round 10px)',
-              opacity: 1,
-              ease: 'expo.out',
-              force3D: true,
-              scrollTrigger: {
-                trigger: box,
-                start: 'top 95%',
-                end: 'top 62%',
-                scrub: true,
-                onToggle: (self) => {
-                  box.style.willChange = self.isActive ? 'transform, clip-path, opacity' : 'auto';
-                },
-              },
-            }
-          );
-
-          if (innerImg) {
-            gsap.fromTo(
-              innerImg,
-              { scale: 1.06, y: isMobile ? -6 : -10, force3D: true },
-              {
-                scale: 1,
-                y: isMobile ? 6 : 10,
-                ease: 'none',
-                force3D: true,
-                scrollTrigger: {
-                  trigger: section,
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                },
-              }
-            );
-          }
-        });
-
         return () => {
           cleanups.forEach((fn) => fn());
         };
@@ -252,175 +221,13 @@ export default function HistoryTimeline() {
 
   const activePeriodYear = useMemo(() => {
     const p = periods[selectedIdx] || periods[defaultIdx];
-    const raw = p?.year || '2026-2027';
+    const raw = p?.year || '2026–2027';
     return language === 'ar' ? toArabicNumerals(raw) : raw;
   }, [periods, selectedIdx, defaultIdx, language]);
 
-  const matchboxItems: MatchboxItem[] = useMemo(() => {
-    return periods.map((period: any, pIndex: number) => {
-      // Hanya 2026-2027 yang menampilkan foto (2025-2026 tidak boleh menampilkan foto)
-      const periodIs2627 = Boolean(period.year?.includes('2027'));
-      const yearLabel = language === 'ar' ? toArabicNumerals(period.year) : period.year;
-      const leaderName = period.leader
-        ? language === 'ar' && period.leaderAr
-          ? period.leaderAr
-          : period.leader
-        : t.comingSoon;
-      const periodStructure: StructureRow[] | undefined = period.structure;
-
-      return {
-        title: yearLabel,
-        detail: `${language === 'ar' ? 'الرئيس' : language === 'en' ? 'President' : 'Ketua'}: ${leaderName}`,
-        alt: `Kepengurusan OSMIS ${period.year}`,
-        tint: SLEEVE_TINTS[pIndex % SLEEVE_TINTS.length],
-        src: periodIs2627 ? PHOTO_2026_2027 : undefined,
-        content: (
-          <div className={styles.trayContainer}>
-            <div className={`${styles.trayBody} ${periodIs2627 ? styles.trayBodyWithPhoto : styles.trayBodyNoPhoto}`}>
-              {/* Khusus 2026-2027: foto pengurus utuh (tanpa crop) di atas agar struktur tampil penuh & jelas */}
-              {periodIs2627 && (
-                <div className={styles.trayPhotoCol}>
-                  <div
-                    data-board-photo=""
-                    className={styles.photoRevealBox}
-                    style={{ background: 'transparent' }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={PHOTO_2026_2027}
-                      alt={`Foto Pengurus OSMIS ${period.year}`}
-                      width={1280}
-                      height={960}
-                      draggable={false}
-                      loading="eager"
-                      decoding="async"
-                      style={{
-                        width: '100%',
-                        height: 'auto',
-                        display: 'block',
-                      }}
-                    />
-                  </div>
-                  <div className={styles.trayPhotoCaption}>
-                    FOTO PENGURUS {yearLabel}
-                  </div>
-                </div>
-              )}
-
-              <div className={styles.trayInfoCol}>
-
-                {/* Header Susunan Struktur */}
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '3px',
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    borderBottom: '2px solid rgba(22, 56, 40, 0.2)',
-                    paddingBottom: '6px',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: 'clamp(11px, 1.05vw, 15.5px)',
-                      fontWeight: 800,
-                      letterSpacing: '0.04em',
-                      textTransform: 'uppercase',
-                      color: '#163828',
-                      lineHeight: 1.25,
-                    }}
-                  >
-                    SUSUNAN STRUKTUR PENGURUS {yearLabel}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 'clamp(10.5px, 0.95vw, 13.5px)',
-                      fontWeight: 700,
-                      color: '#8c5a18',
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    {language === 'ar' ? 'الرئيس' : language === 'en' ? 'President' : 'Ketua'}: {leaderName}
-                  </div>
-                </div>
-
-                {/* Daftar Susunan Pengurus */}
-                {periodStructure && periodStructure.length > 0 ? (
-                  <div className={styles.trayStructureList}>
-                    {periodStructure.map((row, idx) => (
-                      <div key={idx} className={styles.trayRoleCard}>
-                        <span
-                          style={{
-                            fontSize: 'clamp(9.5px, 0.85vw, 12px)',
-                            fontWeight: 800,
-                            letterSpacing: '0.06em',
-                            color: '#8c5a18',
-                            textTransform: 'uppercase',
-                            lineHeight: 1.25,
-                          }}
-                        >
-                          {language === 'ar' && row.roleAr ? row.roleAr : row.role}
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '1.5px',
-                          }}
-                        >
-                          {row.members.map((member, mIdx) => (
-                            <div
-                              key={mIdx}
-                              style={{
-                                fontSize: 'clamp(10.5px, 0.95vw, 13.5px)',
-                                lineHeight: 1.35,
-                                color: '#141e17',
-                                fontWeight: 600,
-                                display: 'flex',
-                                alignItems: 'baseline',
-                                gap: '5px',
-                              }}
-                            >
-                              {row.members.length > 1 && (
-                                <span
-                                  style={{
-                                    color: '#8c5a18',
-                                    fontSize: '0.85em',
-                                    fontWeight: 800,
-                                    flexShrink: 0,
-                                  }}
-                                >
-                                  •
-                                </span>
-                              )}
-                              <span>{member}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div style={{ fontSize: 'clamp(12px, 1vw, 14.5px)', opacity: 0.78 }}>
-                    {language === 'ar'
-                      ? 'بيانات هيكل الإدارة غير متوفرة بعد'
-                      : language === 'en'
-                        ? 'Committee structure data is not yet available'
-                        : 'Data susunan pengurus belum tersedia'}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ),
-      };
-    });
-  }, [periods, language, t]);
-
   return (
     <section ref={sectionRef} id="history" className={styles.section}>
-      {/* Giant opposing year watermark driven by pinned scrub */}
+      {/* Giant opposing year watermark driven by scroll scrub */}
       <div
         ref={yearBackdropRef}
         aria-hidden="true"
@@ -434,26 +241,24 @@ export default function HistoryTimeline() {
           <h2 ref={headingRef} className="display-font">{t.historyJourney}</h2>
           <p className="mono-font">{t.archiveSubtitle}</p>
         </div>
+      </div>
 
-        <div ref={stageRef} className={styles.desktopTimeline}>
-          <MatchboxCarousel
-            items={matchboxItems}
-            defaultIndex={defaultIdx}
-            activeIndex={selectedIdx}
-            onIndexChange={(idx) => {
-              selectedIdxRef.current = idx;
-              setSelectedIdx(idx);
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('v5:stepchange'));
-              }
-            }}
-            autoplay={false}
-            label={t.historyJourney || 'Perjalanan OSMIS'}
-            className={styles.matchboxStage}
+      <div ref={stageRef} className={styles.desktopTimeline} style={{ position: 'relative', zIndex: 2 }}>
+        <div className={`shader-frame ${styles.shelfFrameWrap}`}>
+          <CompleteShelfLandingPage
+            headingFont="iowan-old-style"
+            bodyFont="inter"
+            headingWeight="400"
+            bodyWeight="400"
+            primaryColor="#c87046"
+            headingSize={60}
+            bodySize={12}
+            headingLetterSpacing={-0.055}
+            className={styles.shelfFrame}
+            style={{ background: 'transparent' }}
           />
         </div>
       </div>
     </section>
   );
 }
-

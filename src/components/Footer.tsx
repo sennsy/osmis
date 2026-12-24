@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from './LanguageProvider';
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
+import { ExternalLink, Globe, Lock, RefreshCw, X } from 'lucide-react';
 import { DoodleCrewFooter, type FooterColumn } from './ui/doodle-crew-footer-sunny';
 import styles from './Footer.module.css';
 
@@ -147,6 +148,18 @@ export default function Footer() {
   const [instagramHandle, setInstagramHandle] = React.useState('harmatra_id');
   const [isDetailOpen, setIsDetailOpen] = React.useState(false);
   const [isWebLinksOpen, setIsWebLinksOpen] = React.useState(false);
+  const [previewLoaded, setPreviewLoaded] = React.useState(false);
+  const [previewKey, setPreviewKey] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!isDetailOpen) return;
+    setPreviewLoaded(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDetailOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDetailOpen]);
 
   React.useEffect(() => {
     setMounted(true);
@@ -382,40 +395,195 @@ export default function Footer() {
       </div>
 
       {isDetailOpen && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
-          backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(5px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 9999, padding: '1rem'
-        }} onClick={() => setIsDetailOpen(false)}>
-          <div style={{
-            background: 'var(--bg-color)', border: '1px solid var(--border-color)',
-            padding: '2rem', borderRadius: '1rem', maxWidth: '400px', width: '100%',
-            textAlign: 'center', color: 'var(--text-color)'
-          }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ marginBottom: '1rem', fontSize: '1.25rem' }} className="mono-font">Detail Website</h3>
-            <p style={{ marginBottom: '1.5rem', opacity: 0.8, fontSize: '0.95rem', lineHeight: 1.6 }}>
-              Website ini dikembangkan sebagai wadah informasi dan dokumentasi resmi angkatan.
-            </p>
-            <div style={{ background: 'var(--card-bg)', padding: '1.5rem', borderRadius: '0.75rem', marginBottom: '1.5rem', border: '1px solid var(--border-color)' }}>
-              <p style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '0.5rem', letterSpacing: '0.05em' }}>DEVELOPED BY</p>
-              <p style={{ fontWeight: 'bold', fontSize: '1.1rem', letterSpacing: '0.1em' }}>
-                <a href="https://instagram.com/izmedtzz" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color: 'inherit' }}>
-                  IMMSZKYY
-                </a>
-              </p>
-              <p style={{ fontSize: '0.85rem', opacity: 0.8, marginTop: '0.5rem' }}>Sekretaris OSMIS 26-27</p>
+        <div
+          className={styles.detailOverlay}
+          onClick={() => setIsDetailOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="detail-website-title"
+        >
+          <div className={styles.detailModal} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.detailAccentLine} aria-hidden="true" />
+
+            <div className={styles.detailHeader}>
+              <div className={styles.detailHeadingGroup}>
+                <span className={styles.detailEyebrow}>
+                  <span className={styles.detailEyebrowDot} aria-hidden="true" />
+                  Kredit &amp; Arsip Digital
+                </span>
+                <h3 id="detail-website-title" className={styles.detailTitle}>
+                  Detail Website
+                </h3>
+                <p className={styles.detailSubtitle}>
+                  Website resmi ini dirancang dan dikembangkan sebagai wadah informasi serta dokumentasi digital OSMIS oleh <strong>immszkyy</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.detailCloseIcon}
+                onClick={() => setIsDetailOpen(false)}
+                aria-label="Tutup detail website"
+              >
+                <X size={18} />
+              </button>
             </div>
-            <button 
-              onClick={() => setIsDetailOpen(false)}
-              style={{
-                padding: '0.75rem 2rem', background: 'var(--text-color)', color: 'var(--bg-color)',
-                border: 'none', borderRadius: '2rem', cursor: 'pointer', fontWeight: 'bold',
-                fontFamily: 'inherit', letterSpacing: '0.05em', transition: 'opacity 0.2s'
-              }}
-            >
-              Tutup
-            </button>
+
+            <div className={styles.detailGrid}>
+              {/* Creator Identity Card */}
+              <div className={styles.creatorCard}>
+                <div className={styles.creatorTop}>
+                  <p className={styles.creatorLabel}>Developed &amp; Designed By</p>
+                  <div className={styles.creatorIdentity}>
+                    <div className={styles.creatorMonogram} aria-hidden="true">I</div>
+                    <div className={styles.creatorNameWrap}>
+                      <a
+                        href="https://www.immszky.my.id/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.creatorName}
+                      >
+                        IMMSZKYY
+                      </a>
+                      <span className={styles.creatorRole}>Sekretaris OSMIS 26–27</span>
+                    </div>
+                  </div>
+                  <p className={styles.creatorCredit}>
+                    Seluruh tampilan, struktur, dan pengalaman interaktif website OSMIS ini dibuat langsung oleh <strong>immszkyy</strong>. Lihat portofolio serta arsip karya visual lainnya melalui preview di samping.
+                  </p>
+                </div>
+
+                <div className={styles.creatorMetaList}>
+                  <div className={styles.creatorMetaRow}>
+                    <span className={styles.creatorMetaKey}>Peran</span>
+                    <span className={styles.creatorMetaVal}>Creator &amp; Developer</span>
+                  </div>
+                  <div className={styles.creatorMetaRow}>
+                    <span className={styles.creatorMetaKey}>Website</span>
+                    <span className={styles.creatorMetaVal}>immszky.my.id</span>
+                  </div>
+                  <div className={styles.creatorMetaRow}>
+                    <span className={styles.creatorMetaKey}>Periode</span>
+                    <span className={styles.creatorMetaVal}>OSMIS 2026–2027</span>
+                  </div>
+                </div>
+
+                <div className={styles.creatorActions}>
+                  <a
+                    href="https://www.immszky.my.id/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.creatorPrimaryBtn}
+                  >
+                    <Globe size={14} />
+                    Kunjungi immszky.my.id
+                    <ExternalLink size={13} />
+                  </a>
+                  <a
+                    href="https://instagram.com/izmedtzz"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.creatorSecondaryLink}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                    Instagram @izmedtzz
+                  </a>
+                </div>
+              </div>
+
+              {/* Live Browser-Framed Preview of immszky.my.id */}
+              <div className={styles.previewCard}>
+                <div className={styles.browserBar}>
+                  <div className={styles.browserDots} aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <a
+                    href="https://www.immszky.my.id/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.browserUrl}
+                    title="Buka https://www.immszky.my.id/"
+                  >
+                    <Lock size={10} />
+                    <span>www.immszky.my.id</span>
+                  </a>
+                  <div className={styles.browserActions}>
+                    <button
+                      type="button"
+                      className={styles.browserIconBtn}
+                      onClick={() => {
+                        setPreviewLoaded(false);
+                        setPreviewKey((k) => k + 1);
+                      }}
+                      title="Muat ulang preview"
+                      aria-label="Muat ulang preview"
+                    >
+                      <RefreshCw size={12} />
+                    </button>
+                    <a
+                      href="https://www.immszky.my.id/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.browserIconBtn}
+                      title="Buka di tab baru"
+                      aria-label="Buka di tab baru"
+                    >
+                      <ExternalLink size={12} />
+                    </a>
+                  </div>
+                </div>
+
+                <div className={styles.previewViewport}>
+                  {!previewLoaded && (
+                    <div className={styles.previewLoading}>
+                      <Globe size={20} />
+                      <span>Memuat preview immszky.my.id...</span>
+                    </div>
+                  )}
+                  <iframe
+                    key={previewKey}
+                    src="https://www.immszky.my.id/"
+                    title="Preview website Immszkyy"
+                    className={styles.previewIframe}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    onLoad={() => setPreviewLoaded(true)}
+                    style={{ opacity: previewLoaded ? 1 : 0 }}
+                  />
+                </div>
+
+                <div className={styles.previewCaption}>
+                  <div className={styles.previewMetaText}>
+                    <span className={styles.previewSiteTitle}>Immszkyy — Officially Unwanted</span>
+                    <span className={styles.previewSiteDesc}>Portofolio resmi &amp; arsip visual desain kreatif</span>
+                  </div>
+                  <a
+                    href="https://www.immszky.my.id/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.previewOpenTag}
+                  >
+                    Buka ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.detailFooter}>
+              <span className={styles.detailFootnote}>© 2026 OSMIS · Dibuat dengan dedikasi oleh immszkyy</span>
+              <button
+                type="button"
+                className={styles.detailCloseBtn}
+                onClick={() => setIsDetailOpen(false)}
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}
