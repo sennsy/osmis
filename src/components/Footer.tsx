@@ -179,7 +179,7 @@ export default function Footer() {
     return () => window.removeEventListener('osmis-data-updated', syncSocial);
   }, []);
 
-  if (pathname === '/gallery' || pathname?.startsWith('/backroom')) {
+  if (pathname === '/gallery' || pathname?.startsWith('/backroom') || pathname?.startsWith('/v2')) {
     return null;
   }
 

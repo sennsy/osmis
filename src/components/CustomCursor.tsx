@@ -53,6 +53,7 @@ export default function CustomCursor() {
   const isDark = useRef(false);
 
   useEffect(() => {
+    if (pathname?.startsWith('/v2')) return;
     // Skip custom cursor canvas entirely on touch / coarse-pointer or reduced-motion devices
     if (
       typeof window !== 'undefined' &&
@@ -293,6 +294,8 @@ export default function CustomCursor() {
       if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
     };
   }, [pathname]);
+
+  if (pathname?.startsWith('/v2')) return null;
 
   return (
     <canvas

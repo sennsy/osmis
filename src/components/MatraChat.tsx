@@ -79,7 +79,7 @@ export default function MatraChat() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showPromptBox]);
 
-  if (pathname?.startsWith('/backroom')) return null;
+  if (pathname?.startsWith('/backroom') || pathname?.startsWith('/v2')) return null;
 
   // Easter Egg Check ("askaa" -> MatrixEasterEgg -> /backroom)
   const checkAskaaCode = (rawText: string): boolean => {

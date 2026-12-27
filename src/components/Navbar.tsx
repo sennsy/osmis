@@ -150,7 +150,7 @@ export default function Navbar() {
     }
   };
 
-  if (pathname === '/gallery' || pathname?.startsWith('/backroom')) {
+  if (pathname === '/gallery' || pathname?.startsWith('/backroom') || pathname?.startsWith('/v2')) {
     return null;
   }
 

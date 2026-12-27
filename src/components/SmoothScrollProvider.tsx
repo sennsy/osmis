@@ -55,7 +55,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     // Keep native scrolling inside backroom admin pages
-    if (pathname?.startsWith('/backroom')) {
+    if (pathname?.startsWith('/backroom') || pathname?.startsWith('/v2')) {
       setLenis(null);
       window.__lenis = null;
       window.__osmisScrollVelocity = 0;
