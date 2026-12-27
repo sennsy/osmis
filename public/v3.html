@@ -16,10 +16,8 @@
       --ink-muted: #d2d8d4;
       --ink-dim: #9aa69e;
       --accent: #f2b84b;
-      --blush: #d8bcb6;
-      --court-blue: #2d74d6;
       --panel-bg: rgba(12, 20, 22, 0.62);
-      --panel-bg-strong: rgba(12, 20, 22, 0.84);
+      --panel-bg-strong: rgba(12, 20, 22, 0.88);
       --panel-border: rgba(247, 243, 234, 0.16);
       --font-display: 'Fraunces', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -141,7 +139,7 @@
       .chapter-rail { right: 0.65rem; gap: 0.55rem; }
     }
 
-    /* Compact collapsible rendering pipeline control */
+    /* Collapsible 11/11 live Optics Inspector */
     .fx-wrap {
       position: fixed;
       left: clamp(0.85rem, 2.5vw, 1.75rem);
@@ -157,7 +155,7 @@
       padding: 0.42rem 0.78rem;
       border-radius: 8px;
       border: 1px solid var(--panel-border);
-      background: rgba(12, 20, 22, 0.68);
+      background: rgba(12, 20, 22, 0.72);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: var(--ink-muted);
@@ -170,29 +168,41 @@
     .fx-toggle:hover { color: var(--ink); border-color: rgba(242, 184, 75, 0.45); }
     .fx-panel {
       display: none;
-      width: 248px;
-      padding: 0.75rem 0.85rem;
+      width: 266px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding: 0.8rem 0.9rem;
       border-radius: 12px;
       background: var(--panel-bg-strong);
       border: 1px solid var(--panel-border);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
     }
     .fx-panel.open { display: block; }
+    .fx-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.55rem; gap: 0.5rem;
+    }
     .fx-title {
       font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem;
+      text-transform: uppercase; color: var(--accent);
     }
-    .fx-list { display: flex; flex-direction: column; gap: 0.28rem; }
+    .fx-reset {
+      font-family: var(--font-mono); font-size: 0.56rem; text-transform: uppercase;
+      padding: 0.16rem 0.42rem; border-radius: 4px; cursor: pointer;
+      border: 1px solid var(--panel-border); background: rgba(247, 243, 234, 0.07); color: var(--ink-muted);
+    }
+    .fx-reset:hover { color: var(--ink); border-color: var(--accent); }
+    .fx-list { display: flex; flex-direction: column; gap: 0.24rem; }
     .fx-row {
       display: flex; align-items: center; justify-content: space-between;
       font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-muted);
-      padding: 0.16rem 0;
+      padding: 0.15rem 0;
     }
-    .fx-row label { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; width: 100%; }
-    .fx-row input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; }
-    .fx-state { color: #67c494; font-size: 0.58rem; margin-left: auto; }
+    .fx-row label { display: flex; align-items: center; gap: 0.48rem; cursor: pointer; width: 100%; }
+    .fx-row input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .fx-row input:checked + span { color: var(--ink); }
 
     .progress-bar-wrap {
       position: fixed; bottom: 0; left: 0; right: 0; height: 3px;
@@ -340,27 +350,30 @@
     <button class="rail-btn" data-target="scene-6" type="button"><span class="rail-label">06 · Tetap Terang</span><span class="rail-dot"></span></button>
   </nav>
 
-  <!-- Collapsible Optics / Shader Inspector -->
+  <!-- Live 11/11 Optics Inspector -->
   <div class="fx-wrap">
     <div class="fx-panel" id="fx-panel" aria-label="Pipeline rendering">
-      <div class="fx-title" id="fx-title">Pipeline Optik (11/11 Aktif)</div>
+      <div class="fx-head">
+        <div class="fx-title" id="fx-title">Pipeline Optik (11/11)</div>
+        <button type="button" class="fx-reset" id="fx-reset">Semua ON</button>
+      </div>
       <div class="fx-list">
-        <div class="fx-row"><span>01 Procedural Noise</span><span class="fx-state">ON</span></div>
-        <div class="fx-row"><span>02 Bump Mapping</span><span class="fx-state">ON</span></div>
-        <div class="fx-row"><span>03 Roughness Map</span><span class="fx-state">ON</span></div>
-        <div class="fx-row"><span>04 Ambient Occlusion</span><span class="fx-state">ON</span></div>
-        <div class="fx-row"><label><input type="checkbox" id="opt-shadow" checked />05 Directional Shadow</label></div>
-        <div class="fx-row"><span>06 Subsurface Scattering</span><span class="fx-state">ON</span></div>
-        <div class="fx-row"><label><input type="checkbox" id="opt-reflect" checked />07 Planar Reflection</label></div>
-        <div class="fx-row"><span>08 Fresnel Rim</span><span class="fx-state">ON</span></div>
-        <div class="fx-row"><label><input type="checkbox" id="opt-fog" checked />09 Distance Fog</label></div>
-        <div class="fx-row"><label><input type="checkbox" id="opt-bloom" checked />10 Emissive Bloom</label></div>
-        <div class="fx-row"><label><input type="checkbox" id="opt-aces" checked />11 ACES Tone Mapping</label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-noise" checked /><span>01 Procedural Noise</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-bump" checked /><span>02 Bump Mapping</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-rough" checked /><span>03 Roughness Map</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-ao" checked /><span>04 Ambient Occlusion</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-shadow" checked /><span>05 Directional Shadow</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-sss" checked /><span>06 Subsurface Scattering</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-reflect" checked /><span>07 Planar Reflection</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-fresnel" checked /><span>08 Fresnel Rim</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-fog" checked /><span>09 Distance Fog</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-bloom" checked /><span>10 Emissive Bloom</span></label></div>
+        <div class="fx-row"><label><input type="checkbox" id="opt-aces" checked /><span>11 ACES Tone Mapping</span></label></div>
       </div>
     </div>
     <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">
       <span class="phase-dot" style="width:5px;height:5px;"></span>
-      <span>Optik · 11</span>
+      <span id="fx-toggle-label">Optik · 11/11</span>
     </button>
   </div>
 
@@ -540,31 +553,17 @@
       ];
 
       // ============================================================
-      // 2. PALET LANGIT (Senja Tambak -> Pagi Cerah -> Malam Lampu Hangat)
-      //    & JALUR KAMERA (Tambak & Kincir -> Lapangan -> Masjid -> Drone)
+      // 2. PALET LANGIT & JALUR KAMERA (Tambak -> Lapangan -> Masjid -> Drone)
       // ============================================================
       var SKY_KEYS = [
-        // 01 Tepi Tambak — Biru senja awal seperti foto referensi #2 (pantulan jernih + kanopi kuning)
-        { p: 0.00, top: 0x2b4560, bot: 0xc2b0a4, fog: 0x7c8691, sunCol: 0xffd09b, sunInt: 0.85, amb: 0.44, fogDens: 0.011, star: 0.18, winGlow: 1.45, canopyGlow: 2.15, expo: 1.02, bloom: 0.56 },
-        // 02 Lapangan Biru — Pagi cerah biru jernih seperti foto #3
-        { p: 0.22, top: 0x3a7bc4, bot: 0x9fc4e6, fog: 0x95b6d4, sunCol: 0xfff0d4, sunInt: 1.65, amb: 0.72, fogDens: 0.0085, star: 0.00, winGlow: 0.14, canopyGlow: 0.45, expo: 0.90, bloom: 0.20 },
-        // 03 Sepuluh Lentera — Siang menjelang sore
-        { p: 0.44, top: 0x4b7eb5, bot: 0xd7d2c6, fog: 0xb6bec4, sunCol: 0xffe8c2, sunInt: 1.50, amb: 0.64, fogDens: 0.0095, star: 0.00, winGlow: 0.35, canopyGlow: 0.78, expo: 0.94, bloom: 0.28 },
-        // 04 Masjid & Inti — Senja keemasan hangat
-        { p: 0.65, top: 0x393852, bot: 0xd28a62, fog: 0x7c5d5e, sunCol: 0xffb376, sunInt: 1.15, amb: 0.44, fogDens: 0.012, star: 0.35, winGlow: 1.65, canopyGlow: 2.25, expo: 1.02, bloom: 0.58 },
-        // 05 Enam Bidang — Magrib / petang biru dalam
-        { p: 0.84, top: 0x101c2c, bot: 0x2a4054, fog: 0x1c2e3f, sunCol: 0xaecae6, sunInt: 0.62, amb: 0.34, fogDens: 0.0115, star: 0.85, winGlow: 2.20, canopyGlow: 2.55, expo: 1.12, bloom: 0.76 },
-        // 06 Malam Brebes — Drone tinggi penuh pantulan lampu jendela & bintang
-        { p: 1.00, top: 0x0a131d, bot: 0x1c2e3d, fog: 0x13222e, sunCol: 0xbcd4eb, sunInt: 0.58, amb: 0.30, fogDens: 0.0105, star: 1.00, winGlow: 2.40, canopyGlow: 2.75, expo: 1.16, bloom: 0.84 }
+        { p: 0.00, top: 0x2b4560, bot: 0xc2b0a4, fog: 0x7c8691, sunCol: 0xffd09b, sunInt: 0.92, amb: 0.44, fogDens: 0.0115, star: 0.22, winGlow: 1.65, canopyGlow: 2.35, expo: 1.02, bloom: 0.58 },
+        { p: 0.22, top: 0x3a7bc4, bot: 0x9fc4e6, fog: 0x95b6d4, sunCol: 0xfff0d4, sunInt: 1.75, amb: 0.72, fogDens: 0.0085, star: 0.00, winGlow: 0.12, canopyGlow: 0.40, expo: 0.92, bloom: 0.22 },
+        { p: 0.44, top: 0x4b7eb5, bot: 0xd7d2c6, fog: 0xb6bec4, sunCol: 0xffe8c2, sunInt: 1.55, amb: 0.64, fogDens: 0.0095, star: 0.00, winGlow: 0.35, canopyGlow: 0.75, expo: 0.95, bloom: 0.30 },
+        { p: 0.65, top: 0x393852, bot: 0xd28a62, fog: 0x7c5d5e, sunCol: 0xffb376, sunInt: 1.25, amb: 0.44, fogDens: 0.0125, star: 0.38, winGlow: 1.80, canopyGlow: 2.45, expo: 1.04, bloom: 0.62 },
+        { p: 0.84, top: 0x101c2c, bot: 0x2a4054, fog: 0x1c2e3f, sunCol: 0xaecae6, sunInt: 0.65, amb: 0.34, fogDens: 0.0120, star: 0.88, winGlow: 2.30, canopyGlow: 2.75, expo: 1.14, bloom: 0.78 },
+        { p: 1.00, top: 0x0a131d, bot: 0x1c2e3d, fog: 0x13222e, sunCol: 0xbcd4eb, sunInt: 0.60, amb: 0.30, fogDens: 0.0110, star: 1.00, winGlow: 2.55, canopyGlow: 2.95, expo: 1.18, bloom: 0.88 }
       ];
 
-      // 6 titik kamera CatmullRomCurve3:
-      // 1) Tepi tambak rendah menatap kincir air biru-putih, masjid limasan + kanopi kuning, & gedung L
-      // 2) Meluncur masuk melewati tanggul ke lapangan biru-kuning
-      // 3) Menyusuri deretan 10 lentera tepi tambak
-      // 4) Dekat plaza masjid menatap atap limasan bertingkat & kanopi kuning
-      // 5) Pandangan tinggi dari sisi gedung L menatap lapangan biru-kuning & 6 pos bidang
-      // 6) Drone aerial tinggi seperti foto kolase #1 & satelit Maps
       var CAM_POS_POINTS = [
         [2.8, 3.0, 31.8],
         [10.8, 5.2, 16.5],
@@ -573,7 +572,6 @@
         [17.8, 12.2, 9.8],
         [20.5, 22.8, 25.5]
       ];
-
       var CAM_TARGET_POINTS = [
         [-1.0, 2.7, 3.0],
         [3.2, 1.8, -1.8],
@@ -584,7 +582,7 @@
       ];
 
       // ============================================================
-      // 3. UI OVERLAY (Ledger, Tabs Bidang, Rail, Optics Inspector)
+      // 3. BUILD HTML OVERLAY (Ledger, Tabs, Rail, 11/11 Optics Panel)
       // ============================================================
       var ledgerEl = document.getElementById('ledger-grid');
       var ledgerItems = [];
@@ -616,34 +614,33 @@
           btn.setAttribute('aria-selected', bi === idx ? 'true' : 'false');
         });
       }
-
       DIVISIONS.forEach(function (d, idx) {
         var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.role = 'tab';
-        btn.className = 'div-tab';
-        btn.textContent = d.short;
-        btn.addEventListener('click', function () {
-          selectedDivIdx = idx;
-          renderDivisionDetail(idx);
-        });
-        tabsEl.appendChild(btn);
-        tabButtons.push(btn);
+        btn.type = 'button'; btn.role = 'tab'; btn.className = 'div-tab'; btn.textContent = d.short;
+        btn.addEventListener('click', function () { selectedDivIdx = idx; renderDivisionDetail(idx); });
+        tabsEl.appendChild(btn); tabButtons.push(btn);
       });
       renderDivisionDetail(selectedDivIdx);
 
       var fxToggle = document.getElementById('fx-toggle');
       var fxPanel = document.getElementById('fx-panel');
       var fxTitleEl = document.getElementById('fx-title');
+      var fxToggleLabel = document.getElementById('fx-toggle-label');
       fxToggle.addEventListener('click', function () {
         var open = fxPanel.classList.toggle('open');
         fxToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
 
-      var fxFlags = { shadow: true, reflect: true, fog: true, bloom: true, aces: true };
+      var fxFlags = {
+        noise: true, bump: true, rough: true, ao: true,
+        shadow: true, sss: true, reflect: true, fresnel: true,
+        fog: true, bloom: true, aces: true
+      };
       function updateFxCount() {
-        var active = 6 + (fxFlags.shadow ? 1 : 0) + (fxFlags.reflect ? 1 : 0) + (fxFlags.fog ? 1 : 0) + (fxFlags.bloom ? 1 : 0) + (fxFlags.aces ? 1 : 0);
-        fxTitleEl.textContent = 'Pipeline Optik (' + active + '/11 Aktif)';
+        var n = 0;
+        Object.keys(fxFlags).forEach(function (k) { if (fxFlags[k]) n++; });
+        fxTitleEl.textContent = 'Pipeline Optik (' + n + '/11)';
+        fxToggleLabel.textContent = 'Optik · ' + n + '/11';
       }
 
       var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
@@ -721,9 +718,23 @@
         return top * (1 - v) + bot * v;
       }
 
+      function hexToRgb(hex) {
+        var c = parseInt(hex.replace('#', ''), 16);
+        return [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+      }
+
       // ============================================================
-      // 5. [02 BUMP] [03 ROUGHNESS] [04 AO] PROCEDURAL PBR MAPS
+      // 5. [02 BUMP] [03 ROUGHNESS] [04 AO] COMPLETE PBR MAP GENERATORS
       // ============================================================
+      function wrapCanvasTex(cv, isColor, rx, ry) {
+        var t = new THREE.CanvasTexture(cv);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(rx || 1, ry || 1);
+        t.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
+        t.anisotropy = 4;
+        return t;
+      }
+
       function makeTextureSet(opts) {
         var size = opts.size || 256;
         var cCol = document.createElement('canvas');
@@ -745,23 +756,30 @@
           for (var x = 0; x < size; x++) {
             var u = x / size;
             var n = tileFbm(u, v, opts.scale || 6, opts.seed || 1, 4);
-            var h = n, ao = 0.78 + n * 0.22;
+            var h = n, ao = 0.72 + n * 0.28;
             var rough = opts.roughMin + (1 - n) * (opts.roughMax - opts.roughMin);
 
             if (opts.roofTiles) {
               var row = (v * opts.roofTiles) % 1;
               var col = (u * opts.roofTiles * 1.4) % 1;
               var ridge = Math.sin(col * Math.PI);
-              h = h * 0.25 + ridge * 0.55 + (1 - row) * 0.2;
-              if (row < 0.08) { ao *= 0.6; h *= 0.45; }
-              rough = opts.roughMin + (1 - h) * (opts.roughMax - opts.roughMin);
+              h = h * 0.22 + ridge * 0.58 + (1 - row) * 0.20;
+              if (row < 0.09) { ao *= 0.48; h *= 0.35; rough = Math.min(1, rough + 0.14); }
+              else { rough = opts.roughMin + (1 - h) * (opts.roughMax - opts.roughMin); }
             }
             if (opts.blocks) {
               var rIdx = Math.floor(v * opts.blocks);
               var by = (v * opts.blocks) % 1;
               var ox = ((u + (rIdx % 2 ? 0.5 / opts.blocks : 0)) * opts.blocks) % 1;
               var seam = Math.min(ox, 1 - ox, by, 1 - by);
-              if (seam < 0.04) { h *= 0.35; ao *= 0.6; rough = Math.min(1, rough + 0.14); }
+              if (seam < 0.045) { h *= 0.28; ao *= 0.50; rough = Math.min(1, rough + 0.18); }
+              else if (seam < 0.085) { ao *= 0.80; }
+            }
+            if (opts.bark) {
+              var ridgeB = 0.5 + 0.5 * Math.sin((u * 14 + n * 2.8) * Math.PI * 2);
+              h = h * 0.4 + ridgeB * 0.6;
+              ao = 0.56 + h * 0.44;
+              rough = opts.roughMin + (1 - h) * (opts.roughMax - opts.roughMin);
             }
 
             var idx = (y * size + x) * 4;
@@ -779,142 +797,213 @@
         }
         ctxCol.putImageData(imgCol, 0, 0); ctxBump.putImageData(imgBump, 0, 0);
         ctxRough.putImageData(imgRough, 0, 0); ctxAo.putImageData(imgAo, 0, 0);
-
-        function wrapTex(cv, isColor) {
-          var t = new THREE.CanvasTexture(cv);
-          t.wrapS = t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
-          t.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
-          t.anisotropy = 4;
-          return t;
-        }
         return {
-          map: wrapTex(cCol, true),
-          bumpMap: wrapTex(cBump, false),
-          roughnessMap: wrapTex(cRough, false),
-          aoMap: wrapTex(cAo, false)
+          map: wrapCanvasTex(cCol, true, opts.repeatX, opts.repeatY),
+          bumpMap: wrapCanvasTex(cBump, false, opts.repeatX, opts.repeatY),
+          roughnessMap: wrapCanvasTex(cRough, false, opts.repeatX, opts.repeatY),
+          aoMap: wrapCanvasTex(cAo, false, opts.repeatX, opts.repeatY)
         };
       }
 
-      // Procedural iconic BLUE & YELLOW basketball court texture (from photo #1, #3, #4)
-      function makeCourtTexture() {
-        var W = 1024, H = 640;
-        var c = document.createElement('canvas'); c.width = W; c.height = H;
-        var ctx = c.getContext('2d');
-        // Vibrant court blue base
-        ctx.fillStyle = '#2469c7';
-        ctx.fillRect(0, 0, W, H);
-        // Subtle procedural grain
-        for (var i = 0; i < 4200; i++) {
-          ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(8,28,72,0.04)';
-          ctx.fillRect(Math.random() * W, Math.random() * H, 4 + Math.random() * 14, 3 + Math.random() * 10);
+      // Full PBR set for the iconic BLUE & YELLOW basketball court (Color + Bump + Roughness + AO!)
+      function makeCourtPBR() {
+        var W = 512, H = 320;
+        var cCol = document.createElement('canvas'); cCol.width = W; cCol.height = H;
+        var cBump = document.createElement('canvas'); cBump.width = W; cBump.height = H;
+        var cRough = document.createElement('canvas'); cRough.width = W; cRough.height = H;
+        var cAo = document.createElement('canvas'); cAo.width = W; cAo.height = H;
+        var ctxC = cCol.getContext('2d'), ctxB = cBump.getContext('2d'), ctxR = cRough.getContext('2d'), ctxA = cAo.getContext('2d');
+
+        var imgC = ctxC.createImageData(W, H), imgB = ctxB.createImageData(W, H);
+        var imgR = ctxR.createImageData(W, H), imgA = ctxA.createImageData(W, H);
+        // Base deterministic fBm acrylic texture
+        for (var y = 0; y < H; y++) {
+          var v = y / H;
+          for (var x = 0; x < W; x++) {
+            var u = x / W;
+            var n = fbm(u * 14, v * 9, 55, 4);
+            var fine = valueNoise(u * 64, v * 40, 77);
+            var h = n * 0.55 + fine * 0.45;
+            var idx = (y * W + x) * 4;
+            // Subtle worn blue acrylic variation
+            imgC.data[idx] = Math.round(28 + h * 16);
+            imgC.data[idx + 1] = Math.round(92 + h * 24);
+            imgC.data[idx + 2] = Math.round(182 + h * 28);
+            imgC.data[idx + 3] = 255;
+
+            var bv = Math.round(90 + h * 120);
+            imgB.data[idx] = imgB.data[idx + 1] = imgB.data[idx + 2] = bv; imgB.data[idx + 3] = 255;
+
+            // Roughness: court surface mostly matte-satin (0.58 - 0.88)
+            var rv = Math.round((0.58 + (1 - h) * 0.30) * 255);
+            imgR.data[idx] = imgR.data[idx + 1] = imgR.data[idx + 2] = rv; imgR.data[idx + 3] = 255;
+
+            // Perimeter AO darkening where court meets concrete & buildings
+            var edge = Math.min(u, 1 - u, v, 1 - v);
+            var edgeAo = Math.min(1, 0.62 + edge * 5.2);
+            var av = Math.round(edgeAo * (0.86 + h * 0.14) * 255);
+            imgA.data[idx] = imgA.data[idx + 1] = imgA.data[idx + 2] = av; imgA.data[idx + 3] = 255;
+          }
         }
-        // Subtle court border darker blue
-        ctx.strokeStyle = '#1b509c'; ctx.lineWidth = 22; ctx.strokeRect(11, 11, W - 22, H - 22);
-        // Yellow/orange key areas & center circle (like photo #1 & #4!)
-        var padX = 56, padY = 54, innerW = W - padX * 2, innerH = H - padY * 2;
-        ctx.fillStyle = '#ebbc4c';
-        ctx.beginPath(); ctx.arc(padX + 4, H / 2, 165, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.arc(W - padX - 4, H / 2, 165, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
-        // Center yellow circle
-        ctx.fillStyle = '#f2cc63';
-        ctx.beginPath(); ctx.arc(W / 2, H / 2, 68, 0, Math.PI * 2); ctx.fill();
-        // Crisp white court markings
-        ctx.strokeStyle = '#f4f7fa'; ctx.lineWidth = 7;
-        ctx.strokeRect(padX, padY, innerW, innerH);
-        ctx.beginPath(); ctx.moveTo(W / 2, padY); ctx.lineTo(W / 2, H - padY); ctx.stroke();
-        ctx.beginPath(); ctx.arc(W / 2, H / 2, 68, 0, Math.PI * 2); ctx.stroke();
-        // Three-point arcs
-        ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(padX + 4, H / 2, 165, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(W - padX - 4, H / 2, 165, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
-        var tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
-        return tex;
+        ctxC.putImageData(imgC, 0, 0); ctxB.putImageData(imgB, 0, 0);
+        ctxR.putImageData(imgR, 0, 0); ctxA.putImageData(imgA, 0, 0);
+
+        // Court border, yellow/orange key areas & crisp white lines
+        var padX = 28, padY = 27, innerW = W - padX * 2, innerH = H - padY * 2;
+        ctxC.strokeStyle = '#194a91'; ctxC.lineWidth = 11; ctxC.strokeRect(6, 6, W - 12, H - 12);
+
+        function paintMarkings(ctx, keyCol, lineCol, lw) {
+          ctx.fillStyle = keyCol;
+          ctx.beginPath(); ctx.arc(padX + 2, H / 2, 82, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(W - padX - 2, H / 2, 82, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.arc(W / 2, H / 2, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = lineCol; ctx.lineWidth = lw;
+          ctx.strokeRect(padX, padY, innerW, innerH);
+          ctx.beginPath(); ctx.moveTo(W / 2, padY); ctx.lineTo(W / 2, H - padY); ctx.stroke();
+          ctx.beginPath(); ctx.arc(W / 2, H / 2, 34, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(padX + 2, H / 2, 82, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(W - padX - 2, H / 2, 82, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+        }
+        paintMarkings(ctxC, '#e8b646', '#f4f7fa', 3.5);
+        // Slightly raised painted lines on bump map & slightly smoother painted gloss on roughness map
+        paintMarkings(ctxB, 'rgba(220,220,220,0.45)', '#f0f0f0', 4);
+        paintMarkings(ctxR, 'rgba(130,130,130,0.85)', '#787878', 4);
+
+        function oneTex(cv, isCol) {
+          var t = new THREE.CanvasTexture(cv);
+          t.encoding = isCol ? THREE.sRGBEncoding : THREE.LinearEncoding;
+          t.anisotropy = 4; return t;
+        }
+        return {
+          map: oneTex(cCol, true),
+          bumpMap: oneTex(cBump, false),
+          roughnessMap: oneTex(cRough, false),
+          aoMap: oneTex(cAo, false)
+        };
       }
 
-      // Procedural facade window/arch band texture (color + emissive night glow map!)
-      function makeFacadeTextures(opts) {
+      // Full PBR set for architectural dusty-rose facade walls (Color + Bump + Roughness + AO + Emissive!)
+      function makeFacadePBR(opts) {
         var W = 512, H = 256;
         var cCol = document.createElement('canvas'); cCol.width = W; cCol.height = H;
+        var cBump = document.createElement('canvas'); cBump.width = W; cBump.height = H;
+        var cRough = document.createElement('canvas'); cRough.width = W; cRough.height = H;
+        var cAo = document.createElement('canvas'); cAo.width = W; cAo.height = H;
         var cEm = document.createElement('canvas'); cEm.width = W; cEm.height = H;
-        var ctxC = cCol.getContext('2d'), ctxE = cEm.getContext('2d');
+        var ctxC = cCol.getContext('2d'), ctxB = cBump.getContext('2d'), ctxR = cRough.getContext('2d');
+        var ctxA = cAo.getContext('2d'), ctxE = cEm.getContext('2d');
 
-        // Base dusty-rose / blush cream wall from reference photos
-        ctxC.fillStyle = opts.wallHex || '#d8beb7';
-        ctxC.fillRect(0, 0, W, H);
-        ctxE.fillStyle = '#000000';
-        ctxE.fillRect(0, 0, W, H);
+        // Procedural stucco plaster base noise
+        var wallRgb = hexToRgb(opts.wallHex || '#d8beb7');
+        var imgC = ctxC.createImageData(W, H), imgB = ctxB.createImageData(W, H);
+        var imgR = ctxR.createImageData(W, H), imgA = ctxA.createImageData(W, H);
+        for (var y = 0; y < H; y++) {
+          var v = y / H;
+          // Ground bounce AO darkening at bottom edge & under roofline at top edge
+          var vertAo = Math.min(1, 0.56 + v * 2.8) * Math.min(1, 0.52 + (1 - v) * 2.6);
+          for (var x = 0; x < W; x++) {
+            var u = x / W;
+            var n = tileFbm(u, v, 8, opts.seed || 12, 3);
+            var grain = (n - 0.5) * 22;
+            var idx = (y * W + x) * 4;
+            imgC.data[idx] = Math.max(0, Math.min(255, Math.round(wallRgb[0] + grain)));
+            imgC.data[idx + 1] = Math.max(0, Math.min(255, Math.round(wallRgb[1] + grain)));
+            imgC.data[idx + 2] = Math.max(0, Math.min(255, Math.round(wallRgb[2] + grain)));
+            imgC.data[idx + 3] = 255;
 
-        // Trim bands & subtle plaster shading
-        ctxC.fillStyle = opts.trimHex || '#6b4549';
-        ctxC.fillRect(0, 0, W, 18);
+            var bv = Math.round(135 + n * 55);
+            imgB.data[idx] = imgB.data[idx + 1] = imgB.data[idx + 2] = bv; imgB.data[idx + 3] = 255;
+            // Matte stucco plaster roughness (0.82 - 0.96)
+            var rv = Math.round((0.82 + (1 - n) * 0.14) * 255);
+            imgR.data[idx] = imgR.data[idx + 1] = imgR.data[idx + 2] = rv; imgR.data[idx + 3] = 255;
+            var av = Math.round(vertAo * (0.86 + n * 0.14) * 255);
+            imgA.data[idx] = imgA.data[idx + 1] = imgA.data[idx + 2] = av; imgA.data[idx + 3] = 255;
+          }
+        }
+        ctxC.putImageData(imgC, 0, 0); ctxB.putImageData(imgB, 0, 0);
+        ctxR.putImageData(imgR, 0, 0); ctxA.putImageData(imgA, 0, 0);
+        ctxE.fillStyle = '#000000'; ctxE.fillRect(0, 0, W, H);
+
+        // Raised horizontal trim moldings
+        var trim = opts.trimHex || '#6b4549';
+        ctxC.fillStyle = trim; ctxC.fillRect(0, 0, W, 18); ctxC.fillRect(0, H - 14, W, 14);
+        ctxB.fillStyle = '#ececec'; ctxB.fillRect(0, 0, W, 18); ctxB.fillRect(0, H - 14, W, 14);
+        ctxR.fillStyle = '#c8c8c8'; ctxR.fillRect(0, 0, W, 18); ctxR.fillRect(0, H - 14, W, 14);
         if (opts.twoStory) {
           ctxC.fillRect(0, H * 0.48, W, 12);
+          ctxB.fillRect(0, H * 0.48, W, 12);
+          ctxA.fillStyle = 'rgba(40,40,40,0.45)'; ctxA.fillRect(0, H * 0.48 + 12, W, 8);
         }
-        ctxC.fillRect(0, H - 14, W, 14);
 
-        var cols = opts.cols || 6;
-        var colW = W / cols;
-        var rows = opts.twoStory ? 2 : 1;
-
+        var cols = opts.cols || 6, colW = W / cols, rows = opts.twoStory ? 2 : 1;
         for (var r = 0; r < rows; r++) {
           var rowTop = opts.twoStory ? (r === 0 ? 34 : H * 0.56) : 38;
           var winH = opts.twoStory ? 68 : 148;
           var winW = colW * 0.54;
           for (var ci = 0; ci < cols; ci++) {
             var cx = ci * colW + (colW - winW) * 0.5;
-            // Pilaster column
-            ctxC.fillStyle = opts.trimHex || '#734b4e';
-            ctxC.fillRect(ci * colW, 18, 8, H - 32);
+            // Raised vertical pilaster + subtle AO alongside pilaster
+            ctxC.fillStyle = trim; ctxC.fillRect(ci * colW, 18, 9, H - 32);
+            ctxB.fillStyle = '#f2f2f2'; ctxB.fillRect(ci * colW, 18, 9, H - 32);
+            ctxA.fillStyle = 'rgba(30,30,30,0.35)'; ctxA.fillRect(ci * colW + 9, 18, 7, H - 32);
 
-            // Arch or rectangular window opening
             var lit = (opts.litRatio === undefined) ? true : ((ci * 7 + r * 3) % 10 < opts.litRatio * 10);
-            var glassCol = '#2a333c';
-            // Cool white fluorescent ground floor / warm amber upper floor like Photo #2!
             var glowCol = (opts.twoStory && r === 1) ? '#eef6ff' : '#ffd28a';
 
-            function drawOpening(target, fill) {
+            function drawShape(target, fill, pad) {
+              var p = pad || 0;
+              var sx = cx - p, sy = rowTop - p, sw = winW + p * 2, sh = winH + p * 2;
               target.fillStyle = fill;
               target.beginPath();
               if (opts.arched) {
-                var rad = winW * 0.5;
-                target.arc(cx + rad, rowTop + rad, rad, Math.PI, 0, false);
-                target.lineTo(cx + winW, rowTop + winH);
-                target.lineTo(cx, rowTop + winH);
-                target.closePath();
-              } else {
-                target.rect(cx, rowTop, winW, winH);
-              }
+                var rad = sw * 0.5;
+                target.arc(sx + rad, sy + rad, rad, Math.PI, 0, false);
+                target.lineTo(sx + sw, sy + sh); target.lineTo(sx, sy + sh); target.closePath();
+              } else { target.rect(sx, sy, sw, sh); }
               target.fill();
             }
-            drawOpening(ctxC, glassCol);
-            // White mullions
-            ctxC.strokeStyle = 'rgba(240,234,228,0.65)'; ctxC.lineWidth = 3;
-            ctxC.beginPath();
-            ctxC.moveTo(cx + winW * 0.5, rowTop + 4); ctxC.lineTo(cx + winW * 0.5, rowTop + winH);
-            ctxC.moveTo(cx + 2, rowTop + winH * 0.52); ctxC.lineTo(cx + winW - 2, rowTop + winH * 0.52);
-            ctxC.stroke();
+            // Recessed AO shadow around window reveal
+            drawShape(ctxA, 'rgba(20,20,20,0.68)', 4);
+            // Deeply recessed glass in bump map!
+            drawShape(ctxB, '#1a1a1a', 0);
+            // Glossy glass in roughness map (0.12 = sharp specular glint!)
+            drawShape(ctxR, '#202020', 0);
+            // Dark reflective window color
+            drawShape(ctxC, '#26303b', 0);
+
+            // White mullions raised on bump & matte on roughness
+            function drawMullions(target, stroke, lw) {
+              target.strokeStyle = stroke; target.lineWidth = lw;
+              target.beginPath();
+              target.moveTo(cx + winW * 0.5, rowTop + 3); target.lineTo(cx + winW * 0.5, rowTop + winH);
+              target.moveTo(cx + 2, rowTop + winH * 0.52); target.lineTo(cx + winW - 2, rowTop + winH * 0.52);
+              target.stroke();
+            }
+            drawMullions(ctxC, 'rgba(236,230,224,0.72)', 3);
+            drawMullions(ctxB, '#d8d8d8', 3.5);
+            drawMullions(ctxR, '#b8b8b8', 3.5);
 
             if (lit) {
-              drawOpening(ctxE, glowCol);
-              // Keep mullions slightly darker on emissive map for crisp real window frames
-              ctxE.strokeStyle = 'rgba(40,30,22,0.75)'; ctxE.lineWidth = 4;
-              ctxE.beginPath();
-              ctxE.moveTo(cx + winW * 0.5, rowTop + 4); ctxE.lineTo(cx + winW * 0.5, rowTop + winH);
-              ctxE.moveTo(cx + 2, rowTop + winH * 0.52); ctxE.lineTo(cx + winW - 2, rowTop + winH * 0.52);
-              ctxE.stroke();
+              drawShape(ctxE, glowCol, 0);
+              drawMullions(ctxE, 'rgba(28,20,16,0.85)', 4);
             }
           }
         }
-        // Subtle balcony railing on 2-story dorms
         if (opts.twoStory) {
-          ctxC.strokeStyle = 'rgba(72,50,52,0.85)'; ctxC.lineWidth = 3;
+          ctxC.strokeStyle = 'rgba(66,44,46,0.9)'; ctxC.lineWidth = 3;
           ctxC.beginPath(); ctxC.moveTo(0, H * 0.44); ctxC.lineTo(W, H * 0.44); ctxC.stroke();
+          ctxB.strokeStyle = '#ffffff'; ctxB.lineWidth = 3;
+          ctxB.beginPath(); ctxB.moveTo(0, H * 0.44); ctxB.lineTo(W, H * 0.44); ctxB.stroke();
         }
-        var tCol = new THREE.CanvasTexture(cCol); tCol.encoding = THREE.sRGBEncoding; tCol.anisotropy = 4;
-        var tEm = new THREE.CanvasTexture(cEm); tEm.encoding = THREE.sRGBEncoding; tEm.anisotropy = 4;
-        return { map: tCol, emissiveMap: tEm };
+        function oneTex(cv, isCol) {
+          var t = new THREE.CanvasTexture(cv);
+          t.encoding = isCol ? THREE.sRGBEncoding : THREE.LinearEncoding;
+          t.anisotropy = 4; return t;
+        }
+        return {
+          map: oneTex(cCol, true), bumpMap: oneTex(cBump, false),
+          roughnessMap: oneTex(cRough, false), aoMap: oneTex(cAo, false), emissiveMap: oneTex(cEm, true)
+        };
       }
 
       function ensureUV2(geometry) {
@@ -924,73 +1013,92 @@
         return geometry;
       }
 
+      function linColor(hex) {
+        return new THREE.Color(hex).convertSRGBToLinear();
+      }
+
       // ============================================================
       // 6. THREE.JS r128 ENGINE INITIALIZATION
       // ============================================================
       if (typeof THREE === 'undefined') {
-        document.getElementById('webgl-note').style.display = 'block';
-        return;
+        document.getElementById('webgl-note').style.display = 'block'; return;
       }
       var canvas = document.getElementById('scene-canvas');
       var renderer;
       try {
         renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
       } catch (err) {
-        document.getElementById('webgl-note').style.display = 'block';
-        return;
+        document.getElementById('webgl-note').style.display = 'block'; return;
       }
       var isMobile = window.innerWidth < 768;
       var dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       renderer.setPixelRatio(dpr);
       renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.localClippingEnabled = true; // Needed for textbook [07] Planar Reflection clip plane
 
-      // [05] Directional soft shadows
+      // [05] Directional Soft Shadows
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      // Linear during offscreen passes; [11] ACES Tone Mapping happens ONCE in final composite
+      // [11] Linear offscreen passes -> ACES Tone Mapping ONCE in final composite
       renderer.toneMapping = THREE.NoToneMapping;
       renderer.outputEncoding = THREE.LinearEncoding;
 
       var scene = new THREE.Scene();
       // [09] Distance Fog
-      var fog = new THREE.FogExp2(0x7c8691, 0.011);
+      var fog = new THREE.FogExp2(0x7c8691, 0.0115);
+      fog.color.convertSRGBToLinear();
       scene.fog = fog;
 
       var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 260);
-      var posCurve = new THREE.CatmullRomCurve3(
-        CAM_POS_POINTS.map(function (c) { return new THREE.Vector3(c[0], c[1], c[2]); }),
-        false, 'catmullrom', 0.45
-      );
-      var targetCurve = new THREE.CatmullRomCurve3(
-        CAM_TARGET_POINTS.map(function (c) { return new THREE.Vector3(c[0], c[1], c[2]); }),
-        false, 'catmullrom', 0.45
-      );
+      var posCurve = new THREE.CatmullRomCurve3(CAM_POS_POINTS.map(function (c) { return new THREE.Vector3(c[0], c[1], c[2]); }), false, 'catmullrom', 0.45);
+      var targetCurve = new THREE.CatmullRomCurve3(CAM_TARGET_POINTS.map(function (c) { return new THREE.Vector3(c[0], c[1], c[2]); }), false, 'catmullrom', 0.45);
       camera.position.copy(posCurve.getPoint(0));
       var currentLookAt = targetCurve.getPoint(0).clone();
       camera.lookAt(currentLookAt);
 
-      // Procedural PBR texture sets ([01] + [02] + [03] + [04])
-      var blushWallTex = makeTextureSet({ size: 256, baseColor: 0xcfb0a9, altColor: 0xe3cac3, scale: 5, seed: 3, blocks: 6, roughMin: 0.72, roughMax: 0.96, repeatX: 1, repeatY: 1 });
-      var roofDarkTex = makeTextureSet({ size: 256, baseColor: 0x26262a, altColor: 0x414048, scale: 6, seed: 9, roofTiles: 10, roughMin: 0.46, roughMax: 0.84, repeatX: 2, repeatY: 2 });
-      var roofBrownTex = makeTextureSet({ size: 128, baseColor: 0x5c362e, altColor: 0x824f42, scale: 6, seed: 15, roofTiles: 8, roughMin: 0.56, roughMax: 0.88, repeatX: 2, repeatY: 2 });
-      var concreteTex = makeTextureSet({ size: 256, baseColor: 0x8f8c86, altColor: 0xb6b2aa, scale: 7, seed: 19, roughMin: 0.74, roughMax: 0.98, repeatX: 4, repeatY: 4 });
-      var bundTex = makeTextureSet({ size: 128, baseColor: 0x4c5e42, altColor: 0x6f7a58, scale: 8, seed: 29, roughMin: 0.86, roughMax: 1.0, repeatX: 6, repeatY: 2 });
-      var courtTex = makeCourtTexture();
+      // Material tracking arrays so Optik 11/11 toggles work live on EVERY material!
+      var bumpRecords = [];   // { mat, baseScale }
+      var roughRecords = [];  // { mat, map, fallback }
+      var aoRecords = [];     // { mat, baseInt }
+      var aoDiscs = [];       // Contact AO decal meshes
+      var windowMats = [];
 
-      // [08] Fresnel Rim shader injection
-      var rimUniforms = { uRimColor: { value: new THREE.Color(0xc2d5e8) }, uRimStrength: { value: 0.28 } };
+      function trackPBR(mat, baseBump, baseAo, fallbackRough) {
+        if (mat.bumpMap) bumpRecords.push({ mat: mat, baseScale: baseBump !== undefined ? baseBump : mat.bumpScale });
+        if (mat.roughnessMap) roughRecords.push({ mat: mat, map: mat.roughnessMap, fallback: fallbackRough !== undefined ? fallbackRough : 0.65 });
+        if (mat.aoMap) aoRecords.push({ mat: mat, baseInt: baseAo !== undefined ? baseAo : mat.aoMapIntensity });
+        return mat;
+      }
+
+      // Procedural PBR texture sets
+      var blushWallTex = makeTextureSet({ size: 256, baseColor: 0xcfb0a9, altColor: 0xe3cac3, scale: 5, seed: 3, blocks: 6, roughMin: 0.72, roughMax: 0.96 });
+      var roofDarkTex = makeTextureSet({ size: 256, baseColor: 0x26262a, altColor: 0x414048, scale: 6, seed: 9, roofTiles: 10, roughMin: 0.42, roughMax: 0.82, repeatX: 2, repeatY: 2 });
+      var roofBrownTex = makeTextureSet({ size: 128, baseColor: 0x5c362e, altColor: 0x824f42, scale: 6, seed: 15, roofTiles: 8, roughMin: 0.52, roughMax: 0.86, repeatX: 2, repeatY: 2 });
+      var concreteTex = makeTextureSet({ size: 256, baseColor: 0x8f8c86, altColor: 0xb6b2aa, scale: 7, seed: 19, roughMin: 0.72, roughMax: 0.98, repeatX: 4, repeatY: 4 });
+      var bundTex = makeTextureSet({ size: 128, baseColor: 0x4c5e42, altColor: 0x6f7a58, scale: 8, seed: 29, roughMin: 0.84, roughMax: 1.0, repeatX: 6, repeatY: 2 });
+      var barkTex = makeTextureSet({ size: 128, baseColor: 0x4e3a2b, altColor: 0x705540, scale: 6, seed: 41, bark: true, roughMin: 0.80, roughMax: 0.98 });
+      var noiseFineTex = makeTextureSet({ size: 128, baseColor: 0xe8e8e8, altColor: 0xffffff, scale: 7, seed: 63, roughMin: 0.35, roughMax: 0.75 });
+      var courtTex = makeCourtPBR();
+
+      // [08] Fresnel Rim uniforms (linear colors + live toggle!)
+      var rimUniforms = {
+        uRimColor: { value: linColor(0xc2d5e8) },
+        uRimStrength: { value: 0.30 },
+        uRimOn: { value: 1.0 }
+      };
       function applyFresnelRim(mat, strengthScale) {
         var s = strengthScale !== undefined ? strengthScale : 1.0;
         mat.onBeforeCompile = function (shader) {
           shader.uniforms.uRimColor = rimUniforms.uRimColor;
           shader.uniforms.uRimStrength = rimUniforms.uRimStrength;
+          shader.uniforms.uRimOn = rimUniforms.uRimOn;
           shader.fragmentShader =
-            'uniform vec3 uRimColor;\nuniform float uRimStrength;\n' +
+            'uniform vec3 uRimColor;\nuniform float uRimStrength;\nuniform float uRimOn;\n' +
             shader.fragmentShader.replace(
               '#include <dithering_fragment>',
               'vec3 viewDirN = normalize(vViewPosition);\n' +
-              'float fres = pow(1.0 - max(dot(normalize(normal), viewDirN), 0.0), 3.2);\n' +
-              'gl_FragColor.rgb += uRimColor * fres * uRimStrength * ' + s.toFixed(2) + ';\n' +
+              'float fres = pow(1.0 - max(dot(normalize(normal), viewDirN), 0.0), 3.1);\n' +
+              'gl_FragColor.rgb += uRimColor * fres * uRimStrength * uRimOn * ' + s.toFixed(2) + ';\n' +
               '#include <dithering_fragment>'
             );
         };
@@ -998,160 +1106,218 @@
         return mat;
       }
 
-      // [06] Subsurface Scattering (view-space sun vector)
+      // [06] Subsurface Scattering (view-space sun vector + linear tint + live toggle!)
       var sssUniforms = {
         uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
-        uSunColor: { value: new THREE.Color(0xffd09b) },
-        uSssStrength: { value: 0.52 }
+        uSunColor: { value: linColor(0xffd09b) },
+        uSssStrength: { value: 0.62 }
       };
-      function createSSSMat(baseHex, sssHex, rough, rimScale) {
-        var m = new THREE.MeshStandardMaterial({ color: baseHex, roughness: rough, metalness: 0.03, flatShading: true });
+      function createSSSMat(baseHex, sssHex, rough, rimScale, extraTex) {
+        var mOpts = {
+          color: linColor(baseHex), roughness: rough, metalness: 0.03, flatShading: true
+        };
+        if (extraTex) {
+          mOpts.bumpMap = extraTex.bumpMap; mOpts.bumpScale = 0.055;
+          mOpts.roughnessMap = extraTex.roughnessMap; mOpts.roughness = 1.0;
+          mOpts.aoMap = extraTex.aoMap; mOpts.aoMapIntensity = 0.68;
+        }
+        var m = new THREE.MeshStandardMaterial(mOpts);
         m.onBeforeCompile = function (shader) {
           shader.uniforms.uSunDir = sssUniforms.uSunDir;
           shader.uniforms.uSunColor = sssUniforms.uSunColor;
           shader.uniforms.uSssStrength = sssUniforms.uSssStrength;
-          shader.uniforms.uSssTint = { value: new THREE.Color(sssHex) };
+          shader.uniforms.uSssTint = { value: linColor(sssHex) };
           shader.uniforms.uRimColor = rimUniforms.uRimColor;
           shader.uniforms.uRimStrength = rimUniforms.uRimStrength;
+          shader.uniforms.uRimOn = rimUniforms.uRimOn;
           shader.fragmentShader =
             'uniform vec3 uSunDir;\nuniform vec3 uSunColor;\nuniform float uSssStrength;\nuniform vec3 uSssTint;\n' +
-            'uniform vec3 uRimColor;\nuniform float uRimStrength;\n' +
+            'uniform vec3 uRimColor;\nuniform float uRimStrength;\nuniform float uRimOn;\n' +
             shader.fragmentShader.replace(
               '#include <dithering_fragment>',
               'vec3 vDir = normalize(vViewPosition);\n' +
               'vec3 nrm = normalize(normal);\n' +
-              'vec3 backLightDir = normalize(uSunDir + nrm * 0.45);\n' +
-              'float sss = pow(clamp(dot(vDir, -backLightDir), 0.0, 1.0), 2.5);\n' +
+              'vec3 backLightDir = normalize(uSunDir + nrm * 0.42);\n' +
+              'float backDot = pow(clamp(dot(vDir, -backLightDir), 0.0, 1.0), 2.2);\n' +
+              'float wrapSss = clamp(dot(nrm, uSunDir) * 0.5 + 0.5, 0.0, 1.0) * 0.25;\n' +
               'float fresS = pow(1.0 - max(dot(nrm, vDir), 0.0), 3.0);\n' +
-              'gl_FragColor.rgb += uSssTint * uSunColor * sss * uSssStrength;\n' +
-              'gl_FragColor.rgb += uRimColor * fresS * uRimStrength * ' + (rimScale || 0.65).toFixed(2) + ';\n' +
+              'gl_FragColor.rgb += uSssTint * uSunColor * (backDot + wrapSss) * uSssStrength;\n' +
+              'gl_FragColor.rgb += uRimColor * fresS * uRimStrength * uRimOn * ' + (rimScale || 0.7).toFixed(2) + ';\n' +
               '#include <dithering_fragment>'
             );
         };
-        m.customProgramCacheKey = function () { return 'sss-' + sssHex + '-' + (rimScale || 0.65); };
-        return m;
+        m.customProgramCacheKey = function () { return 'sss-' + sssHex + '-' + (rimScale || 0.7) + (extraTex ? '-t' : ''); };
+        return trackPBR(m, 0.055, 0.68, rough);
       }
 
-      // Authentic pondok PBR material library
-      var matWallBlush = applyFresnelRim(new THREE.MeshStandardMaterial({
-        map: blushWallTex.map, bumpMap: blushWallTex.bumpMap, bumpScale: 0.055,
+      // Authentic Pondok PBR Materials (ALL colors linear-accurate for [11] ACES!)
+      var matWallBlush = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: blushWallTex.map, bumpMap: blushWallTex.bumpMap, bumpScale: 0.06,
         roughnessMap: blushWallTex.roughnessMap, roughness: 1.0,
-        aoMap: blushWallTex.aoMap, aoMapIntensity: 0.72, metalness: 0.02
-      }), 0.42);
-      var matTrim = applyFresnelRim(new THREE.MeshStandardMaterial({ color: 0x6f474a, roughness: 0.82, metalness: 0.04 }), 0.50);
-      var matCream = new THREE.MeshStandardMaterial({ color: 0xe6dcd4, roughness: 0.82, metalness: 0.02 });
-      var matRoofDark = applyFresnelRim(new THREE.MeshStandardMaterial({
-        map: roofDarkTex.map, bumpMap: roofDarkTex.bumpMap, bumpScale: 0.09,
-        roughnessMap: roofDarkTex.roughnessMap, roughness: 0.96,
-        aoMap: roofDarkTex.aoMap, aoMapIntensity: 0.85, metalness: 0.14
-      }), 0.92);
-      var matRoofBrown = applyFresnelRim(new THREE.MeshStandardMaterial({
-        map: roofBrownTex.map, bumpMap: roofBrownTex.bumpMap, bumpScale: 0.08,
-        roughnessMap: roofBrownTex.roughnessMap, roughness: 0.96,
-        aoMap: roofBrownTex.aoMap, aoMapIntensity: 0.80, metalness: 0.08
-      }), 0.75);
-      var matConcrete = new THREE.MeshStandardMaterial({
-        map: concreteTex.map, bumpMap: concreteTex.bumpMap, bumpScale: 0.07,
+        aoMap: blushWallTex.aoMap, aoMapIntensity: 0.80, metalness: 0.02
+      }), 0.45), 0.06, 0.80, 0.85);
+
+      var matTrim = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        color: linColor(0x6f474a), bumpMap: noiseFineTex.bumpMap, bumpScale: 0.035,
+        roughnessMap: noiseFineTex.roughnessMap, roughness: 1.0,
+        aoMap: noiseFineTex.aoMap, aoMapIntensity: 0.75, metalness: 0.04
+      }), 0.58), 0.035, 0.75, 0.78);
+
+      var matCream = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        color: linColor(0xe6dcd4), bumpMap: noiseFineTex.bumpMap, bumpScale: 0.035,
+        roughnessMap: noiseFineTex.roughnessMap, roughness: 1.0,
+        aoMap: noiseFineTex.aoMap, aoMapIntensity: 0.70, metalness: 0.02
+      }), 0.40), 0.035, 0.70, 0.82);
+
+      var matRoofDark = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: roofDarkTex.map, bumpMap: roofDarkTex.bumpMap, bumpScale: 0.11,
+        roughnessMap: roofDarkTex.roughnessMap, roughness: 1.0,
+        aoMap: roofDarkTex.aoMap, aoMapIntensity: 0.90, metalness: 0.16
+      }), 1.05), 0.11, 0.90, 0.62);
+
+      var matRoofBrown = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: roofBrownTex.map, bumpMap: roofBrownTex.bumpMap, bumpScale: 0.09,
+        roughnessMap: roofBrownTex.roughnessMap, roughness: 1.0,
+        aoMap: roofBrownTex.aoMap, aoMapIntensity: 0.85, metalness: 0.08
+      }), 0.82), 0.09, 0.85, 0.68);
+
+      var matConcrete = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: concreteTex.map, bumpMap: concreteTex.bumpMap, bumpScale: 0.085,
         roughnessMap: concreteTex.roughnessMap, roughness: 1.0,
-        aoMap: concreteTex.aoMap, aoMapIntensity: 0.85, metalness: 0.04
-      });
-      var matBund = new THREE.MeshStandardMaterial({
-        map: bundTex.map, bumpMap: bundTex.bumpMap, bumpScale: 0.10,
+        aoMap: concreteTex.aoMap, aoMapIntensity: 0.90, metalness: 0.04
+      }), 0.35), 0.085, 0.90, 0.86);
+
+      var matBund = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: bundTex.map, bumpMap: bundTex.bumpMap, bumpScale: 0.12,
         roughnessMap: bundTex.roughnessMap, roughness: 1.0,
-        aoMap: bundTex.aoMap, aoMapIntensity: 0.82, metalness: 0.02
-      });
-      var matMetalWhite = new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: 0.42, metalness: 0.42 });
-      var matAeratorBlue = applyFresnelRim(new THREE.MeshStandardMaterial({ color: 0x2674be, roughness: 0.34, metalness: 0.18 }), 0.95);
-      var matCourt = new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.62, metalness: 0.04 });
+        aoMap: bundTex.aoMap, aoMapIntensity: 0.88, metalness: 0.02
+      }), 0.32), 0.12, 0.88, 0.92);
+
+      var matMetalWhite = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        color: linColor(0xe8edf2), bumpMap: noiseFineTex.bumpMap, bumpScale: 0.015,
+        roughnessMap: noiseFineTex.roughnessMap, roughness: 0.55, metalness: 0.45
+      }), 0.92), 0.015, 0, 0.40);
+
+      var matAeratorBlue = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        color: linColor(0x2674be), bumpMap: noiseFineTex.bumpMap, bumpScale: 0.025,
+        roughnessMap: noiseFineTex.roughnessMap, roughness: 0.48, metalness: 0.18
+      }), 1.15), 0.025, 0, 0.36);
+
+      var matOrangeRim = new THREE.MeshStandardMaterial({ color: linColor(0xe6652c), roughness: 0.38, metalness: 0.25 });
+
+      // Iconic blue-yellow basketball court WITH FULL PBR (map + bump + roughness + ao)!
+      var matCourt = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: courtTex.map, bumpMap: courtTex.bumpMap, bumpScale: 0.055,
+        roughnessMap: courtTex.roughnessMap, roughness: 1.0,
+        aoMap: courtTex.aoMap, aoMapIntensity: 0.85, metalness: 0.04
+      }), 0.32), 0.055, 0.85, 0.65);
 
       // SSS foliage & glowing yellow twilight canopy
-      var matMangroveA = createSSSMat(0x284e30, 0x6ea858, 0.86, 0.65);
-      var matMangroveB = createSSSMat(0x36643a, 0x86c466, 0.82, 0.78);
-      var matBougenville = createSSSMat(0xb8466e, 0xf27ea6, 0.76, 0.85);
-      var matTrunk = new THREE.MeshStandardMaterial({ color: 0x5c4636, roughness: 0.94, flatShading: true });
+      var matMangroveA = createSSSMat(0x284e30, 0x7ac460, 0.86, 0.72, noiseFineTex);
+      var matMangroveB = createSSSMat(0x36643a, 0x96db70, 0.82, 0.85, noiseFineTex);
+      var matBougenville = createSSSMat(0xb8466e, 0xff82ad, 0.76, 0.92, noiseFineTex);
+      var matTrunk = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: barkTex.map, bumpMap: barkTex.bumpMap, bumpScale: 0.10,
+        roughnessMap: barkTex.roughnessMap, roughness: 1.0,
+        aoMap: barkTex.aoMap, aoMapIntensity: 0.85, flatShading: true
+      }), 0.35), 0.10, 0.85, 0.90);
 
-      // Dynamic window emissive materials (glow warm amber/cool white at twilight & night!)
-      var windowMats = [];
+      // Dynamic window emissive + FULL PBR facades (Color + Bump + Roughness + AO + Emissive!)
       function makeWindowFacadeMat(opts) {
-        var texSet = makeFacadeTextures(opts);
-        var m = applyFresnelRim(new THREE.MeshStandardMaterial({
-          map: texSet.map,
+        var t = makeFacadePBR(opts);
+        var m = trackPBR(applyFresnelRim(new THREE.MeshStandardMaterial({
+          map: t.map, bumpMap: t.bumpMap, bumpScale: 0.095,
+          roughnessMap: t.roughnessMap, roughness: 1.0,
+          aoMap: t.aoMap, aoMapIntensity: 0.88,
           emissive: new THREE.Color(0xffffff),
-          emissiveMap: texSet.emissiveMap,
-          emissiveIntensity: 1.4,
-          roughness: 0.68, metalness: 0.08
-        }), 0.45);
+          emissiveMap: t.emissiveMap,
+          emissiveIntensity: 1.55,
+          metalness: 0.12
+        }), 0.50), 0.095, 0.88, 0.68);
         windowMats.push(m);
         return m;
       }
-      var matMosqueFacade = makeWindowFacadeMat({ wallHex: '#d8beb7', trimHex: '#70494c', cols: 5, arched: true, twoStory: true, litRatio: 0.9 });
-      var matDormLongFacade = makeWindowFacadeMat({ wallHex: '#d9c0b8', trimHex: '#684447', cols: 7, arched: false, twoStory: true, litRatio: 0.85 });
-      var matDormArchFacade = makeWindowFacadeMat({ wallHex: '#dcc6be', trimHex: '#7d5552', cols: 6, arched: true, twoStory: true, litRatio: 0.8 });
+      var matMosqueFacade = makeWindowFacadeMat({ wallHex: '#d8beb7', trimHex: '#70494c', cols: 5, arched: true, twoStory: true, litRatio: 0.9, seed: 11 });
+      var matDormLongFacade = makeWindowFacadeMat({ wallHex: '#d9c0b8', trimHex: '#684447', cols: 7, arched: false, twoStory: true, litRatio: 0.85, seed: 22 });
+      var matDormArchFacade = makeWindowFacadeMat({ wallHex: '#dcc6be', trimHex: '#7d5552', cols: 6, arched: true, twoStory: true, litRatio: 0.80, seed: 33 });
 
       // Warm backlit yellow canopy from Photo #2
-      var canopyMat = createSSSMat(0xf5bf4b, 0xffaa33, 0.46, 1.1);
-      canopyMat.emissive = new THREE.Color(0xf2a830);
-      canopyMat.emissiveIntensity = 2.0;
+      var canopyMat = createSSSMat(0xf5bf4b, 0xffaa33, 0.42, 1.15);
+      canopyMat.emissive = linColor(0xf2a830);
+      canopyMat.emissiveIntensity = 2.15;
 
-      // Sky Dome with Procedural Clouds
+      // Sky Dome with [01] Procedural Clouds + [09] Horizon Fog Seam Blend
       var skyUniforms = {
-        uTop: { value: new THREE.Color(0x2b4560).convertSRGBToLinear() },
-        uBot: { value: new THREE.Color(0xc2b0a4).convertSRGBToLinear() },
+        uTop: { value: linColor(0x2b4560) },
+        uBot: { value: linColor(0xc2b0a4) },
+        uFogColor: { value: linColor(0x7c8691) },
+        uFogOn: { value: 1.0 },
+        uNoiseOn: { value: 1.0 },
         uTime: { value: 0.0 },
-        uCloudAmt: { value: 0.28 }
+        uCloudAmt: { value: 0.30 }
       };
       var skyMat = new THREE.ShaderMaterial({
         uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false,
         vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader:
-          'uniform vec3 uTop; uniform vec3 uBot; uniform float uTime; uniform float uCloudAmt; varying vec3 vPos;\n' +
+          'uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uFogColor;\n' +
+          'uniform float uFogOn; uniform float uNoiseOn; uniform float uTime; uniform float uCloudAmt;\n' +
+          'varying vec3 vPos;\n' +
           'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
           'float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n' +
           '  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }\n' +
           'float fbmS(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*n2(p); p*=2.03; a*=0.5; } return v; }\n' +
           'void main(){\n' +
           '  vec3 dir = normalize(vPos);\n' +
-          '  float h = clamp((dir.y + 0.08) / 0.86, 0.0, 1.0);\n' +
-          '  vec3 col = mix(uBot, uTop, pow(h, 0.7));\n' +
+          '  float h = clamp((dir.y + 0.06) / 0.88, 0.0, 1.0);\n' +
+          '  vec3 col = mix(uBot, uTop, pow(h, 0.72));\n' +
           '  if(dir.y > 0.02){\n' +
           '    vec2 uv = dir.xz / (dir.y + 0.25) * 1.35 + vec2(uTime * 0.012, uTime * 0.006);\n' +
-          '    float c = smoothstep(0.52, 0.82, fbmS(uv));\n' +
+          '    float c = smoothstep(0.50, 0.82, fbmS(uv));\n' +
           '    float fade = smoothstep(0.02, 0.22, dir.y) * (1.0 - smoothstep(0.55, 0.95, dir.y));\n' +
-          '    col += mix(uBot, vec3(1.0, 0.95, 0.88), 0.35) * c * fade * uCloudAmt;\n' +
+          '    col += mix(uBot, vec3(1.0, 0.95, 0.88), 0.35) * c * fade * uCloudAmt * uNoiseOn;\n' +
           '  }\n' +
+          '  float hzFog = (1.0 - smoothstep(-0.02, 0.16, dir.y)) * uFogOn;\n' +
+          '  col = mix(col, uFogColor, hzFog * 0.85);\n' +
           '  gl_FragColor = vec4(col, 1.0);\n' +
           '}'
       });
       scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 28, 18), skyMat));
 
-      var orbMat = new THREE.MeshBasicMaterial({ color: 0xffd09b, fog: false });
-      var celestialOrb = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12), orbMat);
+      var orbMat = new THREE.MeshBasicMaterial({ color: linColor(0xffd09b), fog: false });
+      var celestialOrb = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12), orbMat);
       scene.add(celestialOrb);
 
-      // Lights + [05] Directional Shadow
+      // Lights + [05] Directional Soft Shadow
       var hemiLight = new THREE.HemisphereLight(0xb8d4eb, 0x2f3b2e, 0.5);
+      hemiLight.color.convertSRGBToLinear(); hemiLight.groundColor.convertSRGBToLinear();
       scene.add(hemiLight);
 
       var sunLight = new THREE.DirectionalLight(0xffd09b, 1.0);
+      sunLight.color.convertSRGBToLinear();
       sunLight.position.set(22, 26, 20);
+      sunLight.target.position.set(0, 0.5, 0);
+      scene.add(sunLight.target);
       sunLight.castShadow = true;
       var shadowRes = isMobile ? 1024 : 2048;
       sunLight.shadow.mapSize.set(shadowRes, shadowRes);
-      sunLight.shadow.camera.near = 2;
-      sunLight.shadow.camera.far = 110;
+      sunLight.shadow.camera.near = 4;
+      sunLight.shadow.camera.far = 125;
       sunLight.shadow.camera.left = -34;
       sunLight.shadow.camera.right = 34;
       sunLight.shadow.camera.top = 34;
       sunLight.shadow.camera.bottom = -34;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.bias = -0.00045;
       sunLight.shadow.normalBias = 0.04;
       scene.add(sunLight);
 
-      var canopyLight = new THREE.PointLight(0xffaa33, 2.2, 22, 1.6);
+      var canopyLight = new THREE.PointLight(0xffaa33, 2.4, 24, 1.5);
+      canopyLight.color.convertSRGBToLinear();
       canopyLight.position.set(-6.8, 2.8, 9.2);
       scene.add(canopyLight);
 
-      var courtLight = new THREE.PointLight(0xfff1d8, 0.9, 28, 1.5);
+      var courtLight = new THREE.PointLight(0xfff1d8, 0.9, 30, 1.5);
+      courtLight.color.convertSRGBToLinear();
       courtLight.position.set(4.5, 6.2, 0.5);
       scene.add(courtLight);
 
@@ -1161,25 +1327,27 @@
         return mesh;
       }
 
-      // Soft [04] Contact AO decals
+      // Soft [04] Contact AO decals under every building, tree, hoop, lantern & beacon
       var aoCanvas = document.createElement('canvas'); aoCanvas.width = aoCanvas.height = 64;
       var aoCtx = aoCanvas.getContext('2d');
       var aoGrad = aoCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
-      aoGrad.addColorStop(0, 'rgba(8, 12, 10, 0.50)');
-      aoGrad.addColorStop(0.55, 'rgba(8, 12, 10, 0.20)');
-      aoGrad.addColorStop(1, 'rgba(8, 12, 10, 0.0)');
+      aoGrad.addColorStop(0, 'rgba(5, 8, 10, 0.58)');
+      aoGrad.addColorStop(0.55, 'rgba(5, 8, 10, 0.24)');
+      aoGrad.addColorStop(1, 'rgba(5, 8, 10, 0.0)');
       aoCtx.fillStyle = aoGrad; aoCtx.fillRect(0, 0, 64, 64);
       var contactAoMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(aoCanvas), transparent: true, depthWrite: false });
       function addContactAO(x, y, z, r) {
-        var d = new THREE.Mesh(new THREE.CircleGeometry(r, 14), contactAoMat);
+        var d = new THREE.Mesh(new THREE.CircleGeometry(r, 16), contactAoMat);
         d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); scene.add(d);
+        aoDiscs.push(d);
       }
 
       // ============================================================
-      // 7. [07] PLANAR REFLECTION TAMBAK LUAS (Surrounding Fish Ponds)
+      // 7. [07] PLANAR REFLECTION TAMBAK LUAS (with Clip Plane + Live Aerator Ripples!)
       // ============================================================
       var waterY = 0.0;
-      var reflRes = isMobile ? 512 : 768;
+      var waterClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -waterY + 0.02);
+      var reflRes = isMobile ? 512 : 1024;
       var reflRT = new THREE.WebGLRenderTarget(reflRes, reflRes, {
         minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat
       });
@@ -1190,13 +1358,17 @@
         tReflect: { value: reflRT.texture },
         uTexMatrix: { value: textureMatrix },
         uTime: { value: 0.0 },
-        uDeepColor: { value: new THREE.Color(0x132830).convertSRGBToLinear() },
+        uDeepColor: { value: linColor(0x132830) },
         uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
-        uSunColor: { value: new THREE.Color(0xffd09b).convertSRGBToLinear() },
+        uSunColor: { value: linColor(0xffd09b) },
         uReflectOn: { value: 1.0 },
-        uFogColor: { value: new THREE.Color(0x7c8691).convertSRGBToLinear() },
-        uFogDensity: { value: 0.011 },
-        uFogOn: { value: 1.0 }
+        uNoiseOn: { value: 1.0 },
+        uFresnelOn: { value: 1.0 },
+        uFogColor: { value: linColor(0x7c8691) },
+        uFogDensity: { value: 0.0115 },
+        uFogOn: { value: 1.0 },
+        uAerator1: { value: new THREE.Vector2(1.8, 25.4) },
+        uAerator2: { value: new THREE.Vector2(-9.6, 23.6) }
       };
 
       var pondGeo = new THREE.PlaneGeometry(180, 180, 1, 1);
@@ -1213,28 +1385,40 @@
         fragmentShader:
           'uniform sampler2D tReflect; uniform float uTime; uniform vec3 uDeepColor;\n' +
           'uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uReflectOn;\n' +
+          'uniform float uNoiseOn; uniform float uFresnelOn;\n' +
           'uniform vec3 uFogColor; uniform float uFogDensity; uniform float uFogOn;\n' +
+          'uniform vec2 uAerator1; uniform vec2 uAerator2;\n' +
           'varying vec4 vReflUv; varying vec3 vWorldPos;\n' +
           'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
           'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n' +
           '  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }\n' +
+          'float fbmW(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<3;i++){ v+=a*noise(p); p*=2.12; a*=0.5; } return v; }\n' +
+          'float aerWave(vec2 wp, vec2 ac, float t){\n' +
+          '  float d = length(wp - ac);\n' +
+          '  return sin(d * 6.5 - t * 6.0) * exp(-d * 0.42);\n' +
+          '}\n' +
           'void main(){\n' +
-          '  vec2 p = vWorldPos.xz * 0.65;\n' +
-          '  float e = 0.09;\n' +
-          '  float t = uTime;\n' +
-          '  float n0 = noise(p + vec2(t*0.28, t*0.18)) + 0.5*noise(p*2.3 - vec2(t*0.22, -t*0.26));\n' +
-          '  float nx = noise(p + vec2(e, 0.0) + vec2(t*0.28, t*0.18)) - n0;\n' +
-          '  float nz = noise(p + vec2(0.0, e) + vec2(t*0.28, t*0.18)) - n0;\n' +
-          '  vec3 N = normalize(vec3(-nx * 0.42, 1.0, -nz * 0.42));\n' +
+          '  vec2 p = vWorldPos.xz * 0.62;\n' +
+          '  float e = 0.085; float t = uTime;\n' +
+          '  float w0 = fbmW(p + vec2(t*0.24, t*0.16)) * uNoiseOn;\n' +
+          '  float wx = fbmW(p + vec2(e, 0.0) + vec2(t*0.24, t*0.16)) * uNoiseOn - w0;\n' +
+          '  float wz = fbmW(p + vec2(0.0, e) + vec2(t*0.24, t*0.16)) * uNoiseOn - w0;\n' +
+          '  float r1 = aerWave(vWorldPos.xz, uAerator1, t);\n' +
+          '  float r2 = aerWave(vWorldPos.xz, uAerator2, t + 1.3);\n' +
+          '  float rw = (r1 + r2) * 0.25;\n' +
+          '  vec3 N = normalize(vec3(-(wx * 0.45 + rw * 0.2), 1.0, -(wz * 0.45 + rw * 0.2)));\n' +
           '  vec3 V = normalize(cameraPosition - vWorldPos);\n' +
-          '  float fres = 0.14 + 0.86 * pow(1.0 - max(dot(N, V), 0.0), 2.8);\n' +
+          '  float fresBase = 0.14 + 0.86 * pow(1.0 - max(dot(N, V), 0.0), 2.8);\n' +
+          '  float fres = mix(0.65, fresBase, uFresnelOn);\n' +
           '  vec2 reflUv = vReflUv.xy / max(vReflUv.w, 0.0001);\n' +
-          '  reflUv = clamp(reflUv + N.xz * 0.018, 0.002, 0.998);\n' +
+          '  reflUv = clamp(reflUv + N.xz * 0.020, 0.002, 0.998);\n' +
           '  vec3 reflCol = texture2D(tReflect, reflUv).rgb;\n' +
           '  vec3 col = mix(uDeepColor, reflCol, fres * uReflectOn * 0.95);\n' +
+          '  float foam = smoothstep(0.32, 0.65, abs(r1) + abs(r2)) * 0.35;\n' +
+          '  col += vec3(0.75, 0.85, 0.92) * foam;\n' +
           '  vec3 H = normalize(uSunDir + V);\n' +
-          '  float spec = pow(max(dot(N, H), 0.0), 90.0);\n' +
-          '  col += uSunColor * spec * 1.1;\n' +
+          '  float spec = pow(max(dot(N, H), 0.0), 96.0);\n' +
+          '  col += uSunColor * spec * 1.35;\n' +
           '  float d = length(cameraPosition - vWorldPos);\n' +
           '  float fAmt = (1.0 - exp(-pow(d * uFogDensity, 2.0))) * uFogOn;\n' +
           '  col = mix(col, uFogColor, clamp(fAmt, 0.0, 1.0));\n' +
@@ -1245,154 +1429,135 @@
       pond.position.set(0, waterY, 0);
       scene.add(pond);
 
-      // ── Pondok Land Island + Tanggul Pemisah Tambak (from satellite & photo #2) ──
+      // Pondok Land Island + Embankment Berms (with subtle procedural displacement on distant berms!)
       var islandH = 0.52;
-      var mainLand = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(36.0, islandH, 30.0)), matConcrete), false, true);
-      mainLand.position.set(-1.5, islandH * 0.5 - 0.04, -1.2);
-      scene.add(mainLand);
-
-      // Concrete dike border around main compound facing tambak
-      var dikeFront = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(37.4, 0.62, 1.35)), matBund), true, true);
-      dikeFront.position.set(-1.5, 0.25, 13.9);
-      scene.add(dikeFront);
-
-      // Foreground tambak divider berm (just like Photo #2!)
-      var dividerBerm = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(58, 0.42, 1.15)), matBund), true, true);
-      dividerBerm.position.set(-2, 0.14, 21.6);
-      scene.add(dividerBerm);
-
-      // East & West distant mangrove embankment berms enclosing the fish ponds
-      var farBermBack = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(110, 0.85, 6.0)), matBund), false, true);
-      farBermBack.position.set(0, 0.25, -34); scene.add(farBermBack);
-      var farBermLeft = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.0, 0.85, 96)), matBund), false, true);
-      farBermLeft.position.set(-38, 0.25, -4); scene.add(farBermLeft);
-      var farBermRight = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.0, 0.85, 96)), matBund), false, true);
-      farBermRight.position.set(36, 0.25, -4); scene.add(farBermRight);
-
-      // Walkway strip between mosque, court, & ponds
       var terraceY = islandH - 0.03;
+      var mainLand = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(36.0, islandH, 30.0)), matConcrete), false, true);
+      mainLand.position.set(-1.5, islandH * 0.5 - 0.04, -1.2); scene.add(mainLand);
+
+      var dikeFront = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(37.4, 0.62, 1.35)), matBund), true, true);
+      dikeFront.position.set(-1.5, 0.25, 13.9); scene.add(dikeFront);
+
+      var dividerBerm = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(58, 0.42, 1.15)), matBund), true, true);
+      dividerBerm.position.set(-2, 0.14, 21.6); scene.add(dividerBerm);
+
+      function makeNoisyBerm(w, h, d, sx, sz, px, py, pz) {
+        var geo = new THREE.BoxGeometry(w, h, d, sx, 1, sz);
+        var pos = geo.attributes.position;
+        for (var i = 0; i < pos.count; i++) {
+          if (pos.getY(i) > 0) {
+            var n = fbm((pos.getX(i) + px) * 0.08, (pos.getZ(i) + pz) * 0.08, 91, 3);
+            pos.setY(i, pos.getY(i) + n * 0.85);
+          }
+        }
+        geo.computeVertexNormals(); ensureUV2(geo);
+        var m = enableShadow(new THREE.Mesh(geo, matBund), false, true);
+        m.position.set(px, py, pz); scene.add(m);
+      }
+      makeNoisyBerm(110, 0.85, 6.0, 28, 3, 0, 0.22, -34);
+      makeNoisyBerm(6.0, 0.85, 96, 3, 24, -38, 0.22, -4);
+      makeNoisyBerm(6.0, 0.85, 96, 3, 24, 36, 0.22, -4);
 
       // ============================================================
-      // 8. BANGUNAN ASLI PONDOK (Dari 5 Foto Referensi)
+      // 8. BANGUNAN ASLI PONDOK (Full UV2, Shadows, Contact AO, PBR!)
       // ============================================================
 
-      // ── A. MASJID UTAMA: Atap Limasan Bertingkat + 2 Menara Kotak + Kanopi Kuning ──
+      // A. MASJID UTAMA: Atap Limasan Bertingkat + 2 Menara Kotak + Kanopi Kuning
       var mosque = new THREE.Group();
       mosque.position.set(-7.6, terraceY, 3.0);
 
-      // Main sanctuary hall (dusty rose walls with arched window facade)
       var hallW = 12.2, hallH = 6.2, hallD = 10.6;
       var hallMesh = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(hallW, hallH, hallD)), [
         matMosqueFacade, matWallBlush, matConcrete, matWallBlush, matMosqueFacade, matWallBlush
       ]));
-      hallMesh.position.y = hallH * 0.5;
-      mosque.add(hallMesh);
+      hallMesh.position.y = hallH * 0.5; mosque.add(hallMesh);
 
-      // Parapet trim molding
       var parapet = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(hallW + 0.3, 0.48, hallD + 0.3)), matTrim));
-      parapet.position.y = hallH + 0.2;
-      mosque.add(parapet);
+      parapet.position.y = hallH + 0.2; mosque.add(parapet);
 
-      // Tiered dark slate LIMASAN / JOGLO roof (2 distinct stepped pyramids, iconic!)
       var roofLower = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(8.6, 2.55, 4)), matRoofDark));
-      roofLower.rotation.y = Math.PI / 4;
-      roofLower.scale.set(1.06, 1.0, 0.94);
-      roofLower.position.y = hallH + 1.55;
-      mosque.add(roofLower);
+      roofLower.rotation.y = Math.PI / 4; roofLower.scale.set(1.06, 1.0, 0.94); roofLower.position.y = hallH + 1.55; mosque.add(roofLower);
 
       var neckBox = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(5.6, 0.85, 5.1)), matCream));
-      neckBox.position.y = hallH + 2.95;
-      mosque.add(neckBox);
+      neckBox.position.y = hallH + 2.95; mosque.add(neckBox);
 
       var roofUpper = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(4.65, 2.15, 4)), matRoofDark));
-      roofUpper.rotation.y = Math.PI / 4;
-      roofUpper.scale.set(1.05, 1.0, 0.95);
-      roofUpper.position.y = hallH + 4.35;
-      mosque.add(roofUpper);
+      roofUpper.rotation.y = Math.PI / 4; roofUpper.scale.set(1.05, 1.0, 0.95); roofUpper.position.y = hallH + 4.35; mosque.add(roofUpper);
 
-      var finial = enableShadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), matMetalWhite));
-      finial.position.y = hallH + 5.65;
-      mosque.add(finial);
+      var finial = enableShadow(new THREE.Mesh(ensureUV2(new THREE.OctahedronGeometry(0.32, 0)), matMetalWhite));
+      finial.position.y = hallH + 5.65; mosque.add(finial);
 
-      // 2 Square Corner Towers (exact silhouette from Photo #1 & #2!)
       [[5.3, 4.9], [-5.3, 4.9]].forEach(function (tp) {
         var tw = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(2.65, 7.6, 2.65)), matWallBlush));
-        tw.position.set(tp[0], 3.8, tp[1]);
-        mosque.add(tw);
+        tw.position.set(tp[0], 3.8, tp[1]); mosque.add(tw);
         var twTrim = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(2.9, 0.42, 2.9)), matTrim));
-        twTrim.position.set(tp[0], 7.65, tp[1]);
-        mosque.add(twTrim);
-        // Narrow vertical accent slits
+        twTrim.position.set(tp[0], 7.65, tp[1]); mosque.add(twTrim);
         [-0.45, 0.45].forEach(function (sx) {
-          var slit = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.4, 0.08), matCream);
-          slit.position.set(tp[0] + sx, 5.4, tp[1] + 1.33);
-          mosque.add(slit);
+          var slit = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.24, 1.4, 0.08)), matCream), false, true);
+          slit.position.set(tp[0] + sx, 5.4, tp[1] + 1.33); mosque.add(slit);
         });
       });
 
-      // Side attached wing (seen in aerial Photo #1 top left)
       var mosqueWing = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.8, 5.2, 9.6)), [
         matWallBlush, matMosqueFacade, matConcrete, matWallBlush, matMosqueFacade, matWallBlush
       ]));
-      mosqueWing.position.set(-9.2, 2.6, 0.2);
-      mosque.add(mosqueWing);
+      mosqueWing.position.set(-9.2, 2.6, 0.2); mosque.add(mosqueWing);
 
-      // Iconic WARM YELLOW TWILIGHT CANOPY facing the fish pond (exact focal glow in Photo #2!)
+      // Iconic WARM YELLOW TWILIGHT CANOPY
       var canopyGroup = new THREE.Group();
       canopyGroup.position.set(0.2, 0, 7.6);
-      var canopyRoof = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.16, 4.2), canopyMat));
+      var canopyRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(9.2, 0.16, 4.2)), canopyMat));
       canopyRoof.position.y = 2.95; canopyRoof.rotation.x = 0.16; canopyGroup.add(canopyRoof);
       [[-4.2, -1.5], [4.2, -1.5], [-4.2, 1.7], [4.2, 1.7]].forEach(function (cp) {
-        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.95, 6), matTrim);
+        var pole = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.06, 0.07, 2.95, 6)), matTrim));
         pole.position.set(cp[0], 1.47, cp[1]); canopyGroup.add(pole);
+        addContactAO(-7.4 + cp[0], terraceY + 0.032, 10.6 + cp[1], 0.65);
       });
       mosque.add(canopyGroup);
       scene.add(mosque);
-      addContactAO(-7.6, terraceY + 0.03, 3.0, 9.5);
+      addContactAO(-7.6, terraceY + 0.025, 3.0, 9.8);
+      addContactAO(-16.8, terraceY + 0.025, 3.2, 6.2);
 
-      // ── B. LAPANGAN BASKET BIRU–KUNING IKONIK (Centerpiece) ──
+      // B. LAPANGAN BASKET BIRU–KUNING IKONIK
       var courtW = 13.4, courtD = 9.0;
-      var courtMesh = enableShadow(new THREE.Mesh(new THREE.PlaneGeometry(courtW, courtD), matCourt), false, true);
+      var courtMesh = enableShadow(new THREE.Mesh(ensureUV2(new THREE.PlaneGeometry(courtW, courtD)), matCourt), false, true);
       courtMesh.rotation.x = -Math.PI / 2;
-      courtMesh.position.set(4.5, terraceY + 0.035, -0.8);
+      courtMesh.position.set(4.5, terraceY + 0.036, -0.8);
       scene.add(courtMesh);
 
-      // 2 Basketball Hoops (white pole, backboard, rim) on west & east edges of court
       [-1, 1].forEach(function (side) {
-        var hg = new THREE.Group();
-        hg.position.set(4.5 + side * (courtW * 0.5 + 0.35), terraceY, -0.8);
-        var pole = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.2, 6), matMetalWhite));
+        var hx = 4.5 + side * (courtW * 0.5 + 0.35);
+        var hg = new THREE.Group(); hg.position.set(hx, terraceY, -0.8);
+        var pole = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.07, 0.09, 3.2, 6)), matMetalWhite));
         pole.position.y = 1.6; hg.add(pole);
-        var arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.09, 0.09), matMetalWhite);
+        var arm = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.75, 0.09, 0.09)), matMetalWhite));
         arm.position.set(-side * 0.36, 2.95, 0); hg.add(arm);
-        var board = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 1.55), matMetalWhite));
+        var board = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.08, 1.05, 1.55)), matMetalWhite));
         board.position.set(-side * 0.72, 2.95, 0); hg.add(board);
-        var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 6, 12), new THREE.MeshStandardMaterial({ color: 0xe6652c, roughness: 0.4 }));
+        var hoop = enableShadow(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 6, 12), matOrangeRim));
         hoop.rotation.x = Math.PI / 2; hoop.position.set(-side * 0.96, 2.68, 0); hg.add(hoop);
         scene.add(hg);
+        addContactAO(hx, terraceY + 0.04, -0.8, 0.72);
       });
 
-      // ── C. GEDUNG ASRAMA & KELAS 2 LANTAI BENTUK L (Photos #1, #2, #3, #4) ──
-      // Wing 1: East side with pitched dark roof (facing tambak & court)
+      // C. GEDUNG ASRAMA & KELAS 2 LANTAI BENTUK L
       var dormEast = new THREE.Group();
       dormEast.position.set(12.2, terraceY, -2.5);
       var deBody = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(5.6, 6.2, 16.5)), [
         matDormLongFacade, matDormLongFacade, matConcrete, matWallBlush, matDormLongFacade, matDormLongFacade
       ]));
       deBody.position.y = 3.1; dormEast.add(deBody);
-      // Gable pitched dark roof
       var gableShape = new THREE.Shape();
       gableShape.moveTo(-3.2, 0); gableShape.lineTo(3.2, 0); gableShape.lineTo(0, 2.55); gableShape.closePath();
       var deRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ExtrudeGeometry(gableShape, { depth: 17.2, bevelEnabled: false })), matRoofDark));
       deRoof.position.set(0, 6.18, -8.6); dormEast.add(deRoof);
-      // Front stair tower accent (from Photo #2 & #4)
       var stairTower = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(5.9, 7.2, 3.0)), matWallBlush));
       stairTower.position.set(0, 3.6, 8.6); dormEast.add(stairTower);
       var stTrim = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.2, 0.36, 3.25)), matTrim));
       stTrim.position.set(0, 7.28, 8.6); dormEast.add(stTrim);
       scene.add(dormEast);
+      addContactAO(12.2, terraceY + 0.024, -2.5, 9.6);
 
-      // Wing 2: North side connecting the L with arched 2nd-floor windows (Photo #3!)
       var dormNorth = new THREE.Group();
       dormNorth.position.set(3.2, terraceY, -10.8);
       var dnBody = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(15.2, 6.2, 5.2)), [
@@ -1401,173 +1566,144 @@
       dnBody.position.y = 3.1; dormNorth.add(dnBody);
       var dnParapet = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(15.5, 0.48, 5.5)), matTrim));
       dnParapet.position.y = 6.38; dormNorth.add(dnParapet);
-      // Subtle low flat roof slab
       var dnRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(14.6, 0.35, 4.6)), matRoofBrown));
       dnRoof.position.y = 6.35; dormNorth.add(dnRoof);
       scene.add(dormNorth);
+      addContactAO(3.2, terraceY + 0.024, -10.8, 8.8);
 
-      // Small brown-roofed outbuilding behind mosque (kitchen/ustadz house seen in Photo #1)
       var auxHouse = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.2, 3.6, 5.2)), matCream));
       auxHouse.position.set(-14.2, terraceY + 1.8, -8.5); scene.add(auxHouse);
       var auxRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(4.9, 1.9, 4)), matRoofBrown));
       auxRoof.rotation.y = Math.PI / 4; auxRoof.position.set(-14.2, terraceY + 4.5, -8.5); scene.add(auxRoof);
+      addContactAO(-14.2, terraceY + 0.024, -8.5, 4.8);
 
-      // ── D. KINCIR AIR TAMBAK (Spinning Paddlewheel Aerators from Photo #2!) ──
+      // D. KINCIR AIR TAMBAK (Spinning Paddlewheel Aerators!)
       var aerators = [];
       function createAerator(ax, az, rotY) {
-        var ag = new THREE.Group();
-        ag.position.set(ax, waterY + 0.14, az);
-        ag.rotation.y = rotY || 0;
-        // Twin blue pontoons
+        var ag = new THREE.Group(); ag.position.set(ax, waterY + 0.14, az); ag.rotation.y = rotY || 0;
         [-0.58, 0.58].forEach(function (px) {
-          var pont = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 1.95), matAeratorBlue));
+          var pont = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.32, 0.24, 1.95)), matAeratorBlue));
           pont.position.set(px, 0, 0); ag.add(pont);
         });
-        // Blue center motor housing
-        var motor = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.72), matAeratorBlue));
+        var motor = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.46, 0.78, 0.72)), matAeratorBlue));
         motor.position.set(0, 0.42, 0); ag.add(motor);
-        // Axle
-        var axle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 8), matMetalWhite);
+        var axle = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 8)), matMetalWhite));
         axle.rotation.z = Math.PI / 2; axle.position.set(0, 0.34, 0.22); ag.add(axle);
-        // 2 spinning white paddlewheels!
         var wheels = [];
         [-0.98, 0.98].forEach(function (wx) {
-          var wg = new THREE.Group();
-          wg.position.set(wx, 0.34, 0.22);
-          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 6, 12), matMetalWhite);
+          var wg = new THREE.Group(); wg.position.set(wx, 0.34, 0.22);
+          var ring = enableShadow(new THREE.Mesh(ensureUV2(new THREE.TorusGeometry(0.34, 0.035, 6, 12)), matMetalWhite));
           ring.rotation.y = Math.PI / 2; wg.add(ring);
           for (var b = 0; b < 6; b++) {
             var ba = (b / 6) * Math.PI * 2;
-            var blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.22), matMetalWhite);
-            blade.position.set(0, Math.sin(ba) * 0.34, Math.cos(ba) * 0.34);
-            blade.rotation.x = -ba;
-            wg.add(blade);
+            var blade = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(0.28, 0.05, 0.22)), matMetalWhite));
+            blade.position.set(0, Math.sin(ba) * 0.34, Math.cos(ba) * 0.34); blade.rotation.x = -ba; wg.add(blade);
           }
-          ag.add(wg);
-          wheels.push(wg);
+          ag.add(wg); wheels.push(wg);
         });
-        scene.add(ag);
-        aerators.push(wheels);
+        scene.add(ag); aerators.push(wheels);
       }
-      createAerator(1.8, 25.4, 0.28);   // Hero foreground aerator (matches Photo #2!)
-      createAerator(-9.6, 23.6, -0.45); // Second pond aerator further left
+      createAerator(1.8, 25.4, 0.28);
+      createAerator(-9.6, 23.6, -0.45);
 
-      // ── E. 10 LENTERA ESTAFET (Sepanjang tanggul tepi tambak) ──
+      // E. 10 LENTERA ESTAFET (Sepanjang tanggul tepi tambak)
       var lanterns = [];
       for (var li = 0; li < 10; li++) {
-        var lx = -14.8 + (li / 9) * 29.6;
-        var lz = 13.9;
-        var lg = new THREE.Group();
-        lg.position.set(lx, 0.54, lz);
-        var post = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 1.95, 6), matTrim));
+        var lx = -14.8 + (li / 9) * 29.6, lz = 13.9;
+        var lg = new THREE.Group(); lg.position.set(lx, 0.54, lz);
+        var post = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.055, 0.08, 1.95, 6)), matTrim));
         post.position.y = 0.98; lg.add(post);
         var lMat = createSSSMat(0xffe19c, 0xffaa33, 0.22, 1.2);
-        lMat.emissive = new THREE.Color(0xf2b84b); lMat.emissiveIntensity = 0.25;
+        lMat.emissive = linColor(0xf2b84b); lMat.emissiveIntensity = 0.3;
         var head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.24), lMat);
         head.position.y = 2.08; lg.add(head);
-        var cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.2, 4), matRoofDark);
+        var cap = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(0.28, 0.2, 4)), matRoofDark));
         cap.position.y = 2.34; cap.rotation.y = Math.PI / 4; lg.add(cap);
-        scene.add(lg);
-        lanterns.push(lMat);
+        scene.add(lg); lanterns.push(lMat);
+        addContactAO(lx, 0.57, lz, 0.48);
       }
 
-      // Tall arched pondok street lamp (seen between mosque & dorm in Photo #2!)
-      var tallLamp = new THREE.Group();
-      tallLamp.position.set(3.2, terraceY, 12.6);
-      var tlPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 6.2, 6), matMetalWhite);
+      var tallLamp = new THREE.Group(); tallLamp.position.set(3.2, terraceY, 12.6);
+      var tlPole = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.06, 0.1, 6.2, 6)), matMetalWhite));
       tlPole.position.y = 3.1; tallLamp.add(tlPole);
       var tlMat = createSSSMat(0xfff0c8, 0xffbb55, 0.2, 1.3);
-      tlMat.emissive = new THREE.Color(0xffd28a); tlMat.emissiveIntensity = 1.6;
+      tlMat.emissive = linColor(0xffd28a); tlMat.emissiveIntensity = 1.75;
       var tlBulb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.3), tlMat);
       tlBulb.position.set(-0.6, 6.1, 0); tallLamp.add(tlBulb);
-      scene.add(tallLamp);
+      scene.add(tallLamp); addContactAO(3.2, terraceY + 0.032, 12.6, 0.65);
 
-      // ── F. 6 POS / BEACON BIDANG OSMIS (Minimalis di sekeliling lapangan biru) ──
+      // F. 6 POS / BEACON BIDANG OSMIS
       var pavilions = [];
-      var divCoords = [
-        [-1.8, 3.2], [-1.8, -4.6], [4.5, -5.6],
-        [9.0, -4.6], [9.0, 3.2], [4.5, 4.4]
-      ];
+      var divCoords = [[-1.8, 3.2], [-1.8, -4.6], [4.5, -5.6], [9.0, -4.6], [9.0, 3.2], [4.5, 4.4]];
       DIVISIONS.forEach(function (div, i) {
         var pos = divCoords[i];
-        var pg = new THREE.Group();
-        pg.position.set(pos[0], terraceY, pos[1]);
-        var plinth = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.9, 6), matTrim));
+        var pg = new THREE.Group(); pg.position.set(pos[0], terraceY, pos[1]);
+        var plinth = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.32, 0.4, 0.9, 6)), matTrim));
         plinth.position.y = 0.45; pg.add(plinth);
         var eMat = applyFresnelRim(new THREE.MeshStandardMaterial({
-          color: div.accent, emissive: div.accent, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.4
+          color: linColor(div.accent), emissive: linColor(div.accent), emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.4
         }), 1.3);
-        var orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), eMat);
+        var orb = enableShadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), eMat), true, false);
         orb.position.y = 1.48; pg.add(orb);
-        scene.add(pg);
+        scene.add(pg); addContactAO(pos[0], terraceY + 0.04, pos[1], 0.85);
         pavilions.push({ mat: eMat, orb: orb, phase: i * 1.1 });
       });
 
-      // ── G. SABUK MANGROVE, PALEM, & BOUGENVILLE PINK (Photos #1, #3, #5) ──
-      function addMangrove(tx, tz, sc) {
-        var tg = new THREE.Group();
-        tg.position.set(tx, 0.12, tz);
-        var trunk = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.24 * sc, 1.3 * sc, 5), matTrunk));
+      // G. SABUK MANGROVE, PALEM, & BOUGENVILLE PINK
+      function addMangrove(tx, tz, sc, withAO) {
+        var tg = new THREE.Group(); tg.position.set(tx, 0.12, tz);
+        var trunk = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.14 * sc, 0.24 * sc, 1.3 * sc, 5)), matTrunk));
         trunk.position.y = 0.65 * sc; tg.add(trunk);
-        var c1 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 * sc, 0), matMangroveA));
+        var c1 = enableShadow(new THREE.Mesh(ensureUV2(new THREE.DodecahedronGeometry(1.45 * sc, 0)), matMangroveA));
         c1.scale.set(1.2, 0.85, 1.15); c1.position.y = 1.85 * sc; tg.add(c1);
-        var c2 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * sc, 0), matMangroveB));
+        var c2 = enableShadow(new THREE.Mesh(ensureUV2(new THREE.DodecahedronGeometry(1.05 * sc, 0)), matMangroveB));
         c2.position.set(0.55 * sc, 2.55 * sc, 0.35 * sc); tg.add(c2);
         tg.rotation.y = (tx * 1.3 + tz * 2.1) % Math.PI;
         scene.add(tg);
+        if (withAO) addContactAO(tx, terraceY + 0.028, tz, 1.9 * sc);
       }
-
-      // Dense mangrove belt enclosing far pond edges (exact look of Satellite & Photo #1)
       for (var mx = -36; mx <= 34; mx += 4.6) {
-        addMangrove(mx + (Math.sin(mx) * 1.1), -33.0 + Math.cos(mx * 0.7) * 1.8, 1.15 + Math.abs(Math.sin(mx * 0.5)) * 0.5);
+        addMangrove(mx + (Math.sin(mx) * 1.1), -33.0 + Math.cos(mx * 0.7) * 1.8, 1.15 + Math.abs(Math.sin(mx * 0.5)) * 0.5, false);
       }
       for (var mz = -30; mz <= 22; mz += 5.0) {
-        addMangrove(-36.5 + Math.sin(mz) * 1.5, mz, 1.1 + Math.abs(Math.cos(mz * 0.6)) * 0.45);
-        addMangrove(34.5 + Math.cos(mz) * 1.5, mz, 1.1 + Math.abs(Math.sin(mz * 0.6)) * 0.45);
+        addMangrove(-36.5 + Math.sin(mz) * 1.5, mz, 1.1 + Math.abs(Math.cos(mz * 0.6)) * 0.45, false);
+        addMangrove(34.5 + Math.cos(mz) * 1.5, mz, 1.1 + Math.abs(Math.sin(mz * 0.6)) * 0.45, false);
       }
-      // Accent courtyard palms/trees & pink bougainvillea (Photo #2 & #3)
       [[1.2, 11.2, 1.05], [8.8, 10.6, 0.95], [15.8, 8.8, 1.15], [-16.6, 8.6, 1.2], [-17.5, -1.5, 1.05], [-3.2, -11.4, 1.15], [14.8, -11.5, 1.2]].forEach(function (tc) {
-        addMangrove(tc[0], tc[1], tc[2]);
+        addMangrove(tc[0], tc[1], tc[2], true);
       });
 
       function addBougenville(bx, bz) {
         var bg = new THREE.Group(); bg.position.set(bx, terraceY, bz);
-        var b1 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), matBougenville));
+        var b1 = enableShadow(new THREE.Mesh(ensureUV2(new THREE.DodecahedronGeometry(0.95, 0)), matBougenville));
         b1.position.y = 0.85; bg.add(b1);
-        var b2 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), matMangroveB));
+        var b2 = enableShadow(new THREE.Mesh(ensureUV2(new THREE.DodecahedronGeometry(0.65, 0)), matMangroveB));
         b2.position.set(0.6, 0.55, 0.4); bg.add(b2);
-        scene.add(bg);
+        scene.add(bg); addContactAO(bx, terraceY + 0.03, bz, 1.45);
       }
-      addBougenville(10.8, 6.2);
-      addBougenville(1.2, 6.8);
+      addBougenville(10.8, 6.2); addBougenville(1.2, 6.8);
 
       // Stars & Ambient Particles
-      var starCount = 260;
-      var starPos = new Float32Array(starCount * 3);
+      var starCount = 260, starPos = new Float32Array(starCount * 3);
       for (var si = 0; si < starCount; si++) {
         var sr = 88 + Math.random() * 34, st = Math.random() * Math.PI * 2, sp = Math.acos(0.16 + Math.random() * 0.84);
-        starPos[si * 3] = sr * Math.sin(sp) * Math.cos(st);
-        starPos[si * 3 + 1] = sr * Math.cos(sp);
-        starPos[si * 3 + 2] = sr * Math.sin(sp) * Math.sin(st);
+        starPos[si * 3] = sr * Math.sin(sp) * Math.cos(st); starPos[si * 3 + 1] = sr * Math.cos(sp); starPos[si * 3 + 2] = sr * Math.sin(sp) * Math.sin(st);
       }
       var starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      var starMat = new THREE.PointsMaterial({ color: 0xfff5dc, size: 0.78, transparent: true, opacity: 0.2, fog: false });
+      var starMat = new THREE.PointsMaterial({ color: linColor(0xfff5dc), size: 0.82, transparent: true, opacity: 0.25, fog: false });
       scene.add(new THREE.Points(starGeo, starMat));
 
-      var pCount = 110;
-      var pPositions = new Float32Array(pCount * 3), pSpeeds = new Float32Array(pCount);
+      var pCount = 110, pPositions = new Float32Array(pCount * 3), pSpeeds = new Float32Array(pCount);
       for (var pi = 0; pi < pCount; pi++) {
-        pPositions[pi * 3] = (Math.random() - 0.5) * 44;
-        pPositions[pi * 3 + 1] = 0.8 + Math.random() * 12;
-        pPositions[pi * 3 + 2] = (Math.random() - 0.5) * 44 + 4;
+        pPositions[pi * 3] = (Math.random() - 0.5) * 44; pPositions[pi * 3 + 1] = 0.8 + Math.random() * 12; pPositions[pi * 3 + 2] = (Math.random() - 0.5) * 44 + 4;
         pSpeeds[pi] = 0.22 + Math.random() * 0.45;
       }
       var pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-      var pMat = new THREE.PointsMaterial({ color: 0xffd28a, size: 0.16, transparent: true, opacity: 0.65 });
+      var pMat = new THREE.PointsMaterial({ color: linColor(0xffd28a), size: 0.16, transparent: true, opacity: 0.65 });
       scene.add(new THREE.Points(pGeo, pMat));
 
       // ============================================================
-      // 9. [10] EMISSIVE BLOOM + [11] ACES TONE MAPPING
+      // 9. [10] TWO-ITERATION SEPARABLE BLOOM + [11] ACES TONE MAPPING
       // ============================================================
       var fullW = Math.max(2, Math.floor(window.innerWidth * dpr));
       var fullH = Math.max(2, Math.floor(window.innerHeight * dpr));
@@ -1583,18 +1719,18 @@
       var fsVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
       var brightMat = new THREE.ShaderMaterial({
-        uniforms: { tDiffuse: { value: sceneRT.texture }, uThreshold: { value: 0.80 } },
+        uniforms: { tDiffuse: { value: sceneRT.texture }, uThreshold: { value: 0.78 } },
         vertexShader: fsVert,
         fragmentShader:
           'uniform sampler2D tDiffuse; uniform float uThreshold; varying vec2 vUv;\n' +
           'void main(){\n' +
           '  vec3 c = texture2D(tDiffuse, vUv).rgb;\n' +
           '  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));\n' +
-          '  float knee = 0.18;\n' +
+          '  float knee = 0.20;\n' +
           '  float soft = clamp(lum - uThreshold + knee, 0.0, 2.0 * knee);\n' +
           '  soft = (soft * soft) / (4.0 * knee + 0.0001);\n' +
           '  float contrib = max(soft, lum - uThreshold) / max(lum, 0.0001);\n' +
-          '  gl_FragColor = vec4(c * clamp(contrib, 0.0, 1.5), 1.0);\n' +
+          '  gl_FragColor = vec4(c * clamp(contrib, 0.0, 1.6), 1.0);\n' +
           '}'
       });
 
@@ -1616,7 +1752,7 @@
       var compositeMat = new THREE.ShaderMaterial({
         uniforms: {
           tScene: { value: sceneRT.texture }, tBloom: { value: blurRT2.texture },
-          uBloomStrength: { value: 0.56 }, uExposure: { value: 1.02 },
+          uBloomStrength: { value: 0.58 }, uExposure: { value: 1.02 },
           uBloomOn: { value: 1.0 }, uAcesOn: { value: 1.0 }
         },
         vertexShader: fsVert,
@@ -1638,21 +1774,58 @@
       var fsMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), brightMat);
       fsScene.add(fsMesh);
 
-      // Wire Optics Checkboxes
-      document.getElementById('opt-shadow').addEventListener('change', function (e) {
-        fxFlags.shadow = e.target.checked; sunLight.castShadow = fxFlags.shadow; renderer.shadowMap.needsUpdate = true; updateFxCount();
+      // Wire ALL 11 Live Optics Checkboxes!
+      function applyFlag(key, val) {
+        fxFlags[key] = val;
+        if (key === 'noise') {
+          waterUniforms.uNoiseOn.value = val ? 1.0 : 0.0;
+          skyUniforms.uNoiseOn.value = val ? 1.0 : 0.0;
+        } else if (key === 'bump') {
+          bumpRecords.forEach(function (r) { r.mat.bumpScale = val ? r.baseScale : 0.0; });
+        } else if (key === 'rough') {
+          roughRecords.forEach(function (r) {
+            r.mat.roughnessMap = val ? r.map : null;
+            r.mat.roughness = val ? 1.0 : r.fallback;
+            r.mat.needsUpdate = true;
+          });
+        } else if (key === 'ao') {
+          aoRecords.forEach(function (r) { r.mat.aoMapIntensity = val ? r.baseInt : 0.0; });
+          aoDiscs.forEach(function (d) { d.visible = val; });
+        } else if (key === 'shadow') {
+          sunLight.castShadow = val; renderer.shadowMap.needsUpdate = true;
+        } else if (key === 'sss') {
+          sssUniforms.uSssStrength.value = val ? 0.62 : 0.0;
+        } else if (key === 'reflect') {
+          waterUniforms.uReflectOn.value = val ? 1.0 : 0.0;
+        } else if (key === 'fresnel') {
+          rimUniforms.uRimOn.value = val ? 1.0 : 0.0;
+          waterUniforms.uFresnelOn.value = val ? 1.0 : 0.0;
+        } else if (key === 'fog') {
+          scene.fog = val ? fog : null;
+          waterUniforms.uFogOn.value = val ? 1.0 : 0.0;
+          skyUniforms.uFogOn.value = val ? 1.0 : 0.0;
+        } else if (key === 'bloom') {
+          compositeMat.uniforms.uBloomOn.value = val ? 1.0 : 0.0;
+        } else if (key === 'aces') {
+          compositeMat.uniforms.uAcesOn.value = val ? 1.0 : 0.0;
+        }
+        updateFxCount();
+      }
+
+      var flagMap = [
+        ['opt-noise', 'noise'], ['opt-bump', 'bump'], ['opt-rough', 'rough'], ['opt-ao', 'ao'],
+        ['opt-shadow', 'shadow'], ['opt-sss', 'sss'], ['opt-reflect', 'reflect'], ['opt-fresnel', 'fresnel'],
+        ['opt-fog', 'fog'], ['opt-bloom', 'bloom'], ['opt-aces', 'aces']
+      ];
+      flagMap.forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        el.addEventListener('change', function (e) { applyFlag(pair[1], e.target.checked); });
       });
-      document.getElementById('opt-reflect').addEventListener('change', function (e) {
-        fxFlags.reflect = e.target.checked; waterUniforms.uReflectOn.value = fxFlags.reflect ? 1.0 : 0.0; updateFxCount();
-      });
-      document.getElementById('opt-fog').addEventListener('change', function (e) {
-        fxFlags.fog = e.target.checked; scene.fog = fxFlags.fog ? fog : null; waterUniforms.uFogOn.value = fxFlags.fog ? 1.0 : 0.0; updateFxCount();
-      });
-      document.getElementById('opt-bloom').addEventListener('change', function (e) {
-        fxFlags.bloom = e.target.checked; compositeMat.uniforms.uBloomOn.value = fxFlags.bloom ? 1.0 : 0.0; updateFxCount();
-      });
-      document.getElementById('opt-aces').addEventListener('change', function (e) {
-        fxFlags.aces = e.target.checked; compositeMat.uniforms.uAcesOn.value = fxFlags.aces ? 1.0 : 0.0; updateFxCount();
+      document.getElementById('fx-reset').addEventListener('click', function () {
+        flagMap.forEach(function (pair) {
+          document.getElementById(pair[0]).checked = true;
+          applyFlag(pair[1], true);
+        });
       });
 
       // Sky & Lighting Interpolation
@@ -1667,7 +1840,9 @@
         tmpA.setHex(a.bot).convertSRGBToLinear(); tmpB.setHex(b.bot).convertSRGBToLinear();
         skyUniforms.uBot.value.copy(tmpA).lerp(tmpB, t);
         tmpA.setHex(a.fog).convertSRGBToLinear(); tmpB.setHex(b.fog).convertSRGBToLinear();
-        fog.color.copy(tmpA).lerp(tmpB, t); waterUniforms.uFogColor.value.copy(fog.color);
+        fog.color.copy(tmpA).lerp(tmpB, t);
+        waterUniforms.uFogColor.value.copy(fog.color);
+        skyUniforms.uFogColor.value.copy(fog.color);
         fog.density = a.fogDens + (b.fogDens - a.fogDens) * t;
         waterUniforms.uFogDensity.value = fog.density;
 
@@ -1693,10 +1868,10 @@
         compositeMat.uniforms.uExposure.value = a.expo + (b.expo - a.expo) * t;
         compositeMat.uniforms.uBloomStrength.value = a.bloom + (b.bloom - a.bloom) * t;
         skyUniforms.uCloudAmt.value = (1.0 - starMat.opacity * 0.85) * 0.30;
-        rimUniforms.uRimStrength.value = 0.22 + starMat.opacity * 0.26;
+        rimUniforms.uRimStrength.value = 0.24 + starMat.opacity * 0.28;
       }
 
-      // Mirrored Reflection Camera
+      // Mirrored Reflection Camera with Clip Plane (textbook [07] Planar Reflection)
       var reflectCam = new THREE.PerspectiveCamera(), reflTarget = new THREE.Vector3();
       function updatePlanarReflection() {
         if (!fxFlags.reflect) return;
@@ -1714,7 +1889,9 @@
 
         pond.visible = false;
         var prevAuto = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+        renderer.clippingPlanes = [waterClipPlane];
         renderer.setRenderTarget(reflRT); renderer.clear(); renderer.render(scene, reflectCam);
+        renderer.clippingPlanes = [];
         renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = prevAuto;
         pond.visible = true;
       }
@@ -1757,25 +1934,22 @@
         waterUniforms.uSunDir.value.copy(sunLight.position).normalize();
         sssUniforms.uSunDir.value.copy(waterUniforms.uSunDir.value).transformDirection(camera.matrixWorldInverse);
 
-        // Spinning pond paddlewheel aerators!
         if (!prefersReducedMotion) {
           aerators.forEach(function (wheels, ai) {
             wheels.forEach(function (wg) { wg.rotation.x = elapsed * (3.6 + ai * 0.4); });
           });
         }
 
-        // 10 embankment lanterns wave
         lanterns.forEach(function (lm, i) {
           var on = Math.max(0, Math.min(1, (smoothProgress - (0.24 + i * 0.022)) / 0.08));
-          var baseTwilight = (smoothProgress < 0.14 || smoothProgress > 0.62) ? 0.85 : 0.18;
-          lm.emissiveIntensity = baseTwilight + on * 1.65;
+          var baseTwilight = (smoothProgress < 0.14 || smoothProgress > 0.62) ? 0.90 : 0.18;
+          lm.emissiveIntensity = baseTwilight + on * 1.75;
         });
 
-        // 6 division beacons around the blue court
         pavilions.forEach(function (pav, i) {
           var divOn = Math.max(0, Math.min(1, (smoothProgress - 0.54 - i * 0.025) / 0.12));
           var isSel = i === selectedDivIdx && smoothProgress > 0.54;
-          pav.mat.emissiveIntensity = 0.25 + divOn * (isSel ? 2.2 : 0.95);
+          pav.mat.emissiveIntensity = 0.25 + divOn * (isSel ? 2.3 : 1.0);
           if (!prefersReducedMotion) {
             pav.orb.position.y = 1.48 + Math.sin(elapsed * 1.8 + pav.phase) * 0.10;
             pav.orb.rotation.y = elapsed * (isSel ? 1.4 : 0.55) + pav.phase;
@@ -1797,18 +1971,28 @@
         updatePlanarReflection();
         // 2) Main Scene Pass
         renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
-        // 3) Bloom Pass
+        // 3) Two-Iteration Separable Gaussian Bloom Pass
         if (fxFlags.bloom) {
           fsMesh.material = brightMat; brightMat.uniforms.tDiffuse.value = sceneRT.texture;
           renderer.setRenderTarget(brightRT); renderer.render(fsScene, fsCam);
-          fsMesh.material = blurMat; blurMat.uniforms.tDiffuse.value = brightRT.texture;
-          blurMat.uniforms.uDir.value.set(1.0 / bW, 0.0);
+
+          fsMesh.material = blurMat;
+          // Iteration 1 (tight radius)
+          blurMat.uniforms.tDiffuse.value = brightRT.texture;
+          blurMat.uniforms.uDir.value.set(1.2 / bW, 0.0);
           renderer.setRenderTarget(blurRT1); renderer.render(fsScene, fsCam);
           blurMat.uniforms.tDiffuse.value = blurRT1.texture;
-          blurMat.uniforms.uDir.value.set(0.0, 1.0 / bH);
+          blurMat.uniforms.uDir.value.set(0.0, 1.2 / bH);
+          renderer.setRenderTarget(blurRT2); renderer.render(fsScene, fsCam);
+          // Iteration 2 (wide silky halo)
+          blurMat.uniforms.tDiffuse.value = blurRT2.texture;
+          blurMat.uniforms.uDir.value.set(2.5 / bW, 0.0);
+          renderer.setRenderTarget(blurRT1); renderer.render(fsScene, fsCam);
+          blurMat.uniforms.tDiffuse.value = blurRT1.texture;
+          blurMat.uniforms.uDir.value.set(0.0, 2.5 / bH);
           renderer.setRenderTarget(blurRT2); renderer.render(fsScene, fsCam);
         }
-        // 4) Composite + ACES + Gamma
+        // 4) Final Composite + ACES Filmic Tone Mapping + Gamma
         fsMesh.material = compositeMat;
         renderer.setRenderTarget(null); renderer.render(fsScene, fsCam);
       }
