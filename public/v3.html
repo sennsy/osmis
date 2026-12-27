@@ -4,22 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Dari Fajar ke Amanah — OSMIS v3</title>
+  <title>Dari Tambak ke Amanah — OSMIS v3</title>
   <link rel="icon" href="/logo_utama.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-fallback: #0d1614;
+      --bg-fallback: #121c22;
       --ink: #f7f3ea;
-      --ink-muted: #cdd4cf;
+      --ink-muted: #d2d8d4;
       --ink-dim: #9aa69e;
       --accent: #f2b84b;
-      --emerald: #2b5c46;
-      --panel-bg: rgba(13, 22, 20, 0.58);
-      --panel-bg-strong: rgba(13, 22, 20, 0.80);
-      --panel-border: rgba(247, 243, 234, 0.14);
+      --blush: #d8bcb6;
+      --court-blue: #2d74d6;
+      --panel-bg: rgba(12, 20, 22, 0.62);
+      --panel-bg-strong: rgba(12, 20, 22, 0.84);
+      --panel-border: rgba(247, 243, 234, 0.16);
       --font-display: 'Fraunces', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-mono: 'Space Mono', ui-monospace, monospace;
@@ -28,7 +29,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: auto; background-color: var(--bg-fallback); }
     body {
-      background: linear-gradient(180deg, #0f1a2b 0%, #243b55 24%, #88a3a0 45%, #c87952 68%, #0d1614 100%);
+      background: linear-gradient(180deg, #1b2f45 0%, #3a5d7c 22%, #74a2c7 44%, #c98663 68%, #0f171c 100%);
       color: var(--ink);
       font-family: var(--font-sans);
       overflow-x: hidden;
@@ -51,8 +52,8 @@
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 80% 70% at 15% 55%, rgba(11, 18, 17, 0.48) 0%, rgba(11, 18, 17, 0.10) 60%, transparent 100%),
-        linear-gradient(180deg, rgba(11, 18, 17, 0.30) 0%, transparent 22%, transparent 72%, rgba(11, 18, 17, 0.50) 100%);
+        radial-gradient(ellipse 80% 70% at 15% 55%, rgba(10, 16, 20, 0.44) 0%, rgba(10, 16, 20, 0.08) 60%, transparent 100%),
+        linear-gradient(180deg, rgba(10, 16, 20, 0.28) 0%, transparent 22%, transparent 72%, rgba(10, 16, 20, 0.46) 100%);
     }
 
     .hud-top {
@@ -76,7 +77,7 @@
       color: var(--ink);
       padding: 0.42rem 0.78rem 0.42rem 0.52rem;
       border-radius: 999px;
-      background: rgba(13, 22, 20, 0.50);
+      background: rgba(12, 20, 22, 0.56);
       border: 1px solid var(--panel-border);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -90,7 +91,7 @@
       gap: 0.55rem;
       padding: 0.42rem 0.85rem;
       border-radius: 999px;
-      background: rgba(13, 22, 20, 0.50);
+      background: rgba(12, 20, 22, 0.56);
       border: 1px solid var(--panel-border);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -122,13 +123,13 @@
     .rail-label {
       font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase;
       opacity: 0; transform: translateX(6px); transition: opacity 0.2s ease, transform 0.2s ease;
-      background: rgba(13, 22, 20, 0.72); padding: 0.18rem 0.48rem; border-radius: 4px;
+      background: rgba(12, 20, 22, 0.78); padding: 0.18rem 0.48rem; border-radius: 4px;
       border: 1px solid var(--panel-border); white-space: nowrap;
     }
     .rail-btn:hover .rail-label, .rail-btn.active .rail-label { opacity: 1; transform: translateX(0); }
     .rail-dot {
       width: 9px; height: 9px; border-radius: 50%;
-      border: 1px solid rgba(247, 243, 234, 0.48); background: rgba(13, 22, 20, 0.45);
+      border: 1px solid rgba(247, 243, 234, 0.5); background: rgba(12, 20, 22, 0.48);
       transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
     }
     .rail-btn.active .rail-dot {
@@ -156,7 +157,7 @@
       padding: 0.42rem 0.78rem;
       border-radius: 8px;
       border: 1px solid var(--panel-border);
-      background: rgba(13, 22, 20, 0.62);
+      background: rgba(12, 20, 22, 0.68);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: var(--ink-muted);
@@ -166,7 +167,7 @@
       text-transform: uppercase;
       cursor: pointer;
     }
-    .fx-toggle:hover { color: var(--ink); border-color: rgba(242, 184, 75, 0.42); }
+    .fx-toggle:hover { color: var(--ink); border-color: rgba(242, 184, 75, 0.45); }
     .fx-panel {
       display: none;
       width: 248px;
@@ -199,7 +200,7 @@
     }
     .progress-bar-fill {
       height: 100%; width: 0%;
-      background: linear-gradient(90deg, #5ea882 0%, var(--accent) 100%);
+      background: linear-gradient(90deg, #2d74d6 0%, #f2b84b 100%);
       transition: width 0.08s linear;
     }
 
@@ -209,7 +210,7 @@
       padding: clamp(5.5rem, 11vh, 7.5rem) clamp(1.1rem, 4.5vw, 3.75rem) clamp(4rem, 9vh, 6rem);
       display: flex; align-items: center;
     }
-    .chapter.chapter-end { min-height: 110vh; align-items: center; justify-content: center; }
+    .chapter.chapter-end { min-height: 112vh; align-items: center; justify-content: center; }
     .chapter.align-right { justify-content: flex-end; }
     .chapter.align-center { justify-content: center; }
 
@@ -219,9 +220,9 @@
       border-radius: 18px;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.32);
       opacity: 0.28; transform: translateY(20px);
       transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
     }
@@ -257,10 +258,10 @@
     @media (max-width: 520px) { .ledger-grid { grid-template-columns: 1fr; } }
     .ledger-item {
       padding: 0.48rem 0.68rem; border-radius: 8px;
-      background: rgba(247, 243, 234, 0.05); border: 1px solid rgba(247, 243, 234, 0.08);
+      background: rgba(247, 243, 234, 0.06); border: 1px solid rgba(247, 243, 234, 0.09);
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
-    .ledger-item.lit { background: rgba(242, 184, 75, 0.14); border-color: rgba(242, 184, 75, 0.48); }
+    .ledger-item.lit { background: rgba(242, 184, 75, 0.16); border-color: rgba(242, 184, 75, 0.52); }
     .ledger-year { font-family: var(--font-mono); font-size: 0.66rem; color: var(--accent); display: block; }
     .ledger-name { font-size: 0.78rem; color: var(--ink); font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -278,14 +279,14 @@
     .div-tab {
       font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.05em; text-transform: uppercase;
       padding: 0.42rem 0.72rem; border-radius: 8px;
-      border: 1px solid var(--panel-border); background: rgba(247, 243, 234, 0.06);
+      border: 1px solid var(--panel-border); background: rgba(247, 243, 234, 0.07);
       color: var(--ink-muted); cursor: pointer; transition: all 0.2s ease;
     }
     .div-tab:hover { border-color: rgba(247, 243, 234, 0.35); color: var(--ink); }
     .div-tab.active { background: var(--accent); border-color: var(--accent); color: #141715; font-weight: 700; }
     .div-detail {
       margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 12px;
-      background: rgba(10, 17, 15, 0.64); border: 1px solid var(--panel-border);
+      background: rgba(10, 17, 20, 0.70); border: 1px solid var(--panel-border);
     }
     .div-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.65rem; }
     .div-detail-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--ink); }
@@ -326,15 +327,15 @@
     </a>
     <div class="hud-phase" aria-live="polite">
       <span class="phase-dot"></span>
-      <span id="phase-label">01 · SUBUH</span>
+      <span id="phase-label">01 · TEPI TAMBAK</span>
     </div>
   </header>
 
   <nav class="chapter-rail" aria-label="Navigasi adegan">
-    <button class="rail-btn active" data-target="scene-1" type="button"><span class="rail-label">01 · Sebelum Azan</span><span class="rail-dot"></span></button>
+    <button class="rail-btn active" data-target="scene-1" type="button"><span class="rail-label">01 · Tepi Tambak</span><span class="rail-dot"></span></button>
     <button class="rail-btn" data-target="scene-2" type="button"><span class="rail-label">02 · Tiga Penyangga</span><span class="rail-dot"></span></button>
     <button class="rail-btn" data-target="scene-3" type="button"><span class="rail-label">03 · Sepuluh Lentera</span><span class="rail-dot"></span></button>
-    <button class="rail-btn" data-target="scene-4" type="button"><span class="rail-label">04 · Lingkaran Inti</span><span class="rail-dot"></span></button>
+    <button class="rail-btn" data-target="scene-4" type="button"><span class="rail-label">04 · Masjid &amp; Inti</span><span class="rail-dot"></span></button>
     <button class="rail-btn" data-target="scene-5" type="button"><span class="rail-label">05 · Enam Bidang</span><span class="rail-dot"></span></button>
     <button class="rail-btn" data-target="scene-6" type="button"><span class="rail-label">06 · Tetap Terang</span><span class="rail-dot"></span></button>
   </nav>
@@ -370,51 +371,50 @@
   <div class="webgl-note" id="webgl-note">Mode ringan aktif (WebGL tidak tersedia di perangkat ini).</div>
 
   <main class="story-track" id="story-track">
-    <section class="chapter is-visible" id="scene-1" data-phase="01 · SUBUH">
+    <section class="chapter is-visible" id="scene-1" data-phase="01 · TEPI TAMBAK">
       <article class="story-card">
         <div class="chapter-eyebrow">01 / 06 · Ma&rsquo;had Imam Syafi&rsquo;i Brebes</div>
-        <h1 class="chapter-title">Sebelum pondok ramai, <em>ada yang menyalakan lampu lebih dulu.</em></h1>
+        <h1 class="chapter-title">Di balik tambak yang tenang, <em>lampu pondok menyala lebih dulu.</em></h1>
         <p class="chapter-body">
-          Bukan untuk berdiri paling tinggi, bukan pula sekadar nama di papan struktur.
-          OSMIS lahir dari santri yang memilih ikut menjaga—agar shaf tetap rapi, langkah tetap tenang,
-          dan tempat kita belajar terasa seperti rumah.
+          Sebelum suara langkah memenuhi lapangan biru dan atap limasan masjid disambut cahaya pagi,
+          OSMIS sudah bergerak dari tepi—menjaga shaf, ketertiban asrama, dan suasana belajar agar terasa seperti rumah sendiri.
         </p>
-        <div class="scroll-cue"><span class="scroll-cue-line"></span><span>Gulir perlahan untuk berjalan masuk</span></div>
+        <div class="scroll-cue"><span class="scroll-cue-line"></span><span>Gulir perlahan dari tambak ke dalam pondok</span></div>
       </article>
     </section>
 
-    <section class="chapter align-right" id="scene-2" data-phase="02 · FAJAR">
+    <section class="chapter align-right" id="scene-2" data-phase="02 · LAPANGAN BIRU">
       <article class="story-card">
         <div class="chapter-eyebrow">02 / 06 · Tiga Penyangga</div>
-        <h2 class="chapter-title">Tiga kata sederhana, <em>diuji setiap hari.</em></h2>
+        <h2 class="chapter-title">Tiga sikap sederhana, <em>teruji di setiap apel dan asrama.</em></h2>
         <p class="chapter-body">
-          Di balik kegiatan harian dari pagi sampai malam, amanah kami bertumpu pada tiga sikap kecil yang terus kami jaga bersama.
+          Di pelataran lapangan biru yang diapit gedung L, setiap agenda harian dari subuh sampai malam bertumpu pada tiga penyangga amanah yang terus kami rawat.
         </p>
         <div class="pillars-mini">
-          <div class="pillar-mini-row"><span class="pillar-mini-idx">01</span><div><strong>Membina</strong><span>Mengajak lewat teladan, membangun lingkungan yang santun dan saling menguatkan.</span></div></div>
-          <div class="pillar-mini-row"><span class="pillar-mini-idx">02</span><div><strong>Menjaga</strong><span>Merawat ibadah, ketertiban, bahasa, dan nilai Al-Qur&rsquo;an serta As-Sunnah.</span></div></div>
-          <div class="pillar-mini-row"><span class="pillar-mini-idx">03</span><div><strong>Mengabdi</strong><span>Hadir paling dulu saat dibutuhkan, bekerja dalam diam demi kenyamanan bersama.</span></div></div>
+          <div class="pillar-mini-row"><span class="pillar-mini-idx">01</span><div><strong>Membina</strong><span>Mengajak lewat teladan, membangun lingkungan santri yang santun dan saling menguatkan.</span></div></div>
+          <div class="pillar-mini-row"><span class="pillar-mini-idx">02</span><div><strong>Menjaga</strong><span>Merawat ibadah, bahasa Arab, kebersihan kamar, dan adab sesuai Al-Qur&rsquo;an serta As-Sunnah.</span></div></div>
+          <div class="pillar-mini-row"><span class="pillar-mini-idx">03</span><div><strong>Mengabdi</strong><span>Hadir lebih awal saat dibutuhkan, bekerja rapi dalam diam demi kenyamanan bersama.</span></div></div>
         </div>
       </article>
     </section>
 
-    <section class="chapter" id="scene-3" data-phase="03 · SIANG">
+    <section class="chapter" id="scene-3" data-phase="03 · ESTAFET">
       <article class="story-card wide">
         <div class="chapter-eyebrow">03 / 06 · Estafet 2017–2027</div>
-        <h2 class="chapter-title">Sepuluh lentera, <em>satu api yang berpindah.</em></h2>
+        <h2 class="chapter-title">Sepuluh lentera, <em>satu cahaya yang terus berpindah.</em></h2>
         <p class="chapter-body">
-          Tahun berganti dan wajah-wajah baru datang meneruskan. Setiap tiang di tepi kolam itu menyimpan jejak satu generasi yang pernah memikul amanah di pundaknya.
+          Tahun berganti dan wajah-wajah baru berdiri di tanggul yang sama. Setiap lentera di sepanjang tepi tambak menyimpan jejak satu angkatan yang pernah memikul amanah OSMIS.
         </p>
         <div class="ledger-grid" id="ledger-grid"></div>
       </article>
     </section>
 
-    <section class="chapter align-right" id="scene-4" data-phase="04 · SENJA">
+    <section class="chapter align-right" id="scene-4" data-phase="04 · MASJID &amp; INTI">
       <article class="story-card">
         <div class="chapter-eyebrow">04 / 06 · Lingkaran Inti 2026–2027</div>
-        <h2 class="chapter-title">Tiga titik tumpu yang <em>menyatukan arah.</em></h2>
+        <h2 class="chapter-title">Menghadap masjid, <em>menyatukan satu arah langkah.</em></h2>
         <p class="chapter-body">
-          Ketika langit mulai turun dan jadwal kembali padat, koordinasi pusatlah yang menjaga enam bidang tetap melangkah dalam satu irama.
+          Di bawah kanopi kuning hangat saat langit mulai meredup, koordinasi pusat menjaga keenam bidang tetap bergerak selaras dalam satu irama pondok.
         </p>
         <div class="core-grid">
           <div class="core-row"><span class="core-role">Ketua OSMIS</span><span class="core-name">Muhammad Tegar Bimantoro</span></div>
@@ -424,25 +424,25 @@
       </article>
     </section>
 
-    <section class="chapter" id="scene-5" data-phase="05 · PETANG">
+    <section class="chapter" id="scene-5" data-phase="05 · ENAM BIDANG">
       <article class="story-card wide">
         <div class="chapter-eyebrow">05 / 06 · Enam Penjaga Ritme</div>
-        <h2 class="chapter-title">Enam bidang, <em>saling menopang tanpa henti.</em></h2>
+        <h2 class="chapter-title">Enam bidang, <em>mengelilingi hidup santri tanpa henti.</em></h2>
         <p class="chapter-body">
-          Dari mufradat pertama selepas subuh sampai pintu asrama saat malam—pilih salah satu paviliun untuk menyalakannya dan melihat siapa saja yang bekerja di baliknya.
+          Dari mufradat pagi hingga pengecekan pintu asrama malam—pilih salah satu bidang di bawah untuk menyalakan posnya di sekeliling lapangan biru pondok.
         </p>
         <div class="div-tabs" id="div-tabs" role="tablist" aria-label="Pilih bidang OSMIS"></div>
         <div class="div-detail" id="div-detail" aria-live="polite"></div>
       </article>
     </section>
 
-    <section class="chapter chapter-end align-center" id="scene-6" data-phase="06 · MALAM">
+    <section class="chapter chapter-end align-center" id="scene-6" data-phase="06 · MALAM BREBES">
       <article class="story-card center-card">
         <div class="chapter-eyebrow">06 / 06 · Pesan Penutup</div>
-        <h2 class="chapter-title">Suatu hari, kita pun akan <em>jadi cerita lama.</em></h2>
+        <h2 class="chapter-title">Suatu hari, kita pun akan <em>menjadi cerita di dinding asrama.</em></h2>
         <p class="chapter-body">
-          Masa kepengurusan hanya sebentar. Yang membuatnya berarti bukan banyaknya acara atau foto di galeri,
-          tapi ketenangan dan kebaikan yang masih terasa lama setelah kita melangkah keluar dari gerbang ini.
+          Masa kepengurusan memang singkat. Yang tersisa bukan ramainya acara atau foto di galeri,
+          melainkan lampu yang masih terasa hangat di jendela pondok dan kebaikan yang terus hidup jauh setelah kita melangkah keluar gerbang.
         </p>
         <div class="closing-links">
           <a class="closing-btn primary" href="/gallery">Jelajahi Galeri</a>
@@ -461,7 +461,7 @@
       'use strict';
 
       // ============================================================
-      // 1. DATA — Ubah teks periode, pengurus, & program di sini
+      // 1. DATA OSMIS (Ubah periode, pengurus, & program di sini)
       // ============================================================
       var PERIODS = [
         { year: '2017–2018', leader: 'Alamsyah' },
@@ -485,7 +485,7 @@
             'Membantu Kesantrian menegakkan disiplin dan pembiasaan sunnah pondok.',
             'Mendata pelanggaran disiplin mingguan dan berkonsultasi dengan pembimbing.'
           ],
-          accent: 0xd9a74a
+          accent: 0xf2b84b
         },
         {
           id: 'ibadah', short: 'Ibadah', name: 'Bidang Ibadah',
@@ -495,7 +495,7 @@
             'Mengajak santri menjaga shalat berjamaah, salam, dan sunnah harian.',
             'Menganjurkan puasa Senin–Kamis serta gamis putih setiap hari Jum’at.'
           ],
-          accent: 0x5ea882
+          accent: 0x55c48c
         },
         {
           id: 'kebersihan', short: 'Kebersihan', name: 'Kebersihan & Olahraga',
@@ -505,7 +505,7 @@
             'Mengontrol kerja bakti dan kebersihan umum setiap Ahad pagi.',
             'Mengatur kedisiplinan kamar serta kegiatan olahraga santri.'
           ],
-          accent: 0x67b5a6
+          accent: 0x4ea7e8
         },
         {
           id: 'dapur', short: 'Dapur & Kes', name: 'Dapur & Kesehatan',
@@ -515,7 +515,7 @@
             'Mengadakan lari pagi rutin di hari Ahad untuk kebugaran santri.',
             'Evaluasi berkala pelayanan makan dan kesehatan bersama pembimbing.'
           ],
-          accent: 0xe08f5a
+          accent: 0xf08c54
         },
         {
           id: 'bahasa', short: 'Bahasa', name: 'Bidang Bahasa',
@@ -525,7 +525,7 @@
             'Menjaga iklim berbahasa resmi Arab dan pembiasaan mufradat harian.',
             'Merekap dan mengevaluasi kedisiplinan bahasa santri setiap pekan.'
           ],
-          accent: 0x9aaad9
+          accent: 0x9ab0f2
         },
         {
           id: 'sarpras', short: 'Sarpras', name: 'Sarana & Prasarana',
@@ -535,42 +535,56 @@
             'Merawat inventaris pondok serta pengecekan kipas angin asrama.',
             'Pemeriksaan rutin perlengkapan kamar mandi dan kelistrikan mingguan.'
           ],
-          accent: 0xc8b28e
+          accent: 0xd9b89c
         }
       ];
 
       // ============================================================
-      // 2. PALET & POSISI KAMERA (1 titik per adegan)
+      // 2. PALET LANGIT (Senja Tambak -> Pagi Cerah -> Malam Lampu Hangat)
+      //    & JALUR KAMERA (Tambak & Kincir -> Lapangan -> Masjid -> Drone)
       // ============================================================
       var SKY_KEYS = [
-        { p: 0.00, top: 0x0f1a2b, bot: 0x243b55, fog: 0x1a2c42, sunCol: 0x8fb3e8, sunInt: 0.72, amb: 0.38, fogDens: 0.023, star: 0.78, expo: 1.08, bloom: 0.62 },
-        { p: 0.22, top: 0x456982, bot: 0xe7c6a5, fog: 0xc2b09e, sunCol: 0xffd5a2, sunInt: 1.35, amb: 0.56, fogDens: 0.017, star: 0.14, expo: 0.96, bloom: 0.34 },
-        { p: 0.44, top: 0x7ea8a4, bot: 0xefe5d1, fog: 0xd9d7c7, sunCol: 0xfff1d6, sunInt: 1.65, amb: 0.72, fogDens: 0.013, star: 0.00, expo: 0.88, bloom: 0.22 },
-        { p: 0.66, top: 0x3a2c43, bot: 0xc87952, fog: 0x714b4c, sunCol: 0xffb37a, sunInt: 1.25, amb: 0.48, fogDens: 0.018, star: 0.38, expo: 1.00, bloom: 0.55 },
-        { p: 0.85, top: 0x0d1614, bot: 0x1c2f2a, fog: 0x13221f, sunCol: 0xb7d5cc, sunInt: 0.68, amb: 0.32, fogDens: 0.016, star: 0.94, expo: 1.12, bloom: 0.78 },
-        { p: 1.00, top: 0x0b1211, bot: 0x192b27, fog: 0x101e1b, sunCol: 0xc3dfd6, sunInt: 0.65, amb: 0.30, fogDens: 0.015, star: 1.00, expo: 1.14, bloom: 0.82 }
+        // 01 Tepi Tambak — Biru senja awal seperti foto referensi #2 (pantulan jernih + kanopi kuning)
+        { p: 0.00, top: 0x2b4560, bot: 0xc2b0a4, fog: 0x7c8691, sunCol: 0xffd09b, sunInt: 0.85, amb: 0.44, fogDens: 0.011, star: 0.18, winGlow: 1.45, canopyGlow: 2.15, expo: 1.02, bloom: 0.56 },
+        // 02 Lapangan Biru — Pagi cerah biru jernih seperti foto #3
+        { p: 0.22, top: 0x3a7bc4, bot: 0x9fc4e6, fog: 0x95b6d4, sunCol: 0xfff0d4, sunInt: 1.65, amb: 0.72, fogDens: 0.0085, star: 0.00, winGlow: 0.14, canopyGlow: 0.45, expo: 0.90, bloom: 0.20 },
+        // 03 Sepuluh Lentera — Siang menjelang sore
+        { p: 0.44, top: 0x4b7eb5, bot: 0xd7d2c6, fog: 0xb6bec4, sunCol: 0xffe8c2, sunInt: 1.50, amb: 0.64, fogDens: 0.0095, star: 0.00, winGlow: 0.35, canopyGlow: 0.78, expo: 0.94, bloom: 0.28 },
+        // 04 Masjid & Inti — Senja keemasan hangat
+        { p: 0.65, top: 0x393852, bot: 0xd28a62, fog: 0x7c5d5e, sunCol: 0xffb376, sunInt: 1.15, amb: 0.44, fogDens: 0.012, star: 0.35, winGlow: 1.65, canopyGlow: 2.25, expo: 1.02, bloom: 0.58 },
+        // 05 Enam Bidang — Magrib / petang biru dalam
+        { p: 0.84, top: 0x101c2c, bot: 0x2a4054, fog: 0x1c2e3f, sunCol: 0xaecae6, sunInt: 0.62, amb: 0.34, fogDens: 0.0115, star: 0.85, winGlow: 2.20, canopyGlow: 2.55, expo: 1.12, bloom: 0.76 },
+        // 06 Malam Brebes — Drone tinggi penuh pantulan lampu jendela & bintang
+        { p: 1.00, top: 0x0a131d, bot: 0x1c2e3d, fog: 0x13222e, sunCol: 0xbcd4eb, sunInt: 0.58, amb: 0.30, fogDens: 0.0105, star: 1.00, winGlow: 2.40, canopyGlow: 2.75, expo: 1.16, bloom: 0.84 }
       ];
 
+      // 6 titik kamera CatmullRomCurve3:
+      // 1) Tepi tambak rendah menatap kincir air biru-putih, masjid limasan + kanopi kuning, & gedung L
+      // 2) Meluncur masuk melewati tanggul ke lapangan biru-kuning
+      // 3) Menyusuri deretan 10 lentera tepi tambak
+      // 4) Dekat plaza masjid menatap atap limasan bertingkat & kanopi kuning
+      // 5) Pandangan tinggi dari sisi gedung L menatap lapangan biru-kuning & 6 pos bidang
+      // 6) Drone aerial tinggi seperti foto kolase #1 & satelit Maps
       var CAM_POS_POINTS = [
-        [0.0, 2.9, 16.5],
-        [-7.2, 3.8, 9.2],
-        [10.2, 4.3, 4.8],
-        [0.6, 5.4, -16.0],
-        [-14.5, 7.6, -12.6],
-        [15.0, 15.8, 15.5]
+        [2.8, 3.0, 31.8],
+        [10.8, 5.2, 16.5],
+        [-3.2, 3.4, 21.8],
+        [-1.8, 4.4, 12.6],
+        [17.8, 12.2, 9.8],
+        [20.5, 22.8, 25.5]
       ];
 
       var CAM_TARGET_POINTS = [
-        [0.0, 2.4, 3.5],
-        [0.0, 2.5, -1.2],
-        [4.2, 0.9, 1.4],
-        [0.0, 2.1, -6.5],
-        [0.0, 1.8, -6.5],
-        [0.0, 1.2, -5.0]
+        [-1.0, 2.7, 3.0],
+        [3.2, 1.8, -1.8],
+        [-4.5, 1.6, 8.8],
+        [-7.8, 3.6, 1.5],
+        [2.6, 1.5, -1.6],
+        [-0.8, 1.4, -0.5]
       ];
 
       // ============================================================
-      // 3. BUILD HTML UI
+      // 3. UI OVERLAY (Ledger, Tabs Bidang, Rail, Optics Inspector)
       // ============================================================
       var ledgerEl = document.getElementById('ledger-grid');
       var ledgerItems = [];
@@ -618,21 +632,19 @@
       });
       renderDivisionDetail(selectedDivIdx);
 
-      // Optics Inspector toggle
       var fxToggle = document.getElementById('fx-toggle');
       var fxPanel = document.getElementById('fx-panel');
+      var fxTitleEl = document.getElementById('fx-title');
       fxToggle.addEventListener('click', function () {
         var open = fxPanel.classList.toggle('open');
         fxToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
 
-      var fxFlags = {
-        shadow: true,
-        reflect: true,
-        fog: true,
-        bloom: true,
-        aces: true
-      };
+      var fxFlags = { shadow: true, reflect: true, fog: true, bloom: true, aces: true };
+      function updateFxCount() {
+        var active = 6 + (fxFlags.shadow ? 1 : 0) + (fxFlags.reflect ? 1 : 0) + (fxFlags.fog ? 1 : 0) + (fxFlags.bloom ? 1 : 0) + (fxFlags.aces ? 1 : 0);
+        fxTitleEl.textContent = 'Pipeline Optik (' + active + '/11 Aktif)';
+      }
 
       var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
       var railBtns = Array.prototype.slice.call(document.querySelectorAll('.rail-btn'));
@@ -684,42 +696,29 @@
         var n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
         return n - Math.floor(n);
       }
-
       function valueNoise(x, y, seed) {
         var ix = Math.floor(x), iy = Math.floor(y);
         var fx = x - ix, fy = y - iy;
         var ux = fx * fx * (3.0 - 2.0 * fx);
         var uy = fy * fy * (3.0 - 2.0 * fy);
-        var a = hash2(ix, iy, seed);
-        var b = hash2(ix + 1, iy, seed);
-        var c = hash2(ix, iy + 1, seed);
-        var d = hash2(ix + 1, iy + 1, seed);
+        var a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
+        var c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
         return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
       }
-
       function fbm(x, y, seed, octaves) {
         var val = 0, amp = 0.5, freq = 1;
         for (var i = 0; i < octaves; i++) {
           val += amp * valueNoise(x * freq, y * freq, seed + i * 19.3);
-          freq *= 2.04;
-          amp *= 0.5;
+          freq *= 2.04; amp *= 0.5;
         }
         return val;
       }
-
-      // Tileable noise blend for seamless PBR maps
       function tileFbm(u, v, scale, seed, octaves) {
-        var x = u * scale, y = v * scale;
-        var s = scale;
-        var n00 = fbm(x, y, seed, octaves);
-        var n10 = fbm(x - s, y, seed, octaves);
-        var n01 = fbm(x, y - s, seed, octaves);
-        var n11 = fbm(x - s, y - s, seed, octaves);
-        var mx = Math.min(1, u);
-        var my = Math.min(1, v);
-        var top = n00 * (1 - mx) + n10 * mx;
-        var bot = n01 * (1 - mx) + n11 * mx;
-        return top * (1 - my) + bot * my;
+        var x = u * scale, y = v * scale, s = scale;
+        var n00 = fbm(x, y, seed, octaves), n10 = fbm(x - s, y, seed, octaves);
+        var n01 = fbm(x, y - s, seed, octaves), n11 = fbm(x - s, y - s, seed, octaves);
+        var top = n00 * (1 - u) + n10 * u, bot = n01 * (1 - u) + n11 * u;
+        return top * (1 - v) + bot * v;
       }
 
       // ============================================================
@@ -733,67 +732,36 @@
         var cAo = document.createElement('canvas');
         cCol.width = cBump.width = cRough.width = cAo.width = size;
         cCol.height = cBump.height = cRough.height = cAo.height = size;
+        var ctxCol = cCol.getContext('2d'), ctxBump = cBump.getContext('2d');
+        var ctxRough = cRough.getContext('2d'), ctxAo = cAo.getContext('2d');
+        var imgCol = ctxCol.createImageData(size, size), imgBump = ctxBump.createImageData(size, size);
+        var imgRough = ctxRough.createImageData(size, size), imgAo = ctxAo.createImageData(size, size);
 
-        var ctxCol = cCol.getContext('2d');
-        var ctxBump = cBump.getContext('2d');
-        var ctxRough = cRough.getContext('2d');
-        var ctxAo = cAo.getContext('2d');
-
-        var imgCol = ctxCol.createImageData(size, size);
-        var imgBump = ctxBump.createImageData(size, size);
-        var imgRough = ctxRough.createImageData(size, size);
-        var imgAo = ctxAo.createImageData(size, size);
-
-        var r0 = (opts.baseColor >> 16) & 255;
-        var g0 = (opts.baseColor >> 8) & 255;
-        var b0 = opts.baseColor & 255;
-        var r1 = (opts.altColor >> 16) & 255;
-        var g1 = (opts.altColor >> 8) & 255;
-        var b1 = opts.altColor & 255;
+        var r0 = (opts.baseColor >> 16) & 255, g0 = (opts.baseColor >> 8) & 255, b0 = opts.baseColor & 255;
+        var r1 = (opts.altColor >> 16) & 255, g1 = (opts.altColor >> 8) & 255, b1 = opts.altColor & 255;
 
         for (var y = 0; y < size; y++) {
           var v = y / size;
           for (var x = 0; x < size; x++) {
             var u = x / size;
             var n = tileFbm(u, v, opts.scale || 6, opts.seed || 1, 4);
-            var h = n;
-            var ao = 0.72 + n * 0.28;
+            var h = n, ao = 0.78 + n * 0.22;
             var rough = opts.roughMin + (1 - n) * (opts.roughMax - opts.roughMin);
 
-            // Optional architectural stone/mortar blocks
-            if (opts.blocks) {
-              var bx = (u * opts.blocks) % 1;
-              var row = Math.floor(v * opts.blocks);
-              var by = (v * opts.blocks) % 1;
-              var offsetBx = ((u + (row % 2 ? 0.5 / opts.blocks : 0)) * opts.blocks) % 1;
-              var mortar = Math.min(offsetBx, 1 - offsetBx, by, 1 - by);
-              if (mortar < 0.045) {
-                h *= 0.25;
-                ao *= 0.52;
-                rough = Math.min(1, rough + 0.16);
-              } else if (mortar < 0.09) {
-                ao *= 0.78;
-              }
-            }
-
-            // Optional wood grain
-            if (opts.wood) {
-              var grain = 0.5 + 0.5 * Math.sin((u * 18 + n * 3.2) * Math.PI * 2);
-              h = h * 0.45 + grain * 0.55;
-              ao = 0.68 + h * 0.32;
+            if (opts.roofTiles) {
+              var row = (v * opts.roofTiles) % 1;
+              var col = (u * opts.roofTiles * 1.4) % 1;
+              var ridge = Math.sin(col * Math.PI);
+              h = h * 0.25 + ridge * 0.55 + (1 - row) * 0.2;
+              if (row < 0.08) { ao *= 0.6; h *= 0.45; }
               rough = opts.roughMin + (1 - h) * (opts.roughMax - opts.roughMin);
             }
-
-            // Optional tiled green dome ceramic pattern
-            if (opts.tiles) {
-              var tx = (u * opts.tiles) % 1;
-              var ty = (v * opts.tiles) % 1;
-              var seam = Math.min(tx, 1 - tx, ty, 1 - ty);
-              if (seam < 0.05) {
-                h *= 0.4;
-                ao *= 0.6;
-                rough = Math.min(1, rough + 0.22);
-              }
+            if (opts.blocks) {
+              var rIdx = Math.floor(v * opts.blocks);
+              var by = (v * opts.blocks) % 1;
+              var ox = ((u + (rIdx % 2 ? 0.5 / opts.blocks : 0)) * opts.blocks) % 1;
+              var seam = Math.min(ox, 1 - ox, by, 1 - by);
+              if (seam < 0.04) { h *= 0.35; ao *= 0.6; rough = Math.min(1, rough + 0.14); }
             }
 
             var idx = (y * size + x) * 4;
@@ -801,36 +769,25 @@
             imgCol.data[idx + 1] = Math.round(g0 + (g1 - g0) * h);
             imgCol.data[idx + 2] = Math.round(b0 + (b1 - b0) * h);
             imgCol.data[idx + 3] = 255;
-
             var bv = Math.max(0, Math.min(255, Math.round(h * 255)));
-            imgBump.data[idx] = imgBump.data[idx + 1] = imgBump.data[idx + 2] = bv;
-            imgBump.data[idx + 3] = 255;
-
+            imgBump.data[idx] = imgBump.data[idx + 1] = imgBump.data[idx + 2] = bv; imgBump.data[idx + 3] = 255;
             var rv = Math.max(0, Math.min(255, Math.round(rough * 255)));
-            imgRough.data[idx] = imgRough.data[idx + 1] = imgRough.data[idx + 2] = rv;
-            imgRough.data[idx + 3] = 255;
-
+            imgRough.data[idx] = imgRough.data[idx + 1] = imgRough.data[idx + 2] = rv; imgRough.data[idx + 3] = 255;
             var av = Math.max(0, Math.min(255, Math.round(ao * 255)));
-            imgAo.data[idx] = imgAo.data[idx + 1] = imgAo.data[idx + 2] = av;
-            imgAo.data[idx + 3] = 255;
+            imgAo.data[idx] = imgAo.data[idx + 1] = imgAo.data[idx + 2] = av; imgAo.data[idx + 3] = 255;
           }
         }
-
-        ctxCol.putImageData(imgCol, 0, 0);
-        ctxBump.putImageData(imgBump, 0, 0);
-        ctxRough.putImageData(imgRough, 0, 0);
-        ctxAo.putImageData(imgAo, 0, 0);
+        ctxCol.putImageData(imgCol, 0, 0); ctxBump.putImageData(imgBump, 0, 0);
+        ctxRough.putImageData(imgRough, 0, 0); ctxAo.putImageData(imgAo, 0, 0);
 
         function wrapTex(cv, isColor) {
-          var tex = new THREE.CanvasTexture(cv);
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-          tex.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
-          tex.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
-          tex.anisotropy = 4;
-          return tex;
+          var t = new THREE.CanvasTexture(cv);
+          t.wrapS = t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(opts.repeatX || 1, opts.repeatY || 1);
+          t.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
+          t.anisotropy = 4;
+          return t;
         }
-
         return {
           map: wrapTex(cCol, true),
           bumpMap: wrapTex(cBump, false),
@@ -839,7 +796,127 @@
         };
       }
 
-      // Copy UV -> UV2 so Three.js r128 aoMap works properly
+      // Procedural iconic BLUE & YELLOW basketball court texture (from photo #1, #3, #4)
+      function makeCourtTexture() {
+        var W = 1024, H = 640;
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        var ctx = c.getContext('2d');
+        // Vibrant court blue base
+        ctx.fillStyle = '#2469c7';
+        ctx.fillRect(0, 0, W, H);
+        // Subtle procedural grain
+        for (var i = 0; i < 4200; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(8,28,72,0.04)';
+          ctx.fillRect(Math.random() * W, Math.random() * H, 4 + Math.random() * 14, 3 + Math.random() * 10);
+        }
+        // Subtle court border darker blue
+        ctx.strokeStyle = '#1b509c'; ctx.lineWidth = 22; ctx.strokeRect(11, 11, W - 22, H - 22);
+        // Yellow/orange key areas & center circle (like photo #1 & #4!)
+        var padX = 56, padY = 54, innerW = W - padX * 2, innerH = H - padY * 2;
+        ctx.fillStyle = '#ebbc4c';
+        ctx.beginPath(); ctx.arc(padX + 4, H / 2, 165, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(W - padX - 4, H / 2, 165, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+        // Center yellow circle
+        ctx.fillStyle = '#f2cc63';
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, 68, 0, Math.PI * 2); ctx.fill();
+        // Crisp white court markings
+        ctx.strokeStyle = '#f4f7fa'; ctx.lineWidth = 7;
+        ctx.strokeRect(padX, padY, innerW, innerH);
+        ctx.beginPath(); ctx.moveTo(W / 2, padY); ctx.lineTo(W / 2, H - padY); ctx.stroke();
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, 68, 0, Math.PI * 2); ctx.stroke();
+        // Three-point arcs
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(padX + 4, H / 2, 165, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(W - padX - 4, H / 2, 165, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+        var tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+        return tex;
+      }
+
+      // Procedural facade window/arch band texture (color + emissive night glow map!)
+      function makeFacadeTextures(opts) {
+        var W = 512, H = 256;
+        var cCol = document.createElement('canvas'); cCol.width = W; cCol.height = H;
+        var cEm = document.createElement('canvas'); cEm.width = W; cEm.height = H;
+        var ctxC = cCol.getContext('2d'), ctxE = cEm.getContext('2d');
+
+        // Base dusty-rose / blush cream wall from reference photos
+        ctxC.fillStyle = opts.wallHex || '#d8beb7';
+        ctxC.fillRect(0, 0, W, H);
+        ctxE.fillStyle = '#000000';
+        ctxE.fillRect(0, 0, W, H);
+
+        // Trim bands & subtle plaster shading
+        ctxC.fillStyle = opts.trimHex || '#6b4549';
+        ctxC.fillRect(0, 0, W, 18);
+        if (opts.twoStory) {
+          ctxC.fillRect(0, H * 0.48, W, 12);
+        }
+        ctxC.fillRect(0, H - 14, W, 14);
+
+        var cols = opts.cols || 6;
+        var colW = W / cols;
+        var rows = opts.twoStory ? 2 : 1;
+
+        for (var r = 0; r < rows; r++) {
+          var rowTop = opts.twoStory ? (r === 0 ? 34 : H * 0.56) : 38;
+          var winH = opts.twoStory ? 68 : 148;
+          var winW = colW * 0.54;
+          for (var ci = 0; ci < cols; ci++) {
+            var cx = ci * colW + (colW - winW) * 0.5;
+            // Pilaster column
+            ctxC.fillStyle = opts.trimHex || '#734b4e';
+            ctxC.fillRect(ci * colW, 18, 8, H - 32);
+
+            // Arch or rectangular window opening
+            var lit = (opts.litRatio === undefined) ? true : ((ci * 7 + r * 3) % 10 < opts.litRatio * 10);
+            var glassCol = '#2a333c';
+            // Cool white fluorescent ground floor / warm amber upper floor like Photo #2!
+            var glowCol = (opts.twoStory && r === 1) ? '#eef6ff' : '#ffd28a';
+
+            function drawOpening(target, fill) {
+              target.fillStyle = fill;
+              target.beginPath();
+              if (opts.arched) {
+                var rad = winW * 0.5;
+                target.arc(cx + rad, rowTop + rad, rad, Math.PI, 0, false);
+                target.lineTo(cx + winW, rowTop + winH);
+                target.lineTo(cx, rowTop + winH);
+                target.closePath();
+              } else {
+                target.rect(cx, rowTop, winW, winH);
+              }
+              target.fill();
+            }
+            drawOpening(ctxC, glassCol);
+            // White mullions
+            ctxC.strokeStyle = 'rgba(240,234,228,0.65)'; ctxC.lineWidth = 3;
+            ctxC.beginPath();
+            ctxC.moveTo(cx + winW * 0.5, rowTop + 4); ctxC.lineTo(cx + winW * 0.5, rowTop + winH);
+            ctxC.moveTo(cx + 2, rowTop + winH * 0.52); ctxC.lineTo(cx + winW - 2, rowTop + winH * 0.52);
+            ctxC.stroke();
+
+            if (lit) {
+              drawOpening(ctxE, glowCol);
+              // Keep mullions slightly darker on emissive map for crisp real window frames
+              ctxE.strokeStyle = 'rgba(40,30,22,0.75)'; ctxE.lineWidth = 4;
+              ctxE.beginPath();
+              ctxE.moveTo(cx + winW * 0.5, rowTop + 4); ctxE.lineTo(cx + winW * 0.5, rowTop + winH);
+              ctxE.moveTo(cx + 2, rowTop + winH * 0.52); ctxE.lineTo(cx + winW - 2, rowTop + winH * 0.52);
+              ctxE.stroke();
+            }
+          }
+        }
+        // Subtle balcony railing on 2-story dorms
+        if (opts.twoStory) {
+          ctxC.strokeStyle = 'rgba(72,50,52,0.85)'; ctxC.lineWidth = 3;
+          ctxC.beginPath(); ctxC.moveTo(0, H * 0.44); ctxC.lineTo(W, H * 0.44); ctxC.stroke();
+        }
+        var tCol = new THREE.CanvasTexture(cCol); tCol.encoding = THREE.sRGBEncoding; tCol.anisotropy = 4;
+        var tEm = new THREE.CanvasTexture(cEm); tEm.encoding = THREE.sRGBEncoding; tEm.anisotropy = 4;
+        return { map: tCol, emissiveMap: tEm };
+      }
+
       function ensureUV2(geometry) {
         if (geometry && geometry.attributes && geometry.attributes.uv && !geometry.attributes.uv2) {
           geometry.setAttribute('uv2', new THREE.BufferAttribute(geometry.attributes.uv.array.slice(), 2));
@@ -854,7 +931,6 @@
         document.getElementById('webgl-note').style.display = 'block';
         return;
       }
-
       var canvas = document.getElementById('scene-canvas');
       var renderer;
       try {
@@ -863,7 +939,6 @@
         document.getElementById('webgl-note').style.display = 'block';
         return;
       }
-
       var isMobile = window.innerWidth < 768;
       var dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       renderer.setPixelRatio(dpr);
@@ -872,17 +947,16 @@
       // [05] Directional soft shadows
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      // Keep linear during offscreen passes; [11] ACES Tone Mapping happens ONCE in final composite pass!
+      // Linear during offscreen passes; [11] ACES Tone Mapping happens ONCE in final composite
       renderer.toneMapping = THREE.NoToneMapping;
       renderer.outputEncoding = THREE.LinearEncoding;
 
       var scene = new THREE.Scene();
       // [09] Distance Fog
-      var fog = new THREE.FogExp2(0x1a2c42, 0.023);
+      var fog = new THREE.FogExp2(0x7c8691, 0.011);
       scene.fog = fog;
 
-      var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 220);
-
+      var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 260);
       var posCurve = new THREE.CatmullRomCurve3(
         CAM_POS_POINTS.map(function (c) { return new THREE.Vector3(c[0], c[1], c[2]); }),
         false, 'catmullrom', 0.45
@@ -895,19 +969,16 @@
       var currentLookAt = targetCurve.getPoint(0).clone();
       camera.lookAt(currentLookAt);
 
-      // Build procedural PBR texture sets ([01] + [02] + [03] + [04])
-      var stoneTex = makeTextureSet({ size: 256, baseColor: 0xc8c0b2, altColor: 0xe9e2d5, scale: 5, seed: 3, blocks: 4, roughMin: 0.68, roughMax: 0.96, repeatX: 1, repeatY: 1 });
-      var pathTex = makeTextureSet({ size: 256, baseColor: 0xb1a898, altColor: 0xdbd3c4, scale: 6, seed: 11, blocks: 6, roughMin: 0.72, roughMax: 0.98, repeatX: 2, repeatY: 5 });
-      var greenTileTex = makeTextureSet({ size: 256, baseColor: 0x1d4232, altColor: 0x387458, scale: 5, seed: 7, tiles: 8, roughMin: 0.34, roughMax: 0.72, repeatX: 2, repeatY: 2 });
-      var groundTex = makeTextureSet({ size: 256, baseColor: 0x2a372f, altColor: 0x45594b, scale: 8, seed: 23, roughMin: 0.84, roughMax: 1.0, repeatX: 10, repeatY: 10 });
-      var woodTex = makeTextureSet({ size: 128, baseColor: 0x433122, altColor: 0x6e513b, scale: 6, seed: 31, wood: true, roughMin: 0.62, roughMax: 0.94, repeatX: 1, repeatY: 2 });
+      // Procedural PBR texture sets ([01] + [02] + [03] + [04])
+      var blushWallTex = makeTextureSet({ size: 256, baseColor: 0xcfb0a9, altColor: 0xe3cac3, scale: 5, seed: 3, blocks: 6, roughMin: 0.72, roughMax: 0.96, repeatX: 1, repeatY: 1 });
+      var roofDarkTex = makeTextureSet({ size: 256, baseColor: 0x26262a, altColor: 0x414048, scale: 6, seed: 9, roofTiles: 10, roughMin: 0.46, roughMax: 0.84, repeatX: 2, repeatY: 2 });
+      var roofBrownTex = makeTextureSet({ size: 128, baseColor: 0x5c362e, altColor: 0x824f42, scale: 6, seed: 15, roofTiles: 8, roughMin: 0.56, roughMax: 0.88, repeatX: 2, repeatY: 2 });
+      var concreteTex = makeTextureSet({ size: 256, baseColor: 0x8f8c86, altColor: 0xb6b2aa, scale: 7, seed: 19, roughMin: 0.74, roughMax: 0.98, repeatX: 4, repeatY: 4 });
+      var bundTex = makeTextureSet({ size: 128, baseColor: 0x4c5e42, altColor: 0x6f7a58, scale: 8, seed: 29, roughMin: 0.86, roughMax: 1.0, repeatX: 6, repeatY: 2 });
+      var courtTex = makeCourtTexture();
 
-      // [08] Inject Fresnel Rim glow via onBeforeCompile on MeshStandardMaterial
-      var rimUniforms = {
-        uRimColor: { value: new THREE.Color(0xa6c7de) },
-        uRimStrength: { value: 0.34 }
-      };
-
+      // [08] Fresnel Rim shader injection
+      var rimUniforms = { uRimColor: { value: new THREE.Color(0xc2d5e8) }, uRimStrength: { value: 0.28 } };
       function applyFresnelRim(mat, strengthScale) {
         var s = strengthScale !== undefined ? strengthScale : 1.0;
         mat.onBeforeCompile = function (shader) {
@@ -918,7 +989,7 @@
             shader.fragmentShader.replace(
               '#include <dithering_fragment>',
               'vec3 viewDirN = normalize(vViewPosition);\n' +
-              'float fres = pow(1.0 - max(dot(normalize(normal), viewDirN), 0.0), 3.0);\n' +
+              'float fres = pow(1.0 - max(dot(normalize(normal), viewDirN), 0.0), 3.2);\n' +
               'gl_FragColor.rgb += uRimColor * fres * uRimStrength * ' + s.toFixed(2) + ';\n' +
               '#include <dithering_fragment>'
             );
@@ -927,20 +998,14 @@
         return mat;
       }
 
-      // [06] Approximate Subsurface Scattering on foliage & translucent materials
+      // [06] Subsurface Scattering (view-space sun vector)
       var sssUniforms = {
         uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
-        uSunColor: { value: new THREE.Color(0xffd5a2) },
-        uSssStrength: { value: 0.55 }
+        uSunColor: { value: new THREE.Color(0xffd09b) },
+        uSssStrength: { value: 0.52 }
       };
-
       function createSSSMat(baseHex, sssHex, rough, rimScale) {
-        var m = new THREE.MeshStandardMaterial({
-          color: baseHex,
-          roughness: rough,
-          metalness: 0.04,
-          flatShading: true
-        });
+        var m = new THREE.MeshStandardMaterial({ color: baseHex, roughness: rough, metalness: 0.03, flatShading: true });
         m.onBeforeCompile = function (shader) {
           shader.uniforms.uSunDir = sssUniforms.uSunDir;
           shader.uniforms.uSunColor = sssUniforms.uSunColor;
@@ -959,138 +1024,136 @@
               'float sss = pow(clamp(dot(vDir, -backLightDir), 0.0, 1.0), 2.5);\n' +
               'float fresS = pow(1.0 - max(dot(nrm, vDir), 0.0), 3.0);\n' +
               'gl_FragColor.rgb += uSssTint * uSunColor * sss * uSssStrength;\n' +
-              'gl_FragColor.rgb += uRimColor * fresS * uRimStrength * ' + (rimScale || 0.7).toFixed(2) + ';\n' +
+              'gl_FragColor.rgb += uRimColor * fresS * uRimStrength * ' + (rimScale || 0.65).toFixed(2) + ';\n' +
               '#include <dithering_fragment>'
             );
         };
-        m.customProgramCacheKey = function () { return 'sss-' + sssHex + '-' + (rimScale || 0.7); };
+        m.customProgramCacheKey = function () { return 'sss-' + sssHex + '-' + (rimScale || 0.65); };
         return m;
       }
 
-      // PBR Material Library
-      var matStone = applyFresnelRim(new THREE.MeshStandardMaterial({
-        map: stoneTex.map, bumpMap: stoneTex.bumpMap, bumpScale: 0.075,
-        roughnessMap: stoneTex.roughnessMap, roughness: 1.0,
-        aoMap: stoneTex.aoMap, aoMapIntensity: 0.85,
-        metalness: 0.04, flatShading: true
-      }), 0.55);
-
-      var matStoneDark = applyFresnelRim(new THREE.MeshStandardMaterial({
-        color: 0x9b9285, map: stoneTex.map, bumpMap: stoneTex.bumpMap, bumpScale: 0.09,
-        roughnessMap: stoneTex.roughnessMap, roughness: 1.0,
-        aoMap: stoneTex.aoMap, aoMapIntensity: 0.95,
-        metalness: 0.06, flatShading: true
-      }), 0.48);
-
-      var matGreen = applyFresnelRim(new THREE.MeshStandardMaterial({
-        map: greenTileTex.map, bumpMap: greenTileTex.bumpMap, bumpScale: 0.055,
-        roughnessMap: greenTileTex.roughnessMap, roughness: 0.92,
-        aoMap: greenTileTex.aoMap, aoMapIntensity: 0.78,
-        metalness: 0.16, flatShading: true
-      }), 1.05);
-
-      var matGreenDark = applyFresnelRim(new THREE.MeshStandardMaterial({
-        color: 0x1c3d2f, bumpMap: greenTileTex.bumpMap, bumpScale: 0.05,
-        roughnessMap: greenTileTex.roughnessMap, roughness: 0.95,
-        aoMap: greenTileTex.aoMap, aoMapIntensity: 0.85,
-        metalness: 0.12, flatShading: true
-      }), 0.85);
-
-      var matGold = applyFresnelRim(new THREE.MeshStandardMaterial({
-        color: 0xe6b64c, roughness: 0.28, metalness: 0.84, flatShading: true
-      }), 1.25);
-
-      var matWood = new THREE.MeshStandardMaterial({
-        map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.06,
-        roughnessMap: woodTex.roughnessMap, roughness: 1.0,
-        aoMap: woodTex.aoMap, aoMapIntensity: 0.85,
-        metalness: 0.02, flatShading: true
+      // Authentic pondok PBR material library
+      var matWallBlush = applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: blushWallTex.map, bumpMap: blushWallTex.bumpMap, bumpScale: 0.055,
+        roughnessMap: blushWallTex.roughnessMap, roughness: 1.0,
+        aoMap: blushWallTex.aoMap, aoMapIntensity: 0.72, metalness: 0.02
+      }), 0.42);
+      var matTrim = applyFresnelRim(new THREE.MeshStandardMaterial({ color: 0x6f474a, roughness: 0.82, metalness: 0.04 }), 0.50);
+      var matCream = new THREE.MeshStandardMaterial({ color: 0xe6dcd4, roughness: 0.82, metalness: 0.02 });
+      var matRoofDark = applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: roofDarkTex.map, bumpMap: roofDarkTex.bumpMap, bumpScale: 0.09,
+        roughnessMap: roofDarkTex.roughnessMap, roughness: 0.96,
+        aoMap: roofDarkTex.aoMap, aoMapIntensity: 0.85, metalness: 0.14
+      }), 0.92);
+      var matRoofBrown = applyFresnelRim(new THREE.MeshStandardMaterial({
+        map: roofBrownTex.map, bumpMap: roofBrownTex.bumpMap, bumpScale: 0.08,
+        roughnessMap: roofBrownTex.roughnessMap, roughness: 0.96,
+        aoMap: roofBrownTex.aoMap, aoMapIntensity: 0.80, metalness: 0.08
+      }), 0.75);
+      var matConcrete = new THREE.MeshStandardMaterial({
+        map: concreteTex.map, bumpMap: concreteTex.bumpMap, bumpScale: 0.07,
+        roughnessMap: concreteTex.roughnessMap, roughness: 1.0,
+        aoMap: concreteTex.aoMap, aoMapIntensity: 0.85, metalness: 0.04
       });
-
-      var matGround = new THREE.MeshStandardMaterial({
-        map: groundTex.map, bumpMap: groundTex.bumpMap, bumpScale: 0.12,
-        roughnessMap: groundTex.roughnessMap, roughness: 1.0,
-        aoMap: groundTex.aoMap, aoMapIntensity: 0.88,
-        metalness: 0.02, flatShading: true
+      var matBund = new THREE.MeshStandardMaterial({
+        map: bundTex.map, bumpMap: bundTex.bumpMap, bumpScale: 0.10,
+        roughnessMap: bundTex.roughnessMap, roughness: 1.0,
+        aoMap: bundTex.aoMap, aoMapIntensity: 0.82, metalness: 0.02
       });
+      var matMetalWhite = new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: 0.42, metalness: 0.42 });
+      var matAeratorBlue = applyFresnelRim(new THREE.MeshStandardMaterial({ color: 0x2674be, roughness: 0.34, metalness: 0.18 }), 0.95);
+      var matCourt = new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.62, metalness: 0.04 });
 
-      var matPath = new THREE.MeshStandardMaterial({
-        map: pathTex.map, bumpMap: pathTex.bumpMap, bumpScale: 0.065,
-        roughnessMap: pathTex.roughnessMap, roughness: 1.0,
-        aoMap: pathTex.aoMap, aoMapIntensity: 0.9,
-        metalness: 0.04, flatShading: true
-      });
+      // SSS foliage & glowing yellow twilight canopy
+      var matMangroveA = createSSSMat(0x284e30, 0x6ea858, 0.86, 0.65);
+      var matMangroveB = createSSSMat(0x36643a, 0x86c466, 0.82, 0.78);
+      var matBougenville = createSSSMat(0xb8466e, 0xf27ea6, 0.76, 0.85);
+      var matTrunk = new THREE.MeshStandardMaterial({ color: 0x5c4636, roughness: 0.94, flatShading: true });
 
-      // SSS foliage materials
-      var matLeafA = createSSSMat(0x2e5240, 0x74b876, 0.84, 0.72);
-      var matLeafB = createSSSMat(0x41684f, 0x8ad181, 0.80, 0.85);
+      // Dynamic window emissive materials (glow warm amber/cool white at twilight & night!)
+      var windowMats = [];
+      function makeWindowFacadeMat(opts) {
+        var texSet = makeFacadeTextures(opts);
+        var m = applyFresnelRim(new THREE.MeshStandardMaterial({
+          map: texSet.map,
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: texSet.emissiveMap,
+          emissiveIntensity: 1.4,
+          roughness: 0.68, metalness: 0.08
+        }), 0.45);
+        windowMats.push(m);
+        return m;
+      }
+      var matMosqueFacade = makeWindowFacadeMat({ wallHex: '#d8beb7', trimHex: '#70494c', cols: 5, arched: true, twoStory: true, litRatio: 0.9 });
+      var matDormLongFacade = makeWindowFacadeMat({ wallHex: '#d9c0b8', trimHex: '#684447', cols: 7, arched: false, twoStory: true, litRatio: 0.85 });
+      var matDormArchFacade = makeWindowFacadeMat({ wallHex: '#dcc6be', trimHex: '#7d5552', cols: 6, arched: true, twoStory: true, litRatio: 0.8 });
 
-      // ── Sky Gradient Dome with [01] Procedural Noise Clouds ──
+      // Warm backlit yellow canopy from Photo #2
+      var canopyMat = createSSSMat(0xf5bf4b, 0xffaa33, 0.46, 1.1);
+      canopyMat.emissive = new THREE.Color(0xf2a830);
+      canopyMat.emissiveIntensity = 2.0;
+
+      // Sky Dome with Procedural Clouds
       var skyUniforms = {
-        uTop: { value: new THREE.Color(0x0f1a2b) },
-        uBot: { value: new THREE.Color(0x243b55) },
+        uTop: { value: new THREE.Color(0x2b4560).convertSRGBToLinear() },
+        uBot: { value: new THREE.Color(0xc2b0a4).convertSRGBToLinear() },
         uTime: { value: 0.0 },
-        uCloudAmt: { value: 0.25 }
+        uCloudAmt: { value: 0.28 }
       };
       var skyMat = new THREE.ShaderMaterial({
-        uniforms: skyUniforms,
-        side: THREE.BackSide,
-        depthWrite: false,
-        vertexShader:
-          'varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false,
+        vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader:
-          'uniform vec3 uTop; uniform vec3 uBot; uniform float uTime; uniform float uCloudAmt;\n' +
-          'varying vec3 vPos;\n' +
+          'uniform vec3 uTop; uniform vec3 uBot; uniform float uTime; uniform float uCloudAmt; varying vec3 vPos;\n' +
           'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
-          'float n2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);\n' +
+          'float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n' +
           '  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }\n' +
-          'float fbmS(vec2 p){ float v=0.0; float a=0.5; for(int i=0;i<4;i++){ v+=a*n2(p); p*=2.03; a*=0.5; } return v; }\n' +
-          'void main() {\n' +
+          'float fbmS(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*n2(p); p*=2.03; a*=0.5; } return v; }\n' +
+          'void main(){\n' +
           '  vec3 dir = normalize(vPos);\n' +
-          '  float h = clamp((dir.y + 0.12) / 0.88, 0.0, 1.0);\n' +
-          '  vec3 col = mix(uBot, uTop, pow(h, 0.72));\n' +
-          '  if (dir.y > 0.02) {\n' +
-          '    vec2 uv = dir.xz / (dir.y + 0.22) * 1.4 + vec2(uTime * 0.015, uTime * 0.008);\n' +
-          '    float c = smoothstep(0.50, 0.82, fbmS(uv));\n' +
-          '    float fade = smoothstep(0.02, 0.25, dir.y) * (1.0 - smoothstep(0.55, 0.96, dir.y));\n' +
-          '    col += mix(uBot, vec3(1.0, 0.96, 0.90), 0.35) * c * fade * uCloudAmt;\n' +
+          '  float h = clamp((dir.y + 0.08) / 0.86, 0.0, 1.0);\n' +
+          '  vec3 col = mix(uBot, uTop, pow(h, 0.7));\n' +
+          '  if(dir.y > 0.02){\n' +
+          '    vec2 uv = dir.xz / (dir.y + 0.25) * 1.35 + vec2(uTime * 0.012, uTime * 0.006);\n' +
+          '    float c = smoothstep(0.52, 0.82, fbmS(uv));\n' +
+          '    float fade = smoothstep(0.02, 0.22, dir.y) * (1.0 - smoothstep(0.55, 0.95, dir.y));\n' +
+          '    col += mix(uBot, vec3(1.0, 0.95, 0.88), 0.35) * c * fade * uCloudAmt;\n' +
           '  }\n' +
           '  gl_FragColor = vec4(col, 1.0);\n' +
           '}'
       });
-      scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 28, 18), skyMat));
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(180, 28, 18), skyMat));
 
-      // Sun / Moon Orb
-      var orbMat = new THREE.MeshBasicMaterial({ color: 0xffd79e, fog: false });
-      var celestialOrb = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 12), orbMat);
+      var orbMat = new THREE.MeshBasicMaterial({ color: 0xffd09b, fog: false });
+      var celestialOrb = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12), orbMat);
       scene.add(celestialOrb);
 
-      // ── Lights + [05] Directional Soft Shadow ──
-      var hemiLight = new THREE.HemisphereLight(0xb8d0d6, 0x262922, 0.45);
+      // Lights + [05] Directional Shadow
+      var hemiLight = new THREE.HemisphereLight(0xb8d4eb, 0x2f3b2e, 0.5);
       scene.add(hemiLight);
 
-      var sunLight = new THREE.DirectionalLight(0xffd5a2, 1.0);
-      sunLight.position.set(16, 24, 16);
+      var sunLight = new THREE.DirectionalLight(0xffd09b, 1.0);
+      sunLight.position.set(22, 26, 20);
       sunLight.castShadow = true;
-      var shadowSize = isMobile ? 1024 : 2048;
-      sunLight.shadow.mapSize.set(shadowSize, shadowSize);
+      var shadowRes = isMobile ? 1024 : 2048;
+      sunLight.shadow.mapSize.set(shadowRes, shadowRes);
       sunLight.shadow.camera.near = 2;
-      sunLight.shadow.camera.far = 75;
-      sunLight.shadow.camera.left = -22;
-      sunLight.shadow.camera.right = 22;
-      sunLight.shadow.camera.top = 22;
-      sunLight.shadow.camera.bottom = -22;
+      sunLight.shadow.camera.far = 110;
+      sunLight.shadow.camera.left = -34;
+      sunLight.shadow.camera.right = 34;
+      sunLight.shadow.camera.top = 34;
+      sunLight.shadow.camera.bottom = -34;
       sunLight.shadow.bias = -0.0005;
       sunLight.shadow.normalBias = 0.04;
       scene.add(sunLight);
 
-      var corePointLight = new THREE.PointLight(0xf2b84b, 0.3, 26, 1.5);
-      corePointLight.position.set(0, 4.2, -6.5);
-      scene.add(corePointLight);
+      var canopyLight = new THREE.PointLight(0xffaa33, 2.2, 22, 1.6);
+      canopyLight.position.set(-6.8, 2.8, 9.2);
+      scene.add(canopyLight);
 
-      var pondPointLight = new THREE.PointLight(0xf2b84b, 0.4, 16, 1.6);
-      pondPointLight.position.set(4.8, 2.2, 1.8);
-      scene.add(pondPointLight);
+      var courtLight = new THREE.PointLight(0xfff1d8, 0.9, 28, 1.5);
+      courtLight.position.set(4.5, 6.2, 0.5);
+      scene.add(courtLight);
 
       function enableShadow(mesh, cast, receive) {
         mesh.castShadow = cast !== false;
@@ -1098,212 +1161,80 @@
         return mesh;
       }
 
-      // ── Terrain with [01] Procedural Relief (flat courtyard, rolling perimeter) ──
-      var terrainGeo = new THREE.PlaneGeometry(160, 160, 56, 56);
-      terrainGeo.rotateX(-Math.PI / 2);
-      var tPos = terrainGeo.attributes.position;
-      for (var vi = 0; vi < tPos.count; vi++) {
-        var vx = tPos.getX(vi), vz = tPos.getZ(vi);
-        var distCenter = Math.hypot(vx, vz + 2.0);
-        if (distCenter > 15.5) {
-          var blend = Math.min(1, (distCenter - 15.5) / 14.0);
-          var nElev = fbm(vx * 0.055, vz * 0.055, 42, 3);
-          tPos.setY(vi, blend * blend * (nElev * 9.5 + 0.6));
-        }
-      }
-      terrainGeo.computeVertexNormals();
-      ensureUV2(terrainGeo);
-      var terrain = enableShadow(new THREE.Mesh(terrainGeo, matGround), false, true);
-      scene.add(terrain);
-
-      // Stone pathways
-      var mainPath = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(3.2, 0.14, 24)), matPath), false, true);
-      mainPath.position.set(0, 0.05, 1.8);
-      scene.add(mainPath);
-
-      var plaza = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(8.8, 9.2, 0.2, 24)), matPath), false, true);
-      plaza.position.set(0, 0.07, -6.5);
-      scene.add(plaza);
-
-      // Soft [04] Ambient Occlusion contact discs beneath major elements
-      var aoCanvas = document.createElement('canvas');
-      aoCanvas.width = aoCanvas.height = 64;
+      // Soft [04] Contact AO decals
+      var aoCanvas = document.createElement('canvas'); aoCanvas.width = aoCanvas.height = 64;
       var aoCtx = aoCanvas.getContext('2d');
       var aoGrad = aoCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
-      aoGrad.addColorStop(0, 'rgba(6, 10, 9, 0.56)');
-      aoGrad.addColorStop(0.55, 'rgba(6, 10, 9, 0.24)');
-      aoGrad.addColorStop(1, 'rgba(6, 10, 9, 0.0)');
-      aoCtx.fillStyle = aoGrad;
-      aoCtx.fillRect(0, 0, 64, 64);
+      aoGrad.addColorStop(0, 'rgba(8, 12, 10, 0.50)');
+      aoGrad.addColorStop(0.55, 'rgba(8, 12, 10, 0.20)');
+      aoGrad.addColorStop(1, 'rgba(8, 12, 10, 0.0)');
+      aoCtx.fillStyle = aoGrad; aoCtx.fillRect(0, 0, 64, 64);
       var contactAoMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(aoCanvas), transparent: true, depthWrite: false });
-      function addContactAO(x, z, r) {
-        var disc = new THREE.Mesh(new THREE.CircleGeometry(r, 16), contactAoMat);
-        disc.rotation.x = -Math.PI / 2;
-        disc.position.set(x, 0.11, z);
-        scene.add(disc);
+      function addContactAO(x, y, z, r) {
+        var d = new THREE.Mesh(new THREE.CircleGeometry(r, 14), contactAoMat);
+        d.rotation.x = -Math.PI / 2; d.position.set(x, y, z); scene.add(d);
       }
 
-      // ── ADEGAN 1: Composite Arch Gateway (z = 8.5) ──
-      var gateGroup = new THREE.Group();
-      gateGroup.position.set(0, 0, 8.5);
-      [-2.75, 2.75].forEach(function (px) {
-        var base = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(1.45, 0.45, 1.45)), matStoneDark));
-        base.position.set(px, 0.22, 0);
-        gateGroup.add(base);
-        var pier = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(1.1, 4.4, 1.1)), matStone));
-        pier.position.set(px, 2.6, 0);
-        gateGroup.add(pier);
-        var cap = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(1.38, 0.3, 1.38)), matStoneDark));
-        cap.position.set(px, 4.95, 0);
-        gateGroup.add(cap);
-        var finial = enableShadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), matGold));
-        finial.position.set(px, 5.42, 0);
-        gateGroup.add(finial);
-        addContactAO(px, 8.5, 1.65);
-      });
-
-      var archShape = new THREE.Shape();
-      archShape.moveTo(-3.5, 0); archShape.lineTo(3.5, 0);
-      archShape.lineTo(3.5, 1.65); archShape.lineTo(-3.5, 1.65);
-      archShape.closePath();
-      var archHole = new THREE.Path();
-      archHole.absarc(0, -0.35, 2.25, 0, Math.PI, false);
-      archShape.holes.push(archHole);
-      var archMesh = enableShadow(new THREE.Mesh(
-        ensureUV2(new THREE.ExtrudeGeometry(archShape, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 })),
-        matStone
-      ));
-      archMesh.position.set(0, 4.1, -0.45);
-      gateGroup.add(archMesh);
-
-      var gateRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(7.6, 0.32, 1.65)), matGreen));
-      gateRoof.position.set(0, 5.9, 0);
-      gateGroup.add(gateRoof);
-      var gateCrown = enableShadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), matGold));
-      gateCrown.position.set(0, 6.45, 0);
-      gateGroup.add(gateCrown);
-
-      // Hanging gate lantern with [06] SSS warm glass glow
-      var gateLanternMat = createSSSMat(0xffe19c, 0xffaa33, 0.25, 1.3);
-      gateLanternMat.emissive = new THREE.Color(0xf2b84b);
-      gateLanternMat.emissiveIntensity = 1.6;
-      var gateCord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), matGold);
-      gateCord.position.set(0, 5.3, 0);
-      gateGroup.add(gateCord);
-      var gateLantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.29, 0), gateLanternMat);
-      gateLantern.position.set(0, 4.72, 0);
-      gateGroup.add(gateLantern);
-      scene.add(gateGroup);
-
-      // ── ADEGAN 2: 3 Value Pillars ──
-      var pillarRings = [];
-      [{ x: -3.2, z: 1.6, h: 3.1 }, { x: 0.0, z: -0.6, h: 3.9 }, { x: 3.2, z: 1.6, h: 3.1 }].forEach(function (pp) {
-        var g = new THREE.Group();
-        g.position.set(pp.x, 0, pp.z);
-        var plinth = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.75, 0.9, 0.38, 6)), matStoneDark));
-        plinth.position.y = 0.19;
-        g.add(plinth);
-        var shaft = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.42, 0.52, pp.h, 6)), matStone));
-        shaft.position.y = 0.38 + pp.h / 2;
-        g.add(shaft);
-        var topCap = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.62, 0.45, 0.32, 6)), matGreen));
-        topCap.position.y = 0.38 + pp.h + 0.16;
-        g.add(topCap);
-        var gemMat = createSSSMat(0xffe09c, 0xffaa3b, 0.22, 1.3);
-        gemMat.emissive = new THREE.Color(0xf2b84b);
-        gemMat.emissiveIntensity = 0.5;
-        var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), gemMat);
-        gem.position.y = 0.38 + pp.h + 0.62;
-        g.add(gem);
-        var ringMat = new THREE.MeshStandardMaterial({ color: 0xf2b84b, roughness: 0.2, metalness: 0.3, emissive: 0xf2b84b, emissiveIntensity: 0.0 });
-        var ring = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.048, 6, 22), ringMat);
-        ring.rotation.x = Math.PI / 2;
-        ring.position.y = 0.6;
-        g.add(ring);
-        pillarRings.push({ ring: ring, ringMat: ringMat, gem: gem, gemMat: gemMat, maxH: pp.h });
-        addContactAO(pp.x, pp.z, 1.45);
-        scene.add(g);
-      });
-
-      // ── ADEGAN 3: [07] PLANAR REFLECTION POND + 10 Lanterns ──
-      var waterY = 0.095;
+      // ============================================================
+      // 7. [07] PLANAR REFLECTION TAMBAK LUAS (Surrounding Fish Ponds)
+      // ============================================================
+      var waterY = 0.0;
       var reflRes = isMobile ? 512 : 768;
       var reflRT = new THREE.WebGLRenderTarget(reflRes, reflRes, {
-        minFilter: THREE.LinearFilter,
-        magFilter: THREE.LinearFilter,
-        format: THREE.RGBAFormat
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat
       });
-
       var textureMatrix = new THREE.Matrix4();
-      var biasMatrix = new THREE.Matrix4().set(
-        0.5, 0, 0, 0.5,
-        0, 0.5, 0, 0.5,
-        0, 0, 0.5, 0.5,
-        0, 0, 0, 1
-      );
+      var biasMatrix = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
       var waterUniforms = {
         tReflect: { value: reflRT.texture },
         uTexMatrix: { value: textureMatrix },
         uTime: { value: 0.0 },
-        uDeepColor: { value: new THREE.Color(0x163336).convertSRGBToLinear() },
+        uDeepColor: { value: new THREE.Color(0x132830).convertSRGBToLinear() },
         uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() },
-        uSunColor: { value: new THREE.Color(0xffd5a2).convertSRGBToLinear() },
+        uSunColor: { value: new THREE.Color(0xffd09b).convertSRGBToLinear() },
         uReflectOn: { value: 1.0 },
-        uFogColor: { value: new THREE.Color(0x1a2c42).convertSRGBToLinear() },
-        uFogDensity: { value: 0.023 },
+        uFogColor: { value: new THREE.Color(0x7c8691).convertSRGBToLinear() },
+        uFogDensity: { value: 0.011 },
         uFogOn: { value: 1.0 }
       };
 
-      var pondGeo = new THREE.CircleGeometry(4.45, 36);
+      var pondGeo = new THREE.PlaneGeometry(180, 180, 1, 1);
       pondGeo.rotateX(-Math.PI / 2);
       var pondMat = new THREE.ShaderMaterial({
         uniforms: waterUniforms,
         vertexShader:
-          'uniform mat4 uTexMatrix;\n' +
-          'varying vec4 vReflUv;\n' +
-          'varying vec3 vWorldPos;\n' +
-          'varying vec2 vUvLocal;\n' +
-          'void main() {\n' +
-          '  vUvLocal = uv;\n' +
-          '  vec4 wp = modelMatrix * vec4(position, 1.0);\n' +
-          '  vWorldPos = wp.xyz;\n' +
+          'uniform mat4 uTexMatrix; varying vec4 vReflUv; varying vec3 vWorldPos;\n' +
+          'void main(){\n' +
+          '  vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz;\n' +
           '  vReflUv = uTexMatrix * vec4(position, 1.0);\n' +
           '  gl_Position = projectionMatrix * viewMatrix * wp;\n' +
           '}',
         fragmentShader:
-          'uniform sampler2D tReflect;\n' +
-          'uniform float uTime;\n' +
-          'uniform vec3 uDeepColor;\n' +
-          'uniform vec3 uSunDir;\n' +
-          'uniform vec3 uSunColor;\n' +
-          'uniform float uReflectOn;\n' +
-          'uniform vec3 uFogColor;\n' +
-          'uniform float uFogDensity;\n' +
-          'uniform float uFogOn;\n' +
-          'varying vec4 vReflUv;\n' +
-          'varying vec3 vWorldPos;\n' +
-          'varying vec2 vUvLocal;\n' +
+          'uniform sampler2D tReflect; uniform float uTime; uniform vec3 uDeepColor;\n' +
+          'uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uReflectOn;\n' +
+          'uniform vec3 uFogColor; uniform float uFogDensity; uniform float uFogOn;\n' +
+          'varying vec4 vReflUv; varying vec3 vWorldPos;\n' +
           'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' +
-          'float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);\n' +
+          'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n' +
           '  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }\n' +
-          'void main() {\n' +
-          '  vec2 p = vWorldPos.xz * 0.9;\n' +
-          '  float e = 0.08;\n' +
-          '  float n0 = noise(p + vec2(uTime * 0.25, uTime * 0.16)) + 0.5 * noise(p * 2.1 - vec2(uTime * 0.18, -uTime * 0.22));\n' +
-          '  float nx = noise(p + vec2(e, 0.0) + vec2(uTime * 0.25, uTime * 0.16)) - n0;\n' +
-          '  float nz = noise(p + vec2(0.0, e) + vec2(uTime * 0.25, uTime * 0.16)) - n0;\n' +
-          '  vec3 N = normalize(vec3(-nx * 0.55, 1.0, -nz * 0.55));\n' +
+          'void main(){\n' +
+          '  vec2 p = vWorldPos.xz * 0.65;\n' +
+          '  float e = 0.09;\n' +
+          '  float t = uTime;\n' +
+          '  float n0 = noise(p + vec2(t*0.28, t*0.18)) + 0.5*noise(p*2.3 - vec2(t*0.22, -t*0.26));\n' +
+          '  float nx = noise(p + vec2(e, 0.0) + vec2(t*0.28, t*0.18)) - n0;\n' +
+          '  float nz = noise(p + vec2(0.0, e) + vec2(t*0.28, t*0.18)) - n0;\n' +
+          '  vec3 N = normalize(vec3(-nx * 0.42, 1.0, -nz * 0.42));\n' +
           '  vec3 V = normalize(cameraPosition - vWorldPos);\n' +
-          '  float fres = 0.08 + 0.92 * pow(1.0 - max(dot(N, V), 0.0), 3.4);\n' +
+          '  float fres = 0.14 + 0.86 * pow(1.0 - max(dot(N, V), 0.0), 2.8);\n' +
           '  vec2 reflUv = vReflUv.xy / max(vReflUv.w, 0.0001);\n' +
-          '  reflUv = clamp(reflUv + N.xz * 0.028, 0.002, 0.998);\n' +
+          '  reflUv = clamp(reflUv + N.xz * 0.018, 0.002, 0.998);\n' +
           '  vec3 reflCol = texture2D(tReflect, reflUv).rgb;\n' +
-          '  vec3 baseCol = mix(uDeepColor, uDeepColor * 1.35, smoothstep(0.0, 1.2, length(vWorldPos.xz - vec2(4.8, 1.8)) * 0.22));\n' +
-          '  vec3 col = mix(baseCol, reflCol, fres * uReflectOn * 0.92);\n' +
+          '  vec3 col = mix(uDeepColor, reflCol, fres * uReflectOn * 0.95);\n' +
           '  vec3 H = normalize(uSunDir + V);\n' +
-          '  float spec = pow(max(dot(N, H), 0.0), 80.0);\n' +
-          '  col += uSunColor * spec * 1.15;\n' +
+          '  float spec = pow(max(dot(N, H), 0.0), 90.0);\n' +
+          '  col += uSunColor * spec * 1.1;\n' +
           '  float d = length(cameraPosition - vWorldPos);\n' +
           '  float fAmt = (1.0 - exp(-pow(d * uFogDensity, 2.0))) * uFogOn;\n' +
           '  col = mix(col, uFogColor, clamp(fAmt, 0.0, 1.0));\n' +
@@ -1311,202 +1242,332 @@
           '}'
       });
       var pond = new THREE.Mesh(pondGeo, pondMat);
-      pond.position.set(4.8, waterY, 1.8);
+      pond.position.set(0, waterY, 0);
       scene.add(pond);
 
-      var pondRim = enableShadow(new THREE.Mesh(ensureUV2(new THREE.TorusGeometry(4.52, 0.26, 6, 30)), matStoneDark), true, true);
-      pondRim.rotation.x = Math.PI / 2;
-      pondRim.position.set(4.8, 0.14, 1.8);
-      scene.add(pondRim);
+      // ── Pondok Land Island + Tanggul Pemisah Tambak (from satellite & photo #2) ──
+      var islandH = 0.52;
+      var mainLand = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(36.0, islandH, 30.0)), matConcrete), false, true);
+      mainLand.position.set(-1.5, islandH * 0.5 - 0.04, -1.2);
+      scene.add(mainLand);
 
-      // 10 Generation Lanterns orbiting the reflecting pond
+      // Concrete dike border around main compound facing tambak
+      var dikeFront = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(37.4, 0.62, 1.35)), matBund), true, true);
+      dikeFront.position.set(-1.5, 0.25, 13.9);
+      scene.add(dikeFront);
+
+      // Foreground tambak divider berm (just like Photo #2!)
+      var dividerBerm = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(58, 0.42, 1.15)), matBund), true, true);
+      dividerBerm.position.set(-2, 0.14, 21.6);
+      scene.add(dividerBerm);
+
+      // East & West distant mangrove embankment berms enclosing the fish ponds
+      var farBermBack = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(110, 0.85, 6.0)), matBund), false, true);
+      farBermBack.position.set(0, 0.25, -34); scene.add(farBermBack);
+      var farBermLeft = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.0, 0.85, 96)), matBund), false, true);
+      farBermLeft.position.set(-38, 0.25, -4); scene.add(farBermLeft);
+      var farBermRight = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.0, 0.85, 96)), matBund), false, true);
+      farBermRight.position.set(36, 0.25, -4); scene.add(farBermRight);
+
+      // Walkway strip between mosque, court, & ponds
+      var terraceY = islandH - 0.03;
+
+      // ============================================================
+      // 8. BANGUNAN ASLI PONDOK (Dari 5 Foto Referensi)
+      // ============================================================
+
+      // ── A. MASJID UTAMA: Atap Limasan Bertingkat + 2 Menara Kotak + Kanopi Kuning ──
+      var mosque = new THREE.Group();
+      mosque.position.set(-7.6, terraceY, 3.0);
+
+      // Main sanctuary hall (dusty rose walls with arched window facade)
+      var hallW = 12.2, hallH = 6.2, hallD = 10.6;
+      var hallMesh = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(hallW, hallH, hallD)), [
+        matMosqueFacade, matWallBlush, matConcrete, matWallBlush, matMosqueFacade, matWallBlush
+      ]));
+      hallMesh.position.y = hallH * 0.5;
+      mosque.add(hallMesh);
+
+      // Parapet trim molding
+      var parapet = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(hallW + 0.3, 0.48, hallD + 0.3)), matTrim));
+      parapet.position.y = hallH + 0.2;
+      mosque.add(parapet);
+
+      // Tiered dark slate LIMASAN / JOGLO roof (2 distinct stepped pyramids, iconic!)
+      var roofLower = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(8.6, 2.55, 4)), matRoofDark));
+      roofLower.rotation.y = Math.PI / 4;
+      roofLower.scale.set(1.06, 1.0, 0.94);
+      roofLower.position.y = hallH + 1.55;
+      mosque.add(roofLower);
+
+      var neckBox = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(5.6, 0.85, 5.1)), matCream));
+      neckBox.position.y = hallH + 2.95;
+      mosque.add(neckBox);
+
+      var roofUpper = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(4.65, 2.15, 4)), matRoofDark));
+      roofUpper.rotation.y = Math.PI / 4;
+      roofUpper.scale.set(1.05, 1.0, 0.95);
+      roofUpper.position.y = hallH + 4.35;
+      mosque.add(roofUpper);
+
+      var finial = enableShadow(new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), matMetalWhite));
+      finial.position.y = hallH + 5.65;
+      mosque.add(finial);
+
+      // 2 Square Corner Towers (exact silhouette from Photo #1 & #2!)
+      [[5.3, 4.9], [-5.3, 4.9]].forEach(function (tp) {
+        var tw = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(2.65, 7.6, 2.65)), matWallBlush));
+        tw.position.set(tp[0], 3.8, tp[1]);
+        mosque.add(tw);
+        var twTrim = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(2.9, 0.42, 2.9)), matTrim));
+        twTrim.position.set(tp[0], 7.65, tp[1]);
+        mosque.add(twTrim);
+        // Narrow vertical accent slits
+        [-0.45, 0.45].forEach(function (sx) {
+          var slit = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.4, 0.08), matCream);
+          slit.position.set(tp[0] + sx, 5.4, tp[1] + 1.33);
+          mosque.add(slit);
+        });
+      });
+
+      // Side attached wing (seen in aerial Photo #1 top left)
+      var mosqueWing = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.8, 5.2, 9.6)), [
+        matWallBlush, matMosqueFacade, matConcrete, matWallBlush, matMosqueFacade, matWallBlush
+      ]));
+      mosqueWing.position.set(-9.2, 2.6, 0.2);
+      mosque.add(mosqueWing);
+
+      // Iconic WARM YELLOW TWILIGHT CANOPY facing the fish pond (exact focal glow in Photo #2!)
+      var canopyGroup = new THREE.Group();
+      canopyGroup.position.set(0.2, 0, 7.6);
+      var canopyRoof = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.16, 4.2), canopyMat));
+      canopyRoof.position.y = 2.95; canopyRoof.rotation.x = 0.16; canopyGroup.add(canopyRoof);
+      [[-4.2, -1.5], [4.2, -1.5], [-4.2, 1.7], [4.2, 1.7]].forEach(function (cp) {
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.95, 6), matTrim);
+        pole.position.set(cp[0], 1.47, cp[1]); canopyGroup.add(pole);
+      });
+      mosque.add(canopyGroup);
+      scene.add(mosque);
+      addContactAO(-7.6, terraceY + 0.03, 3.0, 9.5);
+
+      // ── B. LAPANGAN BASKET BIRU–KUNING IKONIK (Centerpiece) ──
+      var courtW = 13.4, courtD = 9.0;
+      var courtMesh = enableShadow(new THREE.Mesh(new THREE.PlaneGeometry(courtW, courtD), matCourt), false, true);
+      courtMesh.rotation.x = -Math.PI / 2;
+      courtMesh.position.set(4.5, terraceY + 0.035, -0.8);
+      scene.add(courtMesh);
+
+      // 2 Basketball Hoops (white pole, backboard, rim) on west & east edges of court
+      [-1, 1].forEach(function (side) {
+        var hg = new THREE.Group();
+        hg.position.set(4.5 + side * (courtW * 0.5 + 0.35), terraceY, -0.8);
+        var pole = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.2, 6), matMetalWhite));
+        pole.position.y = 1.6; hg.add(pole);
+        var arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.09, 0.09), matMetalWhite);
+        arm.position.set(-side * 0.36, 2.95, 0); hg.add(arm);
+        var board = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 1.55), matMetalWhite));
+        board.position.set(-side * 0.72, 2.95, 0); hg.add(board);
+        var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 6, 12), new THREE.MeshStandardMaterial({ color: 0xe6652c, roughness: 0.4 }));
+        hoop.rotation.x = Math.PI / 2; hoop.position.set(-side * 0.96, 2.68, 0); hg.add(hoop);
+        scene.add(hg);
+      });
+
+      // ── C. GEDUNG ASRAMA & KELAS 2 LANTAI BENTUK L (Photos #1, #2, #3, #4) ──
+      // Wing 1: East side with pitched dark roof (facing tambak & court)
+      var dormEast = new THREE.Group();
+      dormEast.position.set(12.2, terraceY, -2.5);
+      var deBody = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(5.6, 6.2, 16.5)), [
+        matDormLongFacade, matDormLongFacade, matConcrete, matWallBlush, matDormLongFacade, matDormLongFacade
+      ]));
+      deBody.position.y = 3.1; dormEast.add(deBody);
+      // Gable pitched dark roof
+      var gableShape = new THREE.Shape();
+      gableShape.moveTo(-3.2, 0); gableShape.lineTo(3.2, 0); gableShape.lineTo(0, 2.55); gableShape.closePath();
+      var deRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ExtrudeGeometry(gableShape, { depth: 17.2, bevelEnabled: false })), matRoofDark));
+      deRoof.position.set(0, 6.18, -8.6); dormEast.add(deRoof);
+      // Front stair tower accent (from Photo #2 & #4)
+      var stairTower = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(5.9, 7.2, 3.0)), matWallBlush));
+      stairTower.position.set(0, 3.6, 8.6); dormEast.add(stairTower);
+      var stTrim = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.2, 0.36, 3.25)), matTrim));
+      stTrim.position.set(0, 7.28, 8.6); dormEast.add(stTrim);
+      scene.add(dormEast);
+
+      // Wing 2: North side connecting the L with arched 2nd-floor windows (Photo #3!)
+      var dormNorth = new THREE.Group();
+      dormNorth.position.set(3.2, terraceY, -10.8);
+      var dnBody = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(15.2, 6.2, 5.2)), [
+        matWallBlush, matWallBlush, matConcrete, matWallBlush, matDormArchFacade, matDormArchFacade
+      ]));
+      dnBody.position.y = 3.1; dormNorth.add(dnBody);
+      var dnParapet = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(15.5, 0.48, 5.5)), matTrim));
+      dnParapet.position.y = 6.38; dormNorth.add(dnParapet);
+      // Subtle low flat roof slab
+      var dnRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(14.6, 0.35, 4.6)), matRoofBrown));
+      dnRoof.position.y = 6.35; dormNorth.add(dnRoof);
+      scene.add(dormNorth);
+
+      // Small brown-roofed outbuilding behind mosque (kitchen/ustadz house seen in Photo #1)
+      var auxHouse = enableShadow(new THREE.Mesh(ensureUV2(new THREE.BoxGeometry(6.2, 3.6, 5.2)), matCream));
+      auxHouse.position.set(-14.2, terraceY + 1.8, -8.5); scene.add(auxHouse);
+      var auxRoof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(4.9, 1.9, 4)), matRoofBrown));
+      auxRoof.rotation.y = Math.PI / 4; auxRoof.position.set(-14.2, terraceY + 4.5, -8.5); scene.add(auxRoof);
+
+      // ── D. KINCIR AIR TAMBAK (Spinning Paddlewheel Aerators from Photo #2!) ──
+      var aerators = [];
+      function createAerator(ax, az, rotY) {
+        var ag = new THREE.Group();
+        ag.position.set(ax, waterY + 0.14, az);
+        ag.rotation.y = rotY || 0;
+        // Twin blue pontoons
+        [-0.58, 0.58].forEach(function (px) {
+          var pont = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 1.95), matAeratorBlue));
+          pont.position.set(px, 0, 0); ag.add(pont);
+        });
+        // Blue center motor housing
+        var motor = enableShadow(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.72), matAeratorBlue));
+        motor.position.set(0, 0.42, 0); ag.add(motor);
+        // Axle
+        var axle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 8), matMetalWhite);
+        axle.rotation.z = Math.PI / 2; axle.position.set(0, 0.34, 0.22); ag.add(axle);
+        // 2 spinning white paddlewheels!
+        var wheels = [];
+        [-0.98, 0.98].forEach(function (wx) {
+          var wg = new THREE.Group();
+          wg.position.set(wx, 0.34, 0.22);
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 6, 12), matMetalWhite);
+          ring.rotation.y = Math.PI / 2; wg.add(ring);
+          for (var b = 0; b < 6; b++) {
+            var ba = (b / 6) * Math.PI * 2;
+            var blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.22), matMetalWhite);
+            blade.position.set(0, Math.sin(ba) * 0.34, Math.cos(ba) * 0.34);
+            blade.rotation.x = -ba;
+            wg.add(blade);
+          }
+          ag.add(wg);
+          wheels.push(wg);
+        });
+        scene.add(ag);
+        aerators.push(wheels);
+      }
+      createAerator(1.8, 25.4, 0.28);   // Hero foreground aerator (matches Photo #2!)
+      createAerator(-9.6, 23.6, -0.45); // Second pond aerator further left
+
+      // ── E. 10 LENTERA ESTAFET (Sepanjang tanggul tepi tambak) ──
       var lanterns = [];
       for (var li = 0; li < 10; li++) {
-        var frac = li / 9;
-        var lang = -Math.PI * 0.42 + frac * Math.PI * 1.15;
-        var lx = 4.6 + Math.cos(lang) * 5.2;
-        var lz = 1.6 + Math.sin(lang) * 5.2 - (li > 5 ? 1.0 : 0);
-        if (lx < 1.2 && lz > 5.0) lx += 1.6;
-
+        var lx = -14.8 + (li / 9) * 29.6;
+        var lz = 13.9;
         var lg = new THREE.Group();
-        lg.position.set(lx, 0, lz);
-        var lBase = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.28, 0.36, 0.26, 6)), matStoneDark));
-        lBase.position.y = 0.13;
-        lg.add(lBase);
-        var postH = 1.65 + (li % 3) * 0.16;
-        var lPost = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.08, 0.11, postH, 6)), matWood));
-        lPost.position.y = 0.26 + postH / 2;
-        lg.add(lPost);
-        var lTopY = 0.26 + postH;
-        var lGlowMat = createSSSMat(0xffe09c, 0xff9e2c, 0.22, 1.1);
-        lGlowMat.emissive = new THREE.Color(0xf2b84b);
-        lGlowMat.emissiveIntensity = 0.2;
-        var lCore = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), lGlowMat);
-        lCore.position.y = lTopY + 0.18;
-        lg.add(lCore);
-        var lRoof = enableShadow(new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.24, 4), matGreen));
-        lRoof.position.y = lTopY + 0.48;
-        lRoof.rotation.y = Math.PI / 4;
-        lg.add(lRoof);
-        addContactAO(lx, lz, 0.72);
+        lg.position.set(lx, 0.54, lz);
+        var post = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 1.95, 6), matTrim));
+        post.position.y = 0.98; lg.add(post);
+        var lMat = createSSSMat(0xffe19c, 0xffaa33, 0.22, 1.2);
+        lMat.emissive = new THREE.Color(0xf2b84b); lMat.emissiveIntensity = 0.25;
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.32, 0.24), lMat);
+        head.position.y = 2.08; lg.add(head);
+        var cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.2, 4), matRoofDark);
+        cap.position.y = 2.34; cap.rotation.y = Math.PI / 4; lg.add(cap);
         scene.add(lg);
-        lanterns.push({ mat: lGlowMat, core: lCore, idx: li });
+        lanterns.push(lMat);
       }
 
-      // ── ADEGAN 4: Central Dome & 3 Leadership Podiums ──
-      var centerGroup = new THREE.Group();
-      centerGroup.position.set(0, 0, -6.5);
-      var dais = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(3.2, 3.6, 0.48, 12)), matStoneDark));
-      dais.position.y = 0.24; centerGroup.add(dais);
-      var daisTop = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(2.7, 2.85, 0.22, 12)), matStone));
-      daisTop.position.y = 0.59; centerGroup.add(daisTop);
-      addContactAO(0, -6.5, 4.4);
+      // Tall arched pondok street lamp (seen between mosque & dorm in Photo #2!)
+      var tallLamp = new THREE.Group();
+      tallLamp.position.set(3.2, terraceY, 12.6);
+      var tlPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 6.2, 6), matMetalWhite);
+      tlPole.position.y = 3.1; tallLamp.add(tlPole);
+      var tlMat = createSSSMat(0xfff0c8, 0xffbb55, 0.2, 1.3);
+      tlMat.emissive = new THREE.Color(0xffd28a); tlMat.emissiveIntensity = 1.6;
+      var tlBulb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.3), tlMat);
+      tlBulb.position.set(-0.6, 6.1, 0); tallLamp.add(tlBulb);
+      scene.add(tallLamp);
 
-      for (var ci = 0; ci < 6; ci++) {
-        var cang = (ci / 6) * Math.PI * 2 + Math.PI / 6;
-        var col = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.14, 0.17, 3.2, 6)), matStone));
-        col.position.set(Math.cos(cang) * 2.35, 2.3, Math.sin(cang) * 2.35);
-        centerGroup.add(col);
-      }
-      var drum = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(2.55, 2.55, 0.36, 12)), matStoneDark));
-      drum.position.y = 4.02; centerGroup.add(drum);
-      var dome = enableShadow(new THREE.Mesh(ensureUV2(new THREE.SphereGeometry(2.15, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52)), matGreen));
-      dome.position.y = 4.18; centerGroup.add(dome);
-      var spire = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 0.85, 6), matGold));
-      spire.position.y = 6.65; centerGroup.add(spire);
-      var crescent = enableShadow(new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 6, 16, Math.PI * 1.45), matGold));
-      crescent.position.y = 7.22; crescent.rotation.z = Math.PI * 0.65; centerGroup.add(crescent);
-
-      var coreBeacons = [];
-      [{ x: 0, z: 0.2, h: 1.15 }, { x: -1.15, z: -0.65, h: 0.82 }, { x: 1.15, z: -0.65, h: 0.82 }].forEach(function (cs) {
-        var pod = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.32, 0.38, cs.h, 6)), matStoneDark));
-        pod.position.set(cs.x, 0.7 + cs.h / 2, cs.z); centerGroup.add(pod);
-        var bMat = createSSSMat(0xffe09c, 0xffaa33, 0.22, 1.3);
-        bMat.emissive = new THREE.Color(0xf2b84b);
-        bMat.emissiveIntensity = 0.25;
-        var bOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), bMat);
-        bOrb.position.set(cs.x, 0.7 + cs.h + 0.42, cs.z); centerGroup.add(bOrb);
-        coreBeacons.push({ mat: bMat, mesh: bOrb, baseY: 0.7 + cs.h + 0.42 });
-      });
-
-      var orbitRingMat = new THREE.MeshStandardMaterial({ color: 0xf2b84b, roughness: 0.25, metalness: 0.7, emissive: 0xf2b84b, emissiveIntensity: 0.45 });
-      var orbitRing = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.042, 6, 48), orbitRingMat);
-      orbitRing.rotation.x = Math.PI / 2; orbitRing.position.y = 2.6; centerGroup.add(orbitRing);
-      scene.add(centerGroup);
-
-      // ── ADEGAN 5: 6 Unique Division Pavilions ──
+      // ── F. 6 POS / BEACON BIDANG OSMIS (Minimalis di sekeliling lapangan biru) ──
       var pavilions = [];
-      var pavRadius = 7.4;
+      var divCoords = [
+        [-1.8, 3.2], [-1.8, -4.6], [4.5, -5.6],
+        [9.0, -4.6], [9.0, 3.2], [4.5, 4.4]
+      ];
       DIVISIONS.forEach(function (div, i) {
-        var ang = (i / 6) * Math.PI * 2 + Math.PI / 6;
-        var px = Math.cos(ang) * pavRadius;
-        var pz = -6.5 + Math.sin(ang) * pavRadius;
-
+        var pos = divCoords[i];
         var pg = new THREE.Group();
-        pg.position.set(px, 0, pz);
-        pg.rotation.y = -ang;
-
-        var base = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(1.35, 1.5, 0.26, 6)), matStoneDark));
-        base.position.y = 0.13; pg.add(base);
-        for (var k = 0; k < 4; k++) {
-          var ka = (k / 4) * Math.PI * 2 + Math.PI / 4;
-          var post = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.08, 0.1, 1.85, 5)), matStone));
-          post.position.set(Math.cos(ka) * 0.9, 1.18, Math.sin(ka) * 0.9); pg.add(post);
-        }
-        var roof = enableShadow(new THREE.Mesh(ensureUV2(new THREE.ConeGeometry(1.42, 0.72, 6)), matGreenDark));
-        roof.position.y = 2.45; pg.add(roof);
-
-        var pGlowMat = createSSSMat(div.accent, div.accent, 0.25, 1.2);
-        pGlowMat.emissive = new THREE.Color(div.accent);
-        pGlowMat.emissiveIntensity = 0.2;
-        var innerCore = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), pGlowMat);
-        innerCore.position.y = 1.05; pg.add(innerCore);
-
-        var emblemGeo;
-        if (i === 0) emblemGeo = new THREE.OctahedronGeometry(0.34, 0);
-        else if (i === 1) emblemGeo = new THREE.TorusGeometry(0.28, 0.06, 6, 12, Math.PI * 1.45);
-        else if (i === 2) emblemGeo = new THREE.TorusGeometry(0.30, 0.08, 6, 16);
-        else if (i === 3) emblemGeo = new THREE.DodecahedronGeometry(0.29, 0);
-        else if (i === 4) emblemGeo = new THREE.BoxGeometry(0.46, 0.34, 0.12);
-        else emblemGeo = new THREE.ConeGeometry(0.30, 0.48, 4);
-
-        var emblemMat = applyFresnelRim(new THREE.MeshStandardMaterial({
-          color: div.accent, roughness: 0.28, metalness: 0.45,
-          emissive: div.accent, emissiveIntensity: 0.25, flatShading: true
+        pg.position.set(pos[0], terraceY, pos[1]);
+        var plinth = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.9, 6), matTrim));
+        plinth.position.y = 0.45; pg.add(plinth);
+        var eMat = applyFresnelRim(new THREE.MeshStandardMaterial({
+          color: div.accent, emissive: div.accent, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.4
         }), 1.3);
-        var emblem = new THREE.Mesh(emblemGeo, emblemMat);
-        emblem.position.y = 3.35; pg.add(emblem);
-
-        addContactAO(px, pz, 2.05);
+        var orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), eMat);
+        orb.position.y = 1.48; pg.add(orb);
         scene.add(pg);
-        pavilions.push({ group: pg, glowMat: pGlowMat, emblemMat: emblemMat, emblem: emblem, phase: i * 1.05 });
+        pavilions.push({ mat: eMat, orb: orb, phase: i * 1.1 });
       });
 
-      var relayLines = [];
-      pavilions.forEach(function (pav) {
-        var start = new THREE.Vector3(0, 2.2, -6.5);
-        var end = new THREE.Vector3(pav.group.position.x, 1.25, pav.group.position.z);
-        var mid = start.clone().lerp(end, 0.5); mid.y += 1.65;
-        var curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-        var lineMat = new THREE.LineBasicMaterial({ color: 0xf2b84b, transparent: true, opacity: 0.0 });
-        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(18)), lineMat));
-        relayLines.push(lineMat);
-      });
-
-      // Trees with SSS foliage & soft shadows
-      function addTree(tx, tz, scale) {
+      // ── G. SABUK MANGROVE, PALEM, & BOUGENVILLE PINK (Photos #1, #3, #5) ──
+      function addMangrove(tx, tz, sc) {
         var tg = new THREE.Group();
-        tg.position.set(tx, 0, tz);
-        var trunk = enableShadow(new THREE.Mesh(ensureUV2(new THREE.CylinderGeometry(0.12 * scale, 0.18 * scale, 1.1 * scale, 5)), matWood));
-        trunk.position.y = 0.55 * scale; tg.add(trunk);
-        var c1 = enableShadow(new THREE.Mesh(new THREE.ConeGeometry(0.95 * scale, 1.8 * scale, 6), matLeafA));
-        c1.position.y = 1.75 * scale; tg.add(c1);
-        var c2 = enableShadow(new THREE.Mesh(new THREE.ConeGeometry(0.72 * scale, 1.5 * scale, 6), matLeafB));
-        c2.position.y = 2.8 * scale; tg.add(c2);
-        var c3 = enableShadow(new THREE.Mesh(new THREE.ConeGeometry(0.42 * scale, 1.15 * scale, 6), matLeafA));
-        c3.position.y = 3.65 * scale; tg.add(c3);
-        tg.rotation.y = (tx * 1.7 + tz * 2.3) % Math.PI;
-        addContactAO(tx, tz, 1.4 * scale);
+        tg.position.set(tx, 0.12, tz);
+        var trunk = enableShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.24 * sc, 1.3 * sc, 5), matTrunk));
+        trunk.position.y = 0.65 * sc; tg.add(trunk);
+        var c1 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 * sc, 0), matMangroveA));
+        c1.scale.set(1.2, 0.85, 1.15); c1.position.y = 1.85 * sc; tg.add(c1);
+        var c2 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * sc, 0), matMangroveB));
+        c2.position.set(0.55 * sc, 2.55 * sc, 0.35 * sc); tg.add(c2);
+        tg.rotation.y = (tx * 1.3 + tz * 2.1) % Math.PI;
         scene.add(tg);
       }
 
-      [
-        [-8.5, 10.5, 1.1], [-10.8, 6.2, 0.9], [-9.6, 2.0, 1.2], [-12.5, -2.5, 1.0],
-        [-13.0, -9.8, 1.15], [-10.5, -16.5, 1.05], [-3.2, -18.5, 0.95], [4.6, -18.0, 1.15],
-        [11.2, -15.5, 1.0], [13.5, -9.2, 1.2], [12.5, -1.8, 0.9], [10.4, 7.6, 1.05],
-        [7.8, 12.2, 0.95], [-5.2, 13.8, 0.85], [16.5, 3.0, 1.3], [-16.8, -5.0, 1.25]
-      ].forEach(function (tc) { addTree(tc[0], tc[1], tc[2]); });
+      // Dense mangrove belt enclosing far pond edges (exact look of Satellite & Photo #1)
+      for (var mx = -36; mx <= 34; mx += 4.6) {
+        addMangrove(mx + (Math.sin(mx) * 1.1), -33.0 + Math.cos(mx * 0.7) * 1.8, 1.15 + Math.abs(Math.sin(mx * 0.5)) * 0.5);
+      }
+      for (var mz = -30; mz <= 22; mz += 5.0) {
+        addMangrove(-36.5 + Math.sin(mz) * 1.5, mz, 1.1 + Math.abs(Math.cos(mz * 0.6)) * 0.45);
+        addMangrove(34.5 + Math.cos(mz) * 1.5, mz, 1.1 + Math.abs(Math.sin(mz * 0.6)) * 0.45);
+      }
+      // Accent courtyard palms/trees & pink bougainvillea (Photo #2 & #3)
+      [[1.2, 11.2, 1.05], [8.8, 10.6, 0.95], [15.8, 8.8, 1.15], [-16.6, 8.6, 1.2], [-17.5, -1.5, 1.05], [-3.2, -11.4, 1.15], [14.8, -11.5, 1.2]].forEach(function (tc) {
+        addMangrove(tc[0], tc[1], tc[2]);
+      });
+
+      function addBougenville(bx, bz) {
+        var bg = new THREE.Group(); bg.position.set(bx, terraceY, bz);
+        var b1 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), matBougenville));
+        b1.position.y = 0.85; bg.add(b1);
+        var b2 = enableShadow(new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), matMangroveB));
+        b2.position.set(0.6, 0.55, 0.4); bg.add(b2);
+        scene.add(bg);
+      }
+      addBougenville(10.8, 6.2);
+      addBougenville(1.2, 6.8);
 
       // Stars & Ambient Particles
       var starCount = 260;
       var starPos = new Float32Array(starCount * 3);
       for (var si = 0; si < starCount; si++) {
-        var sr = 72 + Math.random() * 28, stheta = Math.random() * Math.PI * 2, sphi = Math.acos(0.18 + Math.random() * 0.82);
-        starPos[si * 3] = sr * Math.sin(sphi) * Math.cos(stheta);
-        starPos[si * 3 + 1] = sr * Math.cos(sphi);
-        starPos[si * 3 + 2] = sr * Math.sin(sphi) * Math.sin(stheta);
+        var sr = 88 + Math.random() * 34, st = Math.random() * Math.PI * 2, sp = Math.acos(0.16 + Math.random() * 0.84);
+        starPos[si * 3] = sr * Math.sin(sp) * Math.cos(st);
+        starPos[si * 3 + 1] = sr * Math.cos(sp);
+        starPos[si * 3 + 2] = sr * Math.sin(sp) * Math.sin(st);
       }
-      var starGeo = new THREE.BufferGeometry();
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      var starMat = new THREE.PointsMaterial({ color: 0xfff5dc, size: 0.72, transparent: true, opacity: 0.7, fog: false });
+      var starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      var starMat = new THREE.PointsMaterial({ color: 0xfff5dc, size: 0.78, transparent: true, opacity: 0.2, fog: false });
       scene.add(new THREE.Points(starGeo, starMat));
 
-      var pCount = 130;
-      var pPositions = new Float32Array(pCount * 3);
-      var pSpeeds = new Float32Array(pCount);
+      var pCount = 110;
+      var pPositions = new Float32Array(pCount * 3), pSpeeds = new Float32Array(pCount);
       for (var pi = 0; pi < pCount; pi++) {
-        pPositions[pi * 3] = (Math.random() - 0.5) * 32;
-        pPositions[pi * 3 + 1] = 0.6 + Math.random() * 11;
-        pPositions[pi * 3 + 2] = (Math.random() - 0.5) * 32 - 3;
-        pSpeeds[pi] = 0.25 + Math.random() * 0.55;
+        pPositions[pi * 3] = (Math.random() - 0.5) * 44;
+        pPositions[pi * 3 + 1] = 0.8 + Math.random() * 12;
+        pPositions[pi * 3 + 2] = (Math.random() - 0.5) * 44 + 4;
+        pSpeeds[pi] = 0.22 + Math.random() * 0.45;
       }
-      var pGeo = new THREE.BufferGeometry();
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-      var pMat = new THREE.PointsMaterial({ color: 0xf2b84b, size: 0.17, transparent: true, opacity: 0.75 });
+      var pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      var pMat = new THREE.PointsMaterial({ color: 0xffd28a, size: 0.16, transparent: true, opacity: 0.65 });
       scene.add(new THREE.Points(pGeo, pMat));
 
       // ============================================================
-      // 7. [10] MULTI-PASS EMISSIVE BLOOM + [11] ACES TONE MAPPING
+      // 9. [10] EMISSIVE BLOOM + [11] ACES TONE MAPPING
       // ============================================================
       var fullW = Math.max(2, Math.floor(window.innerWidth * dpr));
       var fullH = Math.max(2, Math.floor(window.innerHeight * dpr));
@@ -1515,22 +1576,10 @@
       var bH = Math.max(2, Math.floor(fullH * bloomScale));
 
       function makeRT(w, h) {
-        return new THREE.WebGLRenderTarget(w, h, {
-          minFilter: THREE.LinearFilter,
-          magFilter: THREE.LinearFilter,
-          format: THREE.RGBAFormat
-        });
+        return new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
       }
-
-      var sceneRT = makeRT(fullW, fullH);
-      var brightRT = makeRT(bW, bH);
-      var blurRT1 = makeRT(bW, bH);
-      var blurRT2 = makeRT(bW, bH);
-
-      var fsScene = new THREE.Scene();
-      var fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      var fsQuadGeo = new THREE.PlaneGeometry(2, 2);
-
+      var sceneRT = makeRT(fullW, fullH), brightRT = makeRT(bW, bH), blurRT1 = makeRT(bW, bH), blurRT2 = makeRT(bW, bH);
+      var fsScene = new THREE.Scene(), fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       var fsVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
       var brightMat = new THREE.ShaderMaterial({
@@ -1566,26 +1615,19 @@
 
       var compositeMat = new THREE.ShaderMaterial({
         uniforms: {
-          tScene: { value: sceneRT.texture },
-          tBloom: { value: blurRT2.texture },
-          uBloomStrength: { value: 0.6 },
-          uExposure: { value: 1.05 },
-          uBloomOn: { value: 1.0 },
-          uAcesOn: { value: 1.0 }
+          tScene: { value: sceneRT.texture }, tBloom: { value: blurRT2.texture },
+          uBloomStrength: { value: 0.56 }, uExposure: { value: 1.02 },
+          uBloomOn: { value: 1.0 }, uAcesOn: { value: 1.0 }
         },
         vertexShader: fsVert,
         fragmentShader:
           'uniform sampler2D tScene; uniform sampler2D tBloom;\n' +
-          'uniform float uBloomStrength; uniform float uExposure;\n' +
-          'uniform float uBloomOn; uniform float uAcesOn;\n' +
+          'uniform float uBloomStrength; uniform float uExposure; uniform float uBloomOn; uniform float uAcesOn;\n' +
           'varying vec2 vUv;\n' +
-          'vec3 acesFilm(vec3 x){\n' +
-          '  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);\n' +
-          '}\n' +
+          'vec3 acesFilm(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }\n' +
           'void main(){\n' +
           '  vec3 col = texture2D(tScene, vUv).rgb;\n' +
-          '  vec3 bloom = texture2D(tBloom, vUv).rgb;\n' +
-          '  col += bloom * uBloomStrength * uBloomOn;\n' +
+          '  col += texture2D(tBloom, vUv).rgb * uBloomStrength * uBloomOn;\n' +
           '  col *= uExposure;\n' +
           '  col = mix(clamp(col, 0.0, 1.0), acesFilm(col), uAcesOn);\n' +
           '  col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));\n' +
@@ -1593,64 +1635,44 @@
           '}'
       });
 
-      var fsMesh = new THREE.Mesh(fsQuadGeo, brightMat);
+      var fsMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), brightMat);
       fsScene.add(fsMesh);
 
-      // Wire optics checkboxes & live counter
-      var fxTitleEl = document.getElementById('fx-title');
-      function updateFxCount() {
-        var active = 6 + (fxFlags.shadow ? 1 : 0) + (fxFlags.reflect ? 1 : 0) + (fxFlags.fog ? 1 : 0) + (fxFlags.bloom ? 1 : 0) + (fxFlags.aces ? 1 : 0);
-        fxTitleEl.textContent = 'Pipeline Optik (' + active + '/11 Aktif)';
-      }
+      // Wire Optics Checkboxes
       document.getElementById('opt-shadow').addEventListener('change', function (e) {
-        fxFlags.shadow = e.target.checked;
-        sunLight.castShadow = fxFlags.shadow;
-        renderer.shadowMap.needsUpdate = true;
-        updateFxCount();
+        fxFlags.shadow = e.target.checked; sunLight.castShadow = fxFlags.shadow; renderer.shadowMap.needsUpdate = true; updateFxCount();
       });
       document.getElementById('opt-reflect').addEventListener('change', function (e) {
-        fxFlags.reflect = e.target.checked;
-        waterUniforms.uReflectOn.value = fxFlags.reflect ? 1.0 : 0.0;
-        updateFxCount();
+        fxFlags.reflect = e.target.checked; waterUniforms.uReflectOn.value = fxFlags.reflect ? 1.0 : 0.0; updateFxCount();
       });
       document.getElementById('opt-fog').addEventListener('change', function (e) {
-        fxFlags.fog = e.target.checked;
-        scene.fog = fxFlags.fog ? fog : null;
-        waterUniforms.uFogOn.value = fxFlags.fog ? 1.0 : 0.0;
-        updateFxCount();
+        fxFlags.fog = e.target.checked; scene.fog = fxFlags.fog ? fog : null; waterUniforms.uFogOn.value = fxFlags.fog ? 1.0 : 0.0; updateFxCount();
       });
       document.getElementById('opt-bloom').addEventListener('change', function (e) {
-        fxFlags.bloom = e.target.checked;
-        compositeMat.uniforms.uBloomOn.value = fxFlags.bloom ? 1.0 : 0.0;
-        updateFxCount();
+        fxFlags.bloom = e.target.checked; compositeMat.uniforms.uBloomOn.value = fxFlags.bloom ? 1.0 : 0.0; updateFxCount();
       });
       document.getElementById('opt-aces').addEventListener('change', function (e) {
-        fxFlags.aces = e.target.checked;
-        compositeMat.uniforms.uAcesOn.value = fxFlags.aces ? 1.0 : 0.0;
-        updateFxCount();
+        fxFlags.aces = e.target.checked; compositeMat.uniforms.uAcesOn.value = fxFlags.aces ? 1.0 : 0.0; updateFxCount();
       });
 
-      // Sky interpolation helper
-      var tmpColorA = new THREE.Color();
-      var tmpColorB = new THREE.Color();
+      // Sky & Lighting Interpolation
+      var tmpA = new THREE.Color(), tmpB = new THREE.Color();
       function sampleSky(p) {
-        var i = 0;
-        while (i < SKY_KEYS.length - 2 && p > SKY_KEYS[i + 1].p) i++;
+        var i = 0; while (i < SKY_KEYS.length - 2 && p > SKY_KEYS[i + 1].p) i++;
         var a = SKY_KEYS[i], b = SKY_KEYS[i + 1];
         var t = Math.max(0, Math.min(1, (p - a.p) / (b.p - a.p)));
 
-        tmpColorA.setHex(a.top).convertSRGBToLinear(); tmpColorB.setHex(b.top).convertSRGBToLinear();
-        skyUniforms.uTop.value.copy(tmpColorA).lerp(tmpColorB, t);
-        tmpColorA.setHex(a.bot).convertSRGBToLinear(); tmpColorB.setHex(b.bot).convertSRGBToLinear();
-        skyUniforms.uBot.value.copy(tmpColorA).lerp(tmpColorB, t);
-        tmpColorA.setHex(a.fog).convertSRGBToLinear(); tmpColorB.setHex(b.fog).convertSRGBToLinear();
-        fog.color.copy(tmpColorA).lerp(tmpColorB, t);
-        waterUniforms.uFogColor.value.copy(fog.color);
+        tmpA.setHex(a.top).convertSRGBToLinear(); tmpB.setHex(b.top).convertSRGBToLinear();
+        skyUniforms.uTop.value.copy(tmpA).lerp(tmpB, t);
+        tmpA.setHex(a.bot).convertSRGBToLinear(); tmpB.setHex(b.bot).convertSRGBToLinear();
+        skyUniforms.uBot.value.copy(tmpA).lerp(tmpB, t);
+        tmpA.setHex(a.fog).convertSRGBToLinear(); tmpB.setHex(b.fog).convertSRGBToLinear();
+        fog.color.copy(tmpA).lerp(tmpB, t); waterUniforms.uFogColor.value.copy(fog.color);
         fog.density = a.fogDens + (b.fogDens - a.fogDens) * t;
         waterUniforms.uFogDensity.value = fog.density;
 
-        tmpColorA.setHex(a.sunCol).convertSRGBToLinear(); tmpColorB.setHex(b.sunCol).convertSRGBToLinear();
-        sunLight.color.copy(tmpColorA).lerp(tmpColorB, t);
+        tmpA.setHex(a.sunCol).convertSRGBToLinear(); tmpB.setHex(b.sunCol).convertSRGBToLinear();
+        sunLight.color.copy(tmpA).lerp(tmpB, t);
         orbMat.color.copy(sunLight.color);
         sssUniforms.uSunColor.value.copy(sunLight.color);
         waterUniforms.uSunColor.value.copy(sunLight.color);
@@ -1659,28 +1681,31 @@
         sunLight.intensity = a.sunInt + (b.sunInt - a.sunInt) * t;
         hemiLight.intensity = a.amb + (b.amb - a.amb) * t;
         starMat.opacity = a.star + (b.star - a.star) * t;
+
+        var winGlow = a.winGlow + (b.winGlow - a.winGlow) * t;
+        var canGlow = a.canopyGlow + (b.canopyGlow - a.canopyGlow) * t;
+        windowMats.forEach(function (wm) { wm.emissiveIntensity = winGlow; });
+        canopyMat.emissiveIntensity = canGlow;
+        canopyLight.intensity = canGlow * 1.15;
+        tlMat.emissiveIntensity = winGlow * 1.15;
+        courtLight.intensity = winGlow * 0.42;
+
         compositeMat.uniforms.uExposure.value = a.expo + (b.expo - a.expo) * t;
         compositeMat.uniforms.uBloomStrength.value = a.bloom + (b.bloom - a.bloom) * t;
-        skyUniforms.uCloudAmt.value = (1.0 - starMat.opacity * 0.85) * 0.34;
-        rimUniforms.uRimStrength.value = 0.24 + starMat.opacity * 0.26;
+        skyUniforms.uCloudAmt.value = (1.0 - starMat.opacity * 0.85) * 0.30;
+        rimUniforms.uRimStrength.value = 0.22 + starMat.opacity * 0.26;
       }
 
-      // Mirrored reflection camera for [07] Planar Reflection
-      var reflectCam = new THREE.PerspectiveCamera();
-      var reflTarget = new THREE.Vector3();
-
+      // Mirrored Reflection Camera
+      var reflectCam = new THREE.PerspectiveCamera(), reflTarget = new THREE.Vector3();
       function updatePlanarReflection() {
         if (!fxFlags.reflect) return;
-        camera.updateMatrixWorld();
-        pond.updateMatrixWorld();
+        camera.updateMatrixWorld(); pond.updateMatrixWorld();
         reflectCam.copy(camera);
         reflectCam.position.y = 2.0 * waterY - camera.position.y;
-        reflTarget.copy(currentLookAt);
-        reflTarget.y = 2.0 * waterY - currentLookAt.y;
-        reflectCam.up.set(0, 1, 0);
-        reflectCam.lookAt(reflTarget);
-        reflectCam.updateMatrixWorld();
-        reflectCam.updateProjectionMatrix();
+        reflTarget.copy(currentLookAt); reflTarget.y = 2.0 * waterY - currentLookAt.y;
+        reflectCam.up.set(0, 1, 0); reflectCam.lookAt(reflTarget);
+        reflectCam.updateMatrixWorld(); reflectCam.updateProjectionMatrix();
 
         textureMatrix.copy(biasMatrix);
         textureMatrix.multiply(reflectCam.projectionMatrix);
@@ -1688,22 +1713,17 @@
         textureMatrix.multiply(pond.matrixWorld);
 
         pond.visible = false;
-        var prevAuto = renderer.shadowMap.autoUpdate;
-        renderer.shadowMap.autoUpdate = false;
-        renderer.setRenderTarget(reflRT);
-        renderer.clear();
-        renderer.render(scene, reflectCam);
-        renderer.setRenderTarget(null);
-        renderer.shadowMap.autoUpdate = prevAuto;
+        var prevAuto = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+        renderer.setRenderTarget(reflRT); renderer.clear(); renderer.render(scene, reflectCam);
+        renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = prevAuto;
         pond.visible = true;
       }
 
       // ============================================================
-      // 8. ANIMATION LOOP
+      // 10. ANIMATION LOOP
       // ============================================================
       var smoothProgress = targetScroll;
-      var desiredPos = new THREE.Vector3();
-      var desiredLook = new THREE.Vector3();
+      var desiredPos = new THREE.Vector3(), desiredLook = new THREE.Vector3();
       var clock = new THREE.Clock();
 
       function animate() {
@@ -1718,8 +1738,7 @@
         posCurve.getPoint(smoothProgress, desiredPos);
         targetCurve.getPoint(smoothProgress, desiredLook);
         if (prefersReducedMotion) {
-          camera.position.copy(desiredPos);
-          currentLookAt.copy(desiredLook);
+          camera.position.copy(desiredPos); currentLookAt.copy(desiredLook);
         } else {
           camera.position.lerp(desiredPos, 1 - Math.exp(-6.0 * dt));
           currentLookAt.lerp(desiredLook, 1 - Math.exp(-6.5 * dt));
@@ -1730,122 +1749,80 @@
         skyUniforms.uTime.value = prefersReducedMotion ? 0 : elapsed;
         waterUniforms.uTime.value = prefersReducedMotion ? 0 : elapsed;
 
-        var arcAng = Math.PI * (0.14 + smoothProgress * 0.72);
-        var sunX = Math.cos(arcAng) * 52;
-        var sunY = Math.sin(arcAng) * 34 - 4;
-        celestialOrb.position.set(sunX, Math.max(sunY, 6), -48);
-        sunLight.position.set(sunX * 0.45, Math.max(sunY, 10), 16);
+        var arcAng = Math.PI * (0.12 + smoothProgress * 0.76);
+        var sunX = Math.cos(arcAng) * 64, sunY = Math.sin(arcAng) * 38 - 2;
+        celestialOrb.position.set(sunX, Math.max(sunY, 8), -62);
+        sunLight.position.set(sunX * 0.55, Math.max(sunY, 12), 26);
         camera.updateMatrixWorld();
         waterUniforms.uSunDir.value.copy(sunLight.position).normalize();
         sssUniforms.uSunDir.value.copy(waterUniforms.uSunDir.value).transformDirection(camera.matrixWorldInverse);
 
-        // Value pillars rising rings
-        pillarRings.forEach(function (pr, i) {
-          var wave = Math.max(0, Math.min(1, (smoothProgress - 0.12 - i * 0.03) / 0.16));
-          pr.ring.position.y = 0.7 + wave * (pr.maxH - 0.25);
-          pr.ringMat.emissiveIntensity = wave * 1.4;
-          pr.gemMat.emissiveIntensity = 0.35 + wave * 1.3;
-          if (!prefersReducedMotion) pr.gem.rotation.y = elapsed * 0.8 + i;
+        // Spinning pond paddlewheel aerators!
+        if (!prefersReducedMotion) {
+          aerators.forEach(function (wheels, ai) {
+            wheels.forEach(function (wg) { wg.rotation.x = elapsed * (3.6 + ai * 0.4); });
+          });
+        }
+
+        // 10 embankment lanterns wave
+        lanterns.forEach(function (lm, i) {
+          var on = Math.max(0, Math.min(1, (smoothProgress - (0.24 + i * 0.022)) / 0.08));
+          var baseTwilight = (smoothProgress < 0.14 || smoothProgress > 0.62) ? 0.85 : 0.18;
+          lm.emissiveIntensity = baseTwilight + on * 1.65;
         });
 
-        // Relay Wave (10 lanterns -> 3 core podiums -> 6 pavilions)
-        var litSum = 0;
-        lanterns.forEach(function (lt, i) {
-          var on = Math.max(0, Math.min(1, (smoothProgress - (0.26 + i * 0.022)) / 0.07));
-          var pulse = prefersReducedMotion ? 0 : Math.sin(elapsed * 2.1 + i * 0.7) * 0.14;
-          lt.mat.emissiveIntensity = 0.22 + on * 1.9 + on * pulse;
-          litSum += on;
-        });
-        pondPointLight.intensity = 0.35 + (litSum / 10) * 1.65;
-
-        var coreOn = Math.max(0, Math.min(1, (smoothProgress - 0.46) / 0.14));
-        corePointLight.intensity = 0.4 + coreOn * 2.4;
-        if (!prefersReducedMotion) orbitRing.rotation.z = elapsed * 0.14;
-        orbitRingMat.emissiveIntensity = 0.2 + coreOn * 1.35;
-        coreBeacons.forEach(function (cb, i) {
-          cb.mat.emissiveIntensity = 0.25 + coreOn * 1.85;
-          if (!prefersReducedMotion) {
-            cb.mesh.position.y = cb.baseY + Math.sin(elapsed * 1.6 + i * 1.2) * 0.07;
-            cb.mesh.rotation.y = elapsed * 0.6 + i;
-          }
-        });
-
+        // 6 division beacons around the blue court
         pavilions.forEach(function (pav, i) {
-          var divOn = Math.max(0, Math.min(1, (smoothProgress - 0.56 - i * 0.025) / 0.10));
-          var isSelected = i === selectedDivIdx && smoothProgress > 0.55;
-          pav.glowMat.emissiveIntensity = 0.2 + divOn * (isSelected ? 2.3 : 1.15);
-          pav.emblemMat.emissiveIntensity = 0.22 + divOn * (isSelected ? 2.0 : 0.95);
-          relayLines[i].opacity = divOn * (isSelected ? 0.88 : 0.36);
+          var divOn = Math.max(0, Math.min(1, (smoothProgress - 0.54 - i * 0.025) / 0.12));
+          var isSel = i === selectedDivIdx && smoothProgress > 0.54;
+          pav.mat.emissiveIntensity = 0.25 + divOn * (isSel ? 2.2 : 0.95);
           if (!prefersReducedMotion) {
-            pav.emblem.position.y = 3.35 + Math.sin(elapsed * 1.4 + pav.phase) * 0.12;
-            pav.emblem.rotation.y = elapsed * (isSelected ? 1.3 : 0.5) + pav.phase;
+            pav.orb.position.y = 1.48 + Math.sin(elapsed * 1.8 + pav.phase) * 0.10;
+            pav.orb.rotation.y = elapsed * (isSel ? 1.4 : 0.55) + pav.phase;
           }
         });
 
         if (!prefersReducedMotion) {
-          gateLantern.rotation.y = elapsed * 0.5;
-          var posAttr = pGeo.attributes.position;
+          var pa = pGeo.attributes.position;
           for (var j = 0; j < pCount; j++) {
-            var y = posAttr.getY(j) + pSpeeds[j] * dt * (smoothProgress > 0.55 ? 0.65 : -0.35);
-            if (y > 12.2) y = 0.6;
-            if (y < 0.5) y = 11.8;
-            posAttr.setY(j, y);
+            var y = pa.getY(j) + pSpeeds[j] * dt * (smoothProgress > 0.6 ? 0.5 : -0.3);
+            if (y > 13.0) y = 0.8; if (y < 0.7) y = 12.6;
+            pa.setY(j, y);
           }
-          posAttr.needsUpdate = true;
+          pa.needsUpdate = true;
         }
-        pMat.color.setHex(smoothProgress > 0.52 ? 0xf2b84b : 0xdde8e2);
-        pMat.opacity = smoothProgress > 0.52 ? 0.86 : 0.45;
+        pMat.opacity = (smoothProgress < 0.15 || smoothProgress > 0.58) ? 0.72 : 0.30;
 
         // 1) Planar Reflection Pass
         updatePlanarReflection();
-
-        // 2) Main Scene Pass into Offscreen RT
-        renderer.setRenderTarget(sceneRT);
-        renderer.render(scene, camera);
-
-        // 3) Emissive Bloom Extract + Separable Gaussian Blur
+        // 2) Main Scene Pass
+        renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+        // 3) Bloom Pass
         if (fxFlags.bloom) {
-          fsMesh.material = brightMat;
-          brightMat.uniforms.tDiffuse.value = sceneRT.texture;
-          renderer.setRenderTarget(brightRT);
-          renderer.render(fsScene, fsCam);
-
-          fsMesh.material = blurMat;
-          blurMat.uniforms.tDiffuse.value = brightRT.texture;
+          fsMesh.material = brightMat; brightMat.uniforms.tDiffuse.value = sceneRT.texture;
+          renderer.setRenderTarget(brightRT); renderer.render(fsScene, fsCam);
+          fsMesh.material = blurMat; blurMat.uniforms.tDiffuse.value = brightRT.texture;
           blurMat.uniforms.uDir.value.set(1.0 / bW, 0.0);
-          renderer.setRenderTarget(blurRT1);
-          renderer.render(fsScene, fsCam);
-
+          renderer.setRenderTarget(blurRT1); renderer.render(fsScene, fsCam);
           blurMat.uniforms.tDiffuse.value = blurRT1.texture;
           blurMat.uniforms.uDir.value.set(0.0, 1.0 / bH);
-          renderer.setRenderTarget(blurRT2);
-          renderer.render(fsScene, fsCam);
+          renderer.setRenderTarget(blurRT2); renderer.render(fsScene, fsCam);
         }
-
-        // 4) Final Composite + ACES Filmic Tone Mapping + Gamma
+        // 4) Composite + ACES + Gamma
         fsMesh.material = compositeMat;
-        renderer.setRenderTarget(null);
-        renderer.render(fsScene, fsCam);
+        renderer.setRenderTarget(null); renderer.render(fsScene, fsCam);
       }
 
       window.addEventListener('resize', function () {
         var nw = window.innerWidth, nh = window.innerHeight;
         isMobile = nw < 768;
         dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
-        camera.aspect = nw / nh;
-        camera.updateProjectionMatrix();
-        renderer.setPixelRatio(dpr);
-        renderer.setSize(nw, nh);
-
-        fullW = Math.max(2, Math.floor(nw * dpr));
-        fullH = Math.max(2, Math.floor(nh * dpr));
+        camera.aspect = nw / nh; camera.updateProjectionMatrix();
+        renderer.setPixelRatio(dpr); renderer.setSize(nw, nh);
+        fullW = Math.max(2, Math.floor(nw * dpr)); fullH = Math.max(2, Math.floor(nh * dpr));
         bloomScale = isMobile ? 0.35 : 0.5;
-        bW = Math.max(2, Math.floor(fullW * bloomScale));
-        bH = Math.max(2, Math.floor(fullH * bloomScale));
-        sceneRT.setSize(fullW, fullH);
-        brightRT.setSize(bW, bH);
-        blurRT1.setSize(bW, bH);
-        blurRT2.setSize(bW, bH);
+        bW = Math.max(2, Math.floor(fullW * bloomScale)); bH = Math.max(2, Math.floor(fullH * bloomScale));
+        sceneRT.setSize(fullW, fullH); brightRT.setSize(bW, bH); blurRT1.setSize(bW, bH); blurRT2.setSize(bW, bH);
       });
 
       animate();
