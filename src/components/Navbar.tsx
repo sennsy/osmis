@@ -5,9 +5,10 @@ import { useTheme } from 'next-themes';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLanguage } from './LanguageProvider';
 import Link from 'next/link';
-import { Sun, Moon, Globe } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import LiveClock from './LiveClock';
 import { LiquidNavbar, NimbusIcons, type LiquidNavItem } from './ui/liquid-glass-navbar';
+import { AnimatedThemeToggler } from './ui/animated-theme-toggler';
 import { useLenis } from './SmoothScrollProvider';
 import { V5_PAGES, type V5PageChangeDetail } from '../lib/v5-config';
 import styles from './Navbar.module.css';
@@ -15,7 +16,7 @@ import styles from './Navbar.module.css';
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeNavIdx, setActiveNavIdx] = useState(0);
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const { language, setLanguage, t } = useLanguage();
   const pathname = usePathname();
@@ -195,17 +196,7 @@ export default function Navbar() {
               <Globe size={15} style={{ marginRight: 5, opacity: 0.8 }} />
               <span className="mono-font">{t.langName}</span>
             </button>
-            <button 
-              onClick={() => {
-                const current = theme === 'system' ? resolvedTheme : theme;
-                setTheme(current === 'dark' ? 'light' : 'dark');
-              }} 
-              className={styles.iconBtn}
-              aria-label="Toggle Theme"
-              title="Ubah Tema Terang / Gelap"
-            >
-              {mounted && (currentTheme === 'dark' ? <Moon size={16} /> : <Sun size={16} />)}
-            </button>
+            <AnimatedThemeToggler iconSize={16} />
             <button
               type="button"
               onClick={handleMatraTrigger}

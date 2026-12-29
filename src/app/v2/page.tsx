@@ -14,11 +14,10 @@ import {
   Globe,
   Languages,
   Menu,
-  Moon,
   Sparkles,
-  Sun,
   X,
 } from 'lucide-react';
+import { AnimatedThemeToggler } from '../../components/ui/animated-theme-toggler';
 import { useLanguage } from '../../components/LanguageProvider';
 import { useOsmisData } from '../../lib/storage';
 import { getHighResImageUrl, getImageUrl } from '../../utils/driveImages';
@@ -85,7 +84,7 @@ const GAMES = [
 export default function V2Page() {
   const { t, language, setLanguage } = useLanguage();
   const { data } = useOsmisData();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
 
   const [mounted, setMounted] = useState(false);
@@ -353,15 +352,7 @@ export default function V2Page() {
               <Globe size={13} />
               <span>{language.toUpperCase()}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setTheme(isDark ? 'light' : 'dark')}
-              className="v2-control-btn"
-              aria-label="Ganti tema"
-              title="Ganti tema"
-            >
-              {isDark ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
+            <AnimatedThemeToggler className="v2-control-btn" iconSize={15} title="Ganti tema" />
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}

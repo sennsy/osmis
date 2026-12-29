@@ -1,0 +1,47 @@
+.toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+  line-height: 0;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.toggler:hover {
+  background-color: rgba(214, 159, 48, 0.12);
+}
+
+.toggler:focus,
+.toggler:active {
+  outline: none;
+  box-shadow: none;
+}
+
+.iconSun {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.iconMoon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #000000;
+}
+
+.placeholder {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+}
