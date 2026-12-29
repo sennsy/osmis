@@ -422,7 +422,7 @@
         "icon": "/amn.png",
         "heads": [
           {
-            "name": "Khadafi Agista Musyaffa",
+            "name": "Khadafi Agista Musyafa",
             "nameAr": "قذافي أغيستا مشفع",
             "image": "https://drive.google.com/file/d/1dKHsgJp4cRaXcnaadyfhIJP4EoIYro2I/view?usp=drive_link"
           }
@@ -448,7 +448,7 @@
           {
             "category": "I. Program Kerja Harian",
             "items": [
-              "Membantu Kesantrian dalam menegakkan disiplin dan sunnah sunnah pondok.",
+              "Membantu Kesantrian dalam menegakan disiplin dan sunnah sunnah pondok.",
               "Menganjurkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga Ma’had dan tamu.",
               "Mewajibkan bagi anggota agar menjadi contoh untuk adik kelasnya.",
               "Menegur santri yang tidak mengikuti kegiatan Kesantrian.",
@@ -468,7 +468,7 @@
               "Memberikan konsumsi bagi yang jaga siang di hari Rabu.",
               "Mendata santri yang ingin mencuci (di jam istirahat).",
               "Mengadakan pemeriksaan lingkungan pondok pada waktu kegiatan Kesantrian dan Ibadah.",
-              "Menjadi suri teladan bagi santri dalam hal kebaikan."
+              "Menjadi suritaulandan bagi santri dalam hal kebaikan."
             ]
           },
           {
@@ -675,7 +675,7 @@
           {
             "category": "I. Program Kerja Harian",
             "items": [
-              "Membantu Kesantrian dalam menegakkan disiplin dan sunnah sunnah pondok.",
+              "Membantu Kesantrian dalam menegakan disiplin dan sunnah sunnah pondok.",
               "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga Ma’had dan tamu.",
               "Menjaga ketertiban,kebersihan,dan ketenangan masjid serta lingkunganya.",
               "Melarang santri meletakan Al-quran tidak pada tempatnya.",
@@ -693,7 +693,7 @@
               "Berkeliling setelah shalat fardhu untuk mengajak shalat nafilah.",
               "Menyiapkan pada 5 menit sebelum Iqomah.",
               "Menyiapkan Khotimin untuk shalat dibelakang Imam.",
-              "Menjadi suri teladan bagi santri dalam hal kebaikan."
+              "Menjadi suritauladan bagi santri dalam hal kebaikan."
             ]
           },
           {
@@ -722,7 +722,10 @@
             "items": [
               "Membuat Laporan Umum Pertanggung Jawaban.",
               "Bertanggung jawab atas terlaksananya program kerja.",
-              "Membuat SOP bagian ibadah."
+              "Membuat SOP bagian ibadah.",
+              "Membuat jadwal Muadzin.",
+              "Mengadakan bagi santri pengecekan buku Doa dan hadist harian.",
+              "Mengadakan ujian doa dan hadits yang sudah disetorkan."
             ]
           }
         ],
@@ -777,7 +780,10 @@
             "items": [
               "Make a General Accountability Report.",
               "Be responsible for the implementation of work programs.",
-              "Create SOPs for the worship division."
+              "Create SOPs for the worship division.",
+              "Make a schedule for the Muezzin.",
+              "Conduct checks on students' daily prayer and hadith books.",
+              "Conduct exams on prayers and hadiths that have been memorized."
             ]
           }
         ],
@@ -832,7 +838,10 @@
             "items": [
               "إعداد تقرير المساءلة العام.",
               "تحمل مسؤولية تنفيذ برامج العمل.",
-              "إنشاء إجراءات التشغيل الموحدة (SOP) لقسم العبادة."
+              "إنشاء إجراءات التشغيل الموحدة (SOP) لقسم العبادة.",
+              "إنشاء جدول زمني للمؤذن.",
+              "إجراء فحوصات على كتب الأدعية والأحاديث اليومية للطلاب.",
+              "إجراء امتحانات في الأدعية والأحاديث التي تم حفظها."
             ]
           }
         ],
@@ -867,7 +876,7 @@
         "id": "03",
         "nameKey": "divKebersihanOlahraga",
         "name": "KEBERSIHAN & OLAHRAGA",
-        "icon": "/kebersihan-olahraga.png",
+        "icon": "/kebersihan dan olahraga.png",
         "heads": [
           {
             "name": "Raykhan Dwi Fardani",
@@ -901,7 +910,7 @@
           {
             "category": "I. Program Kerja Harian",
             "items": [
-              "Membantu Kesantrian Ma’had dalam menegakkan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
+              "Membantu Kesantrian Ma’had dalam menegakan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
               "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga pesantren dan tamu.",
               "Mewajibkan bagi santri untuk melakukan gerakan GLISA (Gerakan lihat sampah ambil).",
               "Mengingatkan kepada santri yang sakit untuk menjalankan kewajiban kepada Allah.",
@@ -916,13 +925,13 @@
               "Mewajibkan menjemur pakaian dengan memakai hanger.",
               "Mengadakan piket pagi dan piket kebersihan lingkungan pondok.",
               "Menyediakan alat-alat olahraga guna kelancaran kegiatan olahraga.",
-              "Menegur dan memberi sanksi bagi santri yang melanggar disiplin bagian olahraga.",
+              "Menegur dan member sanksi bagi santri yang melanggar disiplin bagian olahraga.",
               "Merawat dan menjaga barang inventaris Olahraga.",
               "Melarang bagi santri menaruh pakaian sembarangan.",
-              "Menindak santri yang meng-ghasab peralatan KEBERSIHAN.",
+              "Menindak santri yang mengghosob peralatan KEBERSIHAN.",
               "Memeriksa/menyita barang yang diletakkan di kamar mandi (seperti Alat mandi, pakaian, handuk, dll).",
               "Menyita barang barang berserakan yang tidak memiliki identitas.",
-              "Menjadi suri teladan bagi santri dalam hal kebaikan."
+              "Menjadi suritauladan bagi santri dalam hal kebaikan."
             ]
           },
           {
@@ -937,7 +946,7 @@
               "Berkonsultasi dengan pembimbing.",
               "Mengadakan rapat mingguan.",
               "Menegakkan konsekuensi bagi santri yang melanggar.",
-              "Merekap para pelanggar bagian kebersihan dan olahraga.",
+              "Merekap para pelanggar bagian bagian kebersihan dan olahraga.",
               "Menghukum para pelanggar bagian kebersihan dan olahraga.",
               "Mengadakan program pengosongan jemuran."
             ]
@@ -1138,7 +1147,7 @@
         "id": "04",
         "nameKey": "divDapurKesehatan",
         "name": "DAPUR & KESEHATAN",
-        "icon": "/kesehatan-dapur.png",
+        "icon": "/kesehatan dan dapur.png",
         "heads": [
           {
             "name": "Muhammad Azzam Tsabit",
@@ -1167,18 +1176,18 @@
           {
             "category": "I. Program Kerja Harian",
             "items": [
-              "Membantu Kesantrian Ma’had dalam menegakkan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
+              "Membantu Kesantrian Ma’had dalam menegakan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
               "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga pesantren dan tamu.",
               "Mengingatkan kepada santri yang sakit untuk menjalankan kewajiban kepada Allah.",
               "Mendata santri yang makan mie.",
               "Mendata santri yang sakit.",
               "Mengontrol santri dalam adab makan dan minum.",
-              "Menegur dan memberi sanksi bagi santri yang melanggar disiplin bagian dapur.",
+              "Menegur dan memberi sanksi bagi santri yang melanggar dislipin bagian dapur.",
               "Membuatkan surat sakit kepada santri yang sakit.",
               "Membagi makan santri dengan adil.",
               "Membantu mengobati santri yang sakit.",
               "Menertibkan santri saat sedang mengantri makan.",
-              "Menjadi suri teladan bagi santri dalam hal kebaikan."
+              "Menjadi suritauladan bagi santri dalam hal kebaikan."
             ]
           },
           {
@@ -1356,7 +1365,7 @@
           {
             "category": "I. Program Kerja Harian",
             "items": [
-              "Membantu Kesantrian Ma’had dalam menegakkan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
+              "Membantu Kesantrian Ma’had dalam menegakan disiplin dan sunnah-sunnah di Ma’had Imam Syafi’i.",
               "Mewajibkan anggota dan sesama pengurus untuk mengucapkan salam ketika keluar masuk kamar atau bertemu dengan warga pesantren dan tamu.",
               "Mewajibkan bagi anggota agar menjadi contoh untuk adik kelasnya.",
               "Mewajibkan bagi santri berbahasa Arab.",
@@ -1367,7 +1376,7 @@
               "Mewajibkan santri membawa buku mufrodat ketika menyetorkan mufrodat.",
               "Mewajibkan santri untuk menyetorkan mufrodat yang telah diberikan.",
               "Mengadakan setoran jumlah mufidah setiap hari nya pada saat belajar malam.",
-              "Menjadi suri teladan bagi santri dalam hal kebaikan."
+              "Menjadi suritauladan bagi santri dalam hal kebaikan."
             ]
           },
           {
@@ -1397,7 +1406,7 @@
             "category": "IV. Program Kerja Tahunan",
             "items": [
               "Membuat Laporan Umum Pertanggung Jawaban.",
-              "Bertanggung jawab atas terlaksananya program kerja.",
+              "Bertanggung jawab atas terlaksananya program",
               "Membuat SOP Bagian Bahasa.",
               "Mensosialisasikan program kerja.",
               "Menjaga dan memperbaiki alat inventaris yang rusak.",
@@ -1546,7 +1555,7 @@
         "icon": "/sarpras.png",
         "heads": [
           {
-            "name": "Simbian Mahesa Nazhwi",
+            "name": "Simbian Mahesa Naszhwi",
             "nameAr": "سيمبيان ماهيسا ناشوي",
             "image": "https://drive.google.com/uc?export=view&id=1_Kb2BvdziOXHP0Wa0BP3odpVNp6Bdxs7"
           }
@@ -1565,7 +1574,7 @@
               "Merawat dan mengecek barang inventaris pondok.",
               "Mengecek kipas angin asrama ketika ditinggalkan.",
               "Mengontrol ketersediaan air bersih pada setiap harinya.",
-              "Menjadi suri teladan bagi santri dalam hal kebaikan."
+              "Menjadi suritauladan bagi santri dalam hal kebaikkan."
             ]
           },
           {
@@ -2301,7 +2310,7 @@
       "leader": "Muhammad Tegar Bimantoro",
       "leaderAr": "محمد تغار بيمانتورو",
       "descriptionKey": "theCurrentGeneration",
-      "image": "/assets/aistudio/MVIMG_20260725_212959_1_b6359f91.jpg",
+      "image": "/images/periode_2026_2027.jpg",
       "structure": [
         {
           "role": "KETUA OSMIS",
@@ -2391,7 +2400,7 @@
   "gallery": [
     {
       "id": "pelantikan2627",
-      "name": "PELANTIKAN OSMIS 26-27",
+      "name": "Pelantikan OSMIS 26-27",
       "ids": [
         "1-lv0dmzaG7-7oidrvrIJsd3ECkoDPGGq",
         "10DrHWHIuYaneZ9MsQgglUu0T1YaDd3Ey",
@@ -2521,7 +2530,7 @@
     },
     {
       "id": "classmeetings2",
-      "name": "CLASSMEET S2 (25/26)",
+      "name": "Classmeeting S2 (25/26)",
       "ids": [
         "1-0FQsXGBb465MqYA3hAahWFgYvgV5B6Y",
         "1-2EyF9_C2FreBoj577E-EpeO0vXnEwAY",
@@ -3253,7 +3262,7 @@
     },
     {
       "id": "classmeetings1",
-      "name": "AGUSTUSAN 2025",
+      "name": "Agustusan 2025",
       "ids": [
         "1-F37jNNGxCf9yWbGiQ6WDn6lE5Ohcco-",
         "1-_IN5CGauG5QWKXu63NF6KnIZ2BOg4CR",
@@ -3348,7 +3357,7 @@
     },
     {
       "id": "dokumentasiosmis",
-      "name": "DOKUMENTASI OSMIS",
+      "name": "Dokumentasi OSMIS",
       "ids": [
         "1-P3oRnvG2cnJfWnlnAtIGgpYquZ11YV2",
         "12bbWBJ7t5LJzjGg2XNNaFH_7NO5vDGX1",
@@ -4206,9 +4215,9 @@
     },
     {
       "id": "agustusan",
-      "name": "AGUSTUSAN 2026",
-      "customNameEn": "AGUSTUSAN 2026",
-      "customNameAr": "أغسطس 2026",
+      "name": "agustusan 2026",
+      "customNameEn": "agustusan",
+      "customNameAr": "agustusan",
       "ids": [
         "17AJheg7p_Yea0p6lbBuuGqAkfzXaQMaM",
         "1TMtRL1sOO7gUYJGQUn0_eZiFo5GkULXS",
@@ -4887,9 +4896,9 @@
     },
     {
       "id": "dokumentasi-osmis-26-27",
-      "name": "DOKUMENTASI OSMIS 26-27",
-      "customNameEn": "OSMIS DOCUMENTATION 26-27",
-      "customNameAr": "توثيق جمعية طلاب ٢٦-٢٧",
+      "name": "dokumentasi osmis 26-27",
+      "customNameEn": "dokumentasi osmis 26-27",
+      "customNameAr": "dokumentasi osmis 26-27",
       "ids": [
         "1o-z4lyr7FXhMYVqcW0P-2Lym-X4lbIur",
         "1Mybzysd8VYwYNzVnJjyxB_M0N90pwhgv",
@@ -5098,9 +5107,9 @@
     },
     {
       "id": "classmeeting-s1-25-26-",
-      "name": "CLASSMEET S1 (25/26)",
-      "customNameEn": "CLASSMEET S1 (25/26)",
-      "customNameAr": "مسابقة الفصول الفصل الأول (٢٥/٢٦)",
+      "name": "classmeeting S1 (25/26)",
+      "customNameEn": "classmeeting S1 (25/26)",
+      "customNameAr": "classmeeting S1 (25/26)",
       "ids": [
         "1QPheDXEzu6dW-C5_t-wdb1FQNiJ94msX",
         "1JSTa5PZSBd52YUo7Mk-UyoAe6TWD3UR6",
@@ -6681,9 +6690,9 @@
     },
     {
       "id": "latihan-dasar-kepemimpinan-siswa-ldks-",
-      "name": "LATIHAN DASAR KEPEMIMPINAN SISWA (LDKS)",
-      "customNameEn": "STUDENT LEADERSHIP BASIC TRAINING (LDKS)",
-      "customNameAr": "التدريب الأساسي لقيادة الطلاب (LDKS)",
+      "name": "Latihan Dasar Kepemimpinan Siswa [LDKS]",
+      "customNameEn": "",
+      "customNameAr": "",
       "ids": [
         "10XS0lMk8fS1J0dSN0xbGzZc-9J33ZKAp",
         "1Aig4agPsZqhB5fI33mW_tNoag4JoQJNe",
@@ -8925,5 +8934,11 @@
         }
       ]
     }
-  ]
+  ],
+  "maintenance": {
+    "enabled": true,
+    "title": "Web Lagi Mantanance Beb",
+    "code": "333",
+    "message": "Web nya maintenance dulu ya, atmin lagi gamon berat 🥀"
+  }
 }
