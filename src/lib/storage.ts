@@ -10,6 +10,20 @@ import serverOverrides from '../data/overrides.json';
 
 const STORAGE_KEY = 'osmis_data_overrides_v2';
 
+export type MaintenanceConfig = {
+  enabled: boolean;
+  title: string;
+  code: string;
+  message: string;
+};
+
+export const DEFAULT_MAINTENANCE: MaintenanceConfig = {
+  enabled: false,
+  title: 'Web Lagi Maintenance',
+  code: '503',
+  message: 'Web nya maintenance dulu ya, atmin lagi gamon berat 🥀',
+};
+
 export type OsmisDataOverrides = {
   organization?: typeof initialOrg;
   periods?: typeof initialPeriods;
@@ -19,6 +33,7 @@ export type OsmisDataOverrides = {
     tiktok: string;
   };
   tiktokFolders?: { id: string; name: string; folderId: string }[];
+  maintenance?: MaintenanceConfig;
 };
 
 // Global event name for syncing updates across components
@@ -65,6 +80,11 @@ function buildMergedData(overrides: OsmisDataOverrides) {
       { id: '2', name: 'Kajian', folderId: '' },
       { id: '3', name: 'Hiburan', folderId: '' },
     ],
+    maintenance: {
+      ...DEFAULT_MAINTENANCE,
+      ...(defaultOverrides.maintenance || {}),
+      ...(overrides.maintenance || {}),
+    },
   };
 }
 
@@ -79,11 +99,13 @@ export function useOsmisData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
+          setData(BASE_DATA);
           setIsLoaded(true);
           return;
         }
         const localData = JSON.parse(raw);
         if (!localData || Object.keys(localData).length === 0) {
+          setData(BASE_DATA);
           setIsLoaded(true);
           return;
         }
@@ -95,10 +117,20 @@ export function useOsmisData() {
       }
     };
 
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === STORAGE_KEY) {
+        loadData();
+      }
+    };
+
     loadData();
 
     window.addEventListener(STORAGE_EVENT, loadData);
-    return () => window.removeEventListener(STORAGE_EVENT, loadData);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(STORAGE_EVENT, loadData);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   return { data, isLoaded, updateData: updateOsmisData };

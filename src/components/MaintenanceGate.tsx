@@ -1,65 +1,62 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useOsmisData, DEFAULT_MAINTENANCE } from '../lib/storage';
 import MaintenanceScreen from './MaintenanceScreen';
 
-interface MaintenanceInfo {
-  enabled: boolean;
-  title: string;
-  code: string;
-  message: string;
-}
+const DISMISS_KEY = 'osmis_maintenance_dismissed';
 
 export default function MaintenanceGate() {
   const pathname = usePathname();
   const isBypassed = pathname?.startsWith('/backroom');
-  const [maintenance, setMaintenance] = useState<MaintenanceInfo | null>(null);
+  const { data } = useOsmisData();
+  const maintenance = data.maintenance || DEFAULT_MAINTENANCE;
 
-  const checkStatus = useCallback(async () => {
-    if (isBypassed) return;
-    try {
-      const res = await fetch('/api/maintenance', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      setMaintenance({
-        enabled: Boolean(data.enabled),
-        title: typeof data.title === 'string' ? data.title : 'Web Lagi Maintenance',
-        code: typeof data.code === 'string' ? data.code : '503',
-        message:
-          typeof data.message === 'string'
-            ? data.message
-            : 'Web nya maintenance dulu ya, atmin lagi gamon berat 🥀',
-      });
-    } catch {
-      // Keep site accessible if status check fails transiently
-    }
-  }, [isBypassed]);
+  const [dismissed, setDismissed] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    if (isBypassed) {
-      setMaintenance(null);
-      return;
+    setHydrated(true);
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY) === '1') {
+        setDismissed(true);
+      }
+    } catch {
+      // Ignore storage restrictions
     }
-    checkStatus();
+  }, []);
 
-    const onFocus = () => checkStatus();
-    const onCustomUpdate = () => checkStatus();
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('osmis:maintenance-updated', onCustomUpdate);
-    return () => {
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('osmis:maintenance-updated', onCustomUpdate);
-    };
-  }, [isBypassed, checkStatus]);
+  useEffect(() => {
+    if (!maintenance.enabled) {
+      setDismissed(false);
+      try {
+        sessionStorage.removeItem(DISMISS_KEY);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }, [maintenance.enabled]);
 
-  if (isBypassed || !maintenance?.enabled) return null;
+  if (!hydrated || isBypassed || !maintenance.enabled || dismissed) {
+    return null;
+  }
+
+  const handleDismiss = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem(DISMISS_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
 
   return (
     <MaintenanceScreen
       title={maintenance.title}
       code={maintenance.code}
       message={maintenance.message}
+      onDismiss={handleDismiss}
     />
   );
 }

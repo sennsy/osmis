@@ -15,7 +15,6 @@ export default function Backroom() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [auth, setAuth] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
-  const [maintenanceEnabled, setMaintenanceEnabled] = useState(false);
   
   // Custom Modal & Toast States
   const [modalState, setModalState] = useState<{
@@ -165,19 +164,6 @@ export default function Backroom() {
       router.push('/');
     }
   }, [router]);
-
-  // Load initial maintenance indicator for sidebar badge
-  useEffect(() => {
-    if (!auth) return;
-    fetch('/api/maintenance', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((info) => {
-        if (info && typeof info.enabled === 'boolean') {
-          setMaintenanceEnabled(info.enabled);
-        }
-      })
-      .catch(() => {});
-  }, [auth]);
 
   if (!auth || !isLoaded) return <div className={styles.layout}><div style={{padding: '2rem'}}>Initializing system...</div></div>;
 
@@ -1113,9 +1099,10 @@ export default function Backroom() {
       case 'maintenance':
         return (
           <MaintenancePanel
+            data={data}
+            updateData={updateData}
             showToast={showToast}
             openConfirm={openConfirm}
-            onStatusChange={setMaintenanceEnabled}
           />
         );
 
@@ -1160,11 +1147,11 @@ export default function Backroom() {
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                backgroundColor: maintenanceEnabled ? '#f59e0b' : '#10b981',
-                boxShadow: maintenanceEnabled ? '0 0 8px rgba(245, 158, 11, 0.85)' : 'none',
+                backgroundColor: data.maintenance?.enabled ? '#f59e0b' : '#10b981',
+                boxShadow: data.maintenance?.enabled ? '0 0 8px rgba(245, 158, 11, 0.85)' : 'none',
                 flexShrink: 0,
               }}
-              title={maintenanceEnabled ? 'Maintenance Aktif' : 'Website Online'}
+              title={data.maintenance?.enabled ? 'Maintenance ON' : 'Maintenance OFF'}
             />
           </button>
         </nav>
