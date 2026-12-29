@@ -633,8 +633,8 @@ export default function GlassFolder({
       py = 0
       if (!raf) raf = requestAnimationFrame(write)
     }
-    el.addEventListener("pointermove", move)
-    el.addEventListener("pointerleave", leave)
+    el.addEventListener("pointermove", move, { passive: true })
+    el.addEventListener("pointerleave", leave, { passive: true })
     return () => {
       el.removeEventListener("pointermove", move)
       el.removeEventListener("pointerleave", leave)
@@ -1314,8 +1314,6 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   display: flex;
   flex-direction: column;
   background: rgba(252, 252, 253, .72);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .14), 0 24px 48px -16px rgba(10, 12, 20, .4);
   transform-origin: 100% 100%;
   opacity: 0;
@@ -1323,7 +1321,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   transform: translateY(6px) scale(.94);
   transition: opacity .2s var(--gf-ease), transform .32s var(--gf-spring), visibility 0s .32s;
 }
-.gf-menu[data-open] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.gf-menu[data-open] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
 .gf-root[data-tone="dark"] .gf-menu { background: rgba(30, 30, 34, .72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 .5px rgba(255, 255, 255, .1), 0 24px 48px -16px rgba(0, 0, 0, .8); }
 .gf-menu-item {
   all: unset;

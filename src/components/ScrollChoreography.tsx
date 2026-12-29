@@ -99,9 +99,13 @@ export default function ScrollChoreography() {
           newlyBound = true;
         }
 
-        bindChapterSpy();
+        const isV5Home = window.location.pathname === '/';
 
-        // 0. Top hairline scroll progress bar + direct DOM-ref percentage + faint drifting numeral
+        if (!isV5Home) {
+          bindChapterSpy();
+        }
+
+        // 0. Top hairline scroll progress bar (hidden elements skipped on '/' where v5-snap hides them)
         if (progressBarRef.current && !wired.has(progressBarRef.current)) {
           wired.add(progressBarRef.current);
           const tween = gsap.fromTo(
@@ -116,23 +120,23 @@ export default function ScrollChoreography() {
                 start: 'top top',
                 end: 'bottom bottom',
                 scrub: true,
-                onUpdate: (self) => {
-                  if (percentRef.current) {
-                    const pct = Math.round(self.progress * 100);
-                    percentRef.current.textContent = `${String(pct).padStart(2, '0')}%`;
-                  }
-                  if (watermarkNumRef.current) {
-                    const drift = (self.progress - 0.5) * (isMobile ? -40 : -90);
-                    watermarkNumRef.current.style.transform = `translate3d(-50%, calc(-50% + ${drift.toFixed(1)}px), 0)`;
-                  }
-                },
+                onUpdate: isV5Home
+                  ? undefined
+                  : (self) => {
+                      if (percentRef.current) {
+                        const pct = Math.round(self.progress * 100);
+                        percentRef.current.textContent = `${String(pct).padStart(2, '0')}%`;
+                      }
+                      if (watermarkNumRef.current) {
+                        const drift = (self.progress - 0.5) * (isMobile ? -40 : -90);
+                        watermarkNumRef.current.style.transform = `translate3d(-50%, calc(-50% + ${drift.toFixed(1)}px), 0)`;
+                      }
+                    },
               },
             }
           );
           if (tween.scrollTrigger) activeTriggers.push(tween.scrollTrigger);
         }
-
-        const isV5Home = window.location.pathname === '/';
 
         // 1. Struktur Organisasi 2026–2027 (#organization) — rule draw + subtitle drift + showcase settle
         // (h2 word-scatter reveal is owned by OrganizationChart.tsx; on '/' owned by V5Stage3Motion)
@@ -254,6 +258,7 @@ export default function ScrollChoreography() {
           refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 180);
         };
 
+        const isV5Home = window.location.pathname === '/';
         const observer = new MutationObserver(() => {
           const added = bindAllSections(isMobile);
           if (added) scheduleRefresh();
@@ -262,7 +267,7 @@ export default function ScrollChoreography() {
           }
         });
 
-        if (boundSectionsCount < TOTAL_SECTIONS) {
+        if (!isV5Home && boundSectionsCount < TOTAL_SECTIONS) {
           const observeTarget = document.querySelector('main') || document.body;
           observer.observe(observeTarget, { childList: true, subtree: true });
         }

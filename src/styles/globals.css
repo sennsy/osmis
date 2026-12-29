@@ -858,5 +858,46 @@ html {
   }
 }
 
+/* Low-end & mobile GPU relief: preserves identical frosted-glass look while lowering overdraw blur cost */
+html[data-perf="lite"] .gf-front {
+  -webkit-backdrop-filter: blur(8px) saturate(1.3);
+  backdrop-filter: blur(8px) saturate(1.3);
+}
 
+html[data-perf="lite"] .gf-shadow {
+  filter: blur(10px);
+}
 
+html[data-perf="lite"] .gf-key--more {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+html[data-perf="lite"] .gf-menu[data-open] {
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+}
+
+html[data-perf="lite"] canvas.gf-art:not([data-ready]),
+html[data-perf="lite"] canvas.gf-sheet-art:not([data-ready]) {
+  filter: none;
+}
+
+html[data-perf="lite"] .lsdt-glass {
+  -webkit-backdrop-filter: blur(6px) saturate(1.15);
+  backdrop-filter: blur(6px) saturate(1.15);
+}
+
+html[data-perf="lite"] .lsdt-glass::before {
+  filter: none;
+}
+
+html[data-perf="lite"] .v5-ctx-menu {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+html[data-perf="lite"] .sketch-box {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}

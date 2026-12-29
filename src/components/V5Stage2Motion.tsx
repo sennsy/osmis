@@ -672,22 +672,32 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
     // Mobile scroll-linked scatter outward to the sides for the 6 hero division icons
     let heroScrollRaf = 0;
     let heroBoundScroller: HTMLElement | null = null;
+    let cachedHeroEl: HTMLElement | null = null;
+    let cachedHeroIcons: HTMLElement[] = [];
     const applyMobileHeroIconScatter = () => {
       heroScrollRaf = 0;
       const reduced = mqReduced.matches && !motionOverride;
       if (reduced || !mqMobile.matches) return;
-      const heroEl = document.getElementById("hero");
-      if (!heroEl) return;
-      const rect = heroEl.getBoundingClientRect();
+      if (!cachedHeroEl || !cachedHeroEl.isConnected) {
+        cachedHeroEl = document.getElementById("hero");
+        cachedHeroIcons = cachedHeroEl
+          ? Array.from(cachedHeroEl.querySelectorAll<HTMLElement>("[data-hero-icon]"))
+          : [];
+      }
+      if (!cachedHeroEl) return;
+      const rect = cachedHeroEl.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       if (rect.bottom < -vh * 0.2 || rect.top > vh) return;
 
       const progress = Math.max(0, Math.min(1, -rect.top / vh));
-      const icons = heroEl.querySelectorAll<HTMLElement>("[data-hero-icon]");
-      const centerIdx = (icons.length - 1) / 2;
+      const icons = cachedHeroIcons;
+      if (icons.length === 0) {
+        cachedHeroIcons = Array.from(cachedHeroEl.querySelectorAll<HTMLElement>("[data-hero-icon]"));
+      }
+      const centerIdx = (cachedHeroIcons.length - 1) / 2;
       const spread = 0.56;
 
-      icons.forEach((iconEl, idx) => {
+      cachedHeroIcons.forEach((iconEl, idx) => {
         if (progress < 0.008) {
           iconEl.style.transform = "";
           iconEl.style.opacity = "";
@@ -715,6 +725,8 @@ export default function V5Stage2Motion({ isHome }: V5Stage2MotionProps) {
         heroBoundScroller.removeEventListener("scroll", onMobileHeroScroll);
         heroBoundScroller = null;
       }
+      cachedHeroEl = null;
+      cachedHeroIcons = [];
       const reduced = mqReduced.matches && !motionOverride;
       if (reduced || !mqMobile.matches) return;
       const scroller = document.getElementById("v5m-scroller");

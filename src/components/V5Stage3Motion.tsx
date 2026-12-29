@@ -516,21 +516,34 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
     // Mobile scroll-linked side-exit for #divisions logo & bottom division thumbnails strip
     let scrollRaf = 0;
     let boundScroller: HTMLElement | null = null;
+    let cachedDivSection: HTMLElement | null = null;
+    let cachedPlates: HTMLElement | null = null;
+    let cachedStrip: HTMLElement | null = null;
     const applyMobileDivisionScroll = () => {
       scrollRaf = 0;
       const reduced = mqReduced.matches && !motionOverride;
       if (reduced || !mqMobile.matches) return;
-      const section = document.getElementById("divisions");
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
+      if (!cachedDivSection || !cachedDivSection.isConnected) {
+        cachedDivSection = document.getElementById("divisions");
+        cachedPlates = cachedDivSection?.querySelector<HTMLElement>(".dsh-plates") ?? null;
+        cachedStrip = cachedDivSection?.querySelector<HTMLElement>(".dsh-strip") ?? null;
+      }
+      if (!cachedDivSection) return;
+      const rect = cachedDivSection.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       // Only compute when #divisions is near viewport
       if (rect.bottom < -vh * 0.25 || rect.top > vh * 1.25) return;
 
       const norm = Math.max(-1, Math.min(1, -rect.top / vh));
       const absN = Math.abs(norm);
-      const plates = section.querySelector<HTMLElement>(".dsh-plates");
-      const strip = section.querySelector<HTMLElement>(".dsh-strip");
+      if (cachedPlates && !cachedPlates.isConnected) {
+        cachedPlates = cachedDivSection.querySelector<HTMLElement>(".dsh-plates");
+      }
+      if (cachedStrip && !cachedStrip.isConnected) {
+        cachedStrip = cachedDivSection.querySelector<HTMLElement>(".dsh-strip");
+      }
+      const plates = cachedPlates;
+      const strip = cachedStrip;
 
       if (plates) {
         if (absN < 0.04) {
@@ -568,6 +581,9 @@ export default function V5Stage3Motion({ isHome }: V5Stage3MotionProps) {
         boundScroller.removeEventListener("scroll", onMobileScroll);
         boundScroller = null;
       }
+      cachedDivSection = null;
+      cachedPlates = null;
+      cachedStrip = null;
       const reduced = mqReduced.matches && !motionOverride;
       if (reduced || !mqMobile.matches) return;
       const scroller = document.getElementById("v5m-scroller");

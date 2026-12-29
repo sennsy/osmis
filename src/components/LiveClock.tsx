@@ -1,13 +1,50 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLanguage } from './LanguageProvider';
 import { toArabicNumerals } from '../utils/arabicNumerals';
 
 export default function LiveClock() {
   const { language } = useLanguage();
   const [mounted, setMounted] = useState(false);
-  const [time, setTime] = useState(new Date());
+  const [time, setTime] = useState(() => new Date());
+  const dateCacheRef = useRef<{ key: string; masehi: string; hijri: string }>({
+    key: '',
+    masehi: '',
+    hijri: '',
+  });
+
+  const formatters = useMemo(() => {
+    const timeFmt = new Intl.DateTimeFormat('id-ID', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    const masehiFmt = new Intl.DateTimeFormat(
+      language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'id-ID',
+      {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }
+    );
+    let hijriFmt: Intl.DateTimeFormat | null = null;
+    try {
+      hijriFmt = new Intl.DateTimeFormat(
+        language === 'ar' ? 'ar-SA-u-ca-islamic' : 'id-ID-u-ca-islamic',
+        {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }
+      );
+    } catch {
+      hijriFmt = null; // Fallback if browser doesn't support
+    }
+    return { timeFmt, masehiFmt, hijriFmt };
+  }, [language]);
 
   useEffect(() => {
     setMounted(true);
@@ -37,28 +74,23 @@ export default function LiveClock() {
     return <div style={{ height: '32px' }}></div>;
   }
 
-  // Format time (HH:mm:ss)
-  const timeString = time.toLocaleTimeString('id-ID', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
-  
-  // Format Masehi date
-  const masehiString = time.toLocaleDateString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
+  // Format time (HH:mm:ss) using cached formatter
+  const timeString = formatters.timeFmt.format(time).replace(/\./g, ':');
 
-  // Format Hijri date
-  let hijriString = '';
-  try {
-    hijriString = new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA-u-ca-islamic' : 'id-ID-u-ca-islamic', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(time);
-  } catch (e) {
-    hijriString = ''; // Fallback if browser doesn't support
+  // Reformat Masehi & Hijri strings only when the calendar day or language changes
+  const dayKey = `${language}:${time.getFullYear()}-${time.getMonth()}-${time.getDate()}`;
+  if (dateCacheRef.current.key !== dayKey) {
+    const masehi = formatters.masehiFmt.format(time);
+    let hijri = '';
+    try {
+      hijri = formatters.hijriFmt ? formatters.hijriFmt.format(time) : '';
+    } catch {
+      hijri = '';
+    }
+    dateCacheRef.current = { key: dayKey, masehi, hijri };
   }
+  const masehiString = dateCacheRef.current.masehi;
+  const hijriString = dateCacheRef.current.hijri;
 
   const displayTime = language === 'ar' ? toArabicNumerals(timeString) : timeString;
   const displayMasehi = language === 'ar' && !masehiString.match(/[\u0600-\u06FF]/) ? toArabicNumerals(masehiString) : masehiString;

@@ -308,6 +308,7 @@ export default function CustomCursor() {
         height: '100vh',
         pointerEvents: 'none',
         zIndex: 9999,
+        contain: 'strict',
       }}
     />
   );

@@ -61,6 +61,22 @@ function isInsideModal(target: EventTarget | null): boolean {
   );
 }
 
+const overflowYCache = new WeakMap<HTMLElement, boolean>();
+
+function isScrollableOverflow(node: HTMLElement): boolean {
+  const cached = overflowYCache.get(node);
+  if (cached !== undefined) return cached;
+  const tag = node.tagName;
+  if (tag === "IMG" || tag === "SVG" || tag === "PATH" || tag === "CANVAS" || tag === "SPAN" || tag === "BUTTON" || tag === "A") {
+    overflowYCache.set(node, false);
+    return false;
+  }
+  const oy = window.getComputedStyle(node).overflowY;
+  const ok = oy === "auto" || oy === "scroll";
+  overflowYCache.set(node, ok);
+  return ok;
+}
+
 function canInnerElementScroll(
   target: EventTarget | null,
   deltaY: number,
@@ -69,9 +85,7 @@ function canInnerElementScroll(
   let node = target as HTMLElement | null;
   while (node && node !== boundaryEl && node !== document.body && node !== document.documentElement) {
     if (node.hasAttribute("data-v5-lock-wheel")) return true;
-    const style = window.getComputedStyle(node);
-    const overflowY = style.overflowY;
-    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 2) {
+    if (node.scrollHeight > node.clientHeight + 2 && isScrollableOverflow(node)) {
       if (deltaY > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 2) {
         return true;
       }
@@ -305,17 +319,27 @@ export default function V5ScrollController() {
           }, 220);
         }
 
-        const pageEls = getPageElements();
+        let pageEls = getPageElements();
+        const ensurePageEls = () => {
+          if (pageEls.length < V5_TOTAL_PAGES || !pageEls[0]?.isConnected) {
+            pageEls = getPageElements();
+          }
+          return pageEls;
+        };
         const scrollerLabel = scroller ? "#v5m-scroller" : "missing";
+        const DIVISIONS_IDX = V5_PAGES.findIndex((p) => p.id === "divisions");
+        let divTouchBound = false;
+        let syncDivTouchListener: (() => void) | undefined;
 
         const syncFromMobileScroll = (force = false) => {
-          if (!scroller || pageEls.length === 0) return;
+          const els = ensurePageEls();
+          if (!scroller || els.length === 0) return;
           const sRect = scroller.getBoundingClientRect();
           const probeY = sRect.top + (scroller.clientHeight || window.innerHeight || 1) * 0.35;
           let safeIdx = activeIndexRef.current;
           let found = false;
-          for (let i = 0; i < pageEls.length; i++) {
-            const r = pageEls[i].getBoundingClientRect();
+          for (let i = 0; i < els.length; i++) {
+            const r = els[i].getBoundingClientRect();
             if (r.top <= probeY && r.bottom > probeY) {
               safeIdx = i;
               found = true;
@@ -324,8 +348,8 @@ export default function V5ScrollController() {
           }
           if (!found) {
             let bestDist = Infinity;
-            for (let i = 0; i < pageEls.length; i++) {
-              const d = Math.abs(pageEls[i].getBoundingClientRect().top - sRect.top);
+            for (let i = 0; i < els.length; i++) {
+              const d = Math.abs(els[i].getBoundingClientRect().top - sRect.top);
               if (d < bestDist) {
                 bestDist = d;
                 safeIdx = i;
@@ -339,10 +363,11 @@ export default function V5ScrollController() {
             motionOverride,
             force,
           });
+          syncDivTouchListener?.();
         };
 
         let scrollTick = false;
-        const onMobileScroll = () => {
+        const scheduleMobileSync = () => {
           if (scrollTick) return;
           scrollTick = true;
           rafRef.current = requestAnimationFrame(() => {
@@ -351,14 +376,14 @@ export default function V5ScrollController() {
           });
         };
 
-        scroller?.addEventListener("scroll", onMobileScroll, { passive: true });
+        scroller?.addEventListener("scroll", scheduleMobileSync, { passive: true });
 
         let io: IntersectionObserver | undefined;
         if (scroller && typeof IntersectionObserver !== "undefined") {
           try {
             io = new IntersectionObserver(
               () => {
-                syncFromMobileScroll(false);
+                scheduleMobileSync();
               },
               { root: scroller, threshold: [0.15, 0.45, 0.75] }
             );
@@ -372,7 +397,7 @@ export default function V5ScrollController() {
               ? Math.max(0, Math.min(V5_TOTAL_PAGES - 1, target))
               : V5_PAGES.findIndex((p) => p.id === target);
           if (idx < 0 || !scroller) return;
-          const el = pageEls[idx];
+          const el = ensurePageEls()[idx];
           if (!el) return;
           const destTop = Math.round(
             scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top
@@ -388,6 +413,7 @@ export default function V5ScrollController() {
             motionOverride,
             force: true,
           });
+          syncDivTouchListener?.();
         };
 
         window.__v5GoTo = goToMobile;
@@ -444,15 +470,20 @@ export default function V5ScrollController() {
         };
         window.addEventListener("resize", onResizeMobile, { passive: true });
 
-        // Mobile vertical swipe inside #divisions steps sideways through the 6 divisions before snapping away
+        // Mobile vertical swipe inside #divisions steps sideways through the 6 divisions before snapping away.
+        // Crucially, attach the passive:false touchmove listener ONLY while #divisions is the active page
+        // so all other 7 pages get 100% unblocked hardware-composited scrolling!
         let divTouchStartY: number | null = null;
         let divTouchStartX: number | null = null;
         let divTouchTarget: EventTarget | null = null;
+        let divTouchCanInnerUp = false;
+        let divTouchCanInnerDown = false;
+        let divTouchCentered = false;
         let divSwipeHandled = false;
         let divCooldownUntil = 0;
 
         const isDivisionsCentered = () => {
-          const divPage = document.querySelector<HTMLElement>('[data-v5-page="divisions"]');
+          const divPage = ensurePageEls()[DIVISIONS_IDX];
           if (!divPage || !scroller) return false;
           const r = divPage.getBoundingClientRect();
           const sr = scroller.getBoundingClientRect();
@@ -462,32 +493,33 @@ export default function V5ScrollController() {
         const onDivTouchStart = (e: TouchEvent) => {
           if (e.touches.length !== 1 || !isDivisionsCentered()) {
             divTouchStartY = null;
+            divTouchCentered = false;
             return;
           }
           const t = e.touches[0];
           divTouchStartY = t.clientY;
           divTouchStartX = t.clientX;
           divTouchTarget = e.target;
+          divTouchCentered = true;
           divSwipeHandled = false;
+          const divPage = ensurePageEls()[DIVISIONS_IDX] ?? null;
+          divTouchCanInnerDown = canInnerElementScroll(divTouchTarget, 1, divPage);
+          divTouchCanInnerUp = canInnerElementScroll(divTouchTarget, -1, divPage);
         };
 
         const onDivTouchMove = (e: TouchEvent) => {
-          if (divTouchStartY === null || divTouchStartX === null || e.touches.length !== 1) return;
-          if (!isDivisionsCentered()) return;
+          if (!divTouchCentered || divTouchStartY === null || divTouchStartX === null || e.touches.length !== 1) return;
           const reg = window.__v5StepRegistry?.divisions;
           if (!reg) return;
 
           const t = e.touches[0];
           const dy = t.clientY - divTouchStartY;
           const dx = t.clientX - divTouchStartX;
-          // Ignore horizontal-dominant swipes (let carousel drag handle those)
           if (Math.abs(dx) > Math.abs(dy) * 1.1) return;
           if (Math.abs(dy) < 12) return;
 
-          // Respect inner scrollable lists (e.g. Program Kerja / Peraturan inside card)
-          const divPage = document.querySelector<HTMLElement>('[data-v5-page="divisions"]');
-          const scrollDeltaY = -dy;
-          if (canInnerElementScroll(divTouchTarget, scrollDeltaY, divPage)) return;
+          // Respect cached inner scrollable lists without running getComputedStyle during touchmove
+          if (dy < 0 ? divTouchCanInnerDown : divTouchCanInnerUp) return;
 
           const curStep = reg.getStep();
           const maxStep = reg.getMaxStep();
@@ -499,7 +531,7 @@ export default function V5ScrollController() {
           const now = performance.now();
           if (!divSwipeHandled && Math.abs(dy) >= 34 && now >= divCooldownUntil) {
             divSwipeHandled = true;
-            divCooldownUntil = now + 420;
+            divCooldownUntil = now + 380;
             reg.setStep(curStep + dir);
           }
         };
@@ -508,23 +540,41 @@ export default function V5ScrollController() {
           divTouchStartY = null;
           divTouchStartX = null;
           divTouchTarget = null;
+          divTouchCentered = false;
           divSwipeHandled = false;
         };
 
-        scroller?.addEventListener("touchstart", onDivTouchStart, { passive: true });
-        scroller?.addEventListener("touchmove", onDivTouchMove, { passive: false });
-        scroller?.addEventListener("touchend", onDivTouchEnd, { passive: true });
-        scroller?.addEventListener("touchcancel", onDivTouchEnd, { passive: true });
+        syncDivTouchListener = () => {
+          if (!scroller) return;
+          const shouldBind = activeIndexRef.current === DIVISIONS_IDX;
+          if (shouldBind && !divTouchBound) {
+            divTouchBound = true;
+            scroller.addEventListener("touchstart", onDivTouchStart, { passive: true });
+            scroller.addEventListener("touchmove", onDivTouchMove, { passive: false });
+            scroller.addEventListener("touchend", onDivTouchEnd, { passive: true });
+            scroller.addEventListener("touchcancel", onDivTouchEnd, { passive: true });
+          } else if (!shouldBind && divTouchBound) {
+            divTouchBound = false;
+            onDivTouchEnd();
+            scroller.removeEventListener("touchstart", onDivTouchStart);
+            scroller.removeEventListener("touchmove", onDivTouchMove);
+            scroller.removeEventListener("touchend", onDivTouchEnd);
+            scroller.removeEventListener("touchcancel", onDivTouchEnd);
+          }
+        };
+        syncDivTouchListener();
 
         cleanupBranch = () => {
           if (refreshTimer) clearTimeout(refreshTimer);
           if (initTimer) clearTimeout(initTimer);
           if (resizeTimer) clearTimeout(resizeTimer);
-          scroller?.removeEventListener("scroll", onMobileScroll);
-          scroller?.removeEventListener("touchstart", onDivTouchStart);
-          scroller?.removeEventListener("touchmove", onDivTouchMove);
-          scroller?.removeEventListener("touchend", onDivTouchEnd);
-          scroller?.removeEventListener("touchcancel", onDivTouchEnd);
+          scroller?.removeEventListener("scroll", scheduleMobileSync);
+          if (divTouchBound && scroller) {
+            scroller.removeEventListener("touchstart", onDivTouchStart);
+            scroller.removeEventListener("touchmove", onDivTouchMove);
+            scroller.removeEventListener("touchend", onDivTouchEnd);
+            scroller.removeEventListener("touchcancel", onDivTouchEnd);
+          }
           io?.disconnect();
           window.removeEventListener("resize", onResizeMobile);
           if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -540,17 +590,23 @@ export default function V5ScrollController() {
       root.classList.add("v5-active");
       ScrollTrigger.defaults({ scroller: undefined });
 
+      let deskPageEls = getPageElements();
+      const ensureDeskPageEls = () => {
+        if (deskPageEls.length < V5_TOTAL_PAGES || !deskPageEls[0]?.isConnected) {
+          deskPageEls = getPageElements();
+        }
+        return deskPageEls;
+      };
+
       const getPageTop = (idx: number): number => {
-        const els = getPageElements();
-        const el = els[idx];
+        const el = ensureDeskPageEls()[idx];
         if (!el) return Math.round(idx * window.innerHeight);
         // Use bounding rect relative to current scrollY (immune to offsetParent nesting & DPR drift)
         return Math.round(window.scrollY + el.getBoundingClientRect().top);
       };
 
       const verifyAndSnapExact = (idx: number) => {
-        const els = getPageElements();
-        const el = els[idx];
+        const el = ensureDeskPageEls()[idx];
         if (!el) return;
         const rectTop = el.getBoundingClientRect().top;
         if (Math.abs(rectTop) > 1) {
@@ -654,7 +710,7 @@ export default function V5ScrollController() {
           const maxStep = reg.getMaxStep();
           if (dir === 1 && curStep < maxStep) {
             reg.setStep(curStep + 1);
-            lockUntilRef.current = now + 380;
+            lockUntilRef.current = now + 260;
             emitState(curIdx, {
               isMobile: false,
               scroller: window.__lenis ? "window/Lenis" : "window",
@@ -665,7 +721,7 @@ export default function V5ScrollController() {
           }
           if (dir === -1 && curStep > 0) {
             reg.setStep(curStep - 1);
-            lockUntilRef.current = now + 380;
+            lockUntilRef.current = now + 260;
             emitState(curIdx, {
               isMobile: false,
               scroller: window.__lenis ? "window/Lenis" : "window",
@@ -691,7 +747,7 @@ export default function V5ScrollController() {
         const absX = Math.abs(e.deltaX);
         if (absY < 4 || absY <= absX * 1.15) return;
 
-        const curPageEl = getPageElements()[activeIndexRef.current] ?? null;
+        const curPageEl = ensureDeskPageEls()[activeIndexRef.current] ?? null;
         if (canInnerElementScroll(e.target, e.deltaY, curPageEl)) {
           return;
         }
@@ -741,6 +797,7 @@ export default function V5ScrollController() {
         if (Math.abs(w - lastDeskW) <= 10 && Math.abs(h - lastDeskH) <= 140) return;
         lastDeskW = w;
         lastDeskH = h;
+        deskPageEls = getPageElements();
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           ScrollTrigger.refresh();
@@ -748,10 +805,13 @@ export default function V5ScrollController() {
         }, 140);
       };
 
-      // Keep activeIndexRef synced when user scrolls through tall desktop pages or via scrollbar drag
-      const onNativeScroll = () => {
+      // rAF-throttled sync when user scrolls through tall desktop pages or via scrollbar drag
+      let deskScrollTick = false;
+      let deskScrollRaf = 0;
+      const syncFromNativeScroll = () => {
+        deskScrollTick = false;
         if (isTransitioningRef.current) return;
-        const els = getPageElements();
+        const els = ensureDeskPageEls();
         if (els.length === 0) return;
         const probeY = (window.innerHeight || 1) * 0.35;
         let activeIdx = activeIndexRef.current;
@@ -782,6 +842,12 @@ export default function V5ScrollController() {
         });
       };
 
+      const onNativeScroll = () => {
+        if (isTransitioningRef.current || deskScrollTick) return;
+        deskScrollTick = true;
+        deskScrollRaf = requestAnimationFrame(syncFromNativeScroll);
+      };
+
       const onStepUpdated = () => {
         emitState(activeIndexRef.current, {
           isMobile: false,
@@ -806,7 +872,7 @@ export default function V5ScrollController() {
         step: window.__v5StepRegistry?.[V5_PAGES[activeIndexRef.current]?.id]?.getStep() ?? 0,
         maxStep: window.__v5StepRegistry?.[V5_PAGES[activeIndexRef.current]?.id]?.getMaxStep() ?? 0,
         total: V5_TOTAL_PAGES,
-        topPx: getPageElements()[activeIndexRef.current]?.getBoundingClientRect().top ?? 0,
+        topPx: ensureDeskPageEls()[activeIndexRef.current]?.getBoundingClientRect().top ?? 0,
         isMobile: false,
         scroller: window.__lenis ? "window/Lenis" : "window",
         reducedMotion: mqReduced.matches,
@@ -814,11 +880,17 @@ export default function V5ScrollController() {
         lenisStatus: window.__lenis ? "active" : "disabled",
       });
 
-      // Sync to initial hash or snap to page 0 cleanly
+      // Sync to initial hash or snap to page 0 cleanly (without overriding user scroll if already scrolled)
       const initialHash = window.location.hash?.slice(1);
-      const initialIdx = initialHash ? V5_PAGES.findIndex((p) => p.id === initialHash) : 0;
-      setTimeout(() => {
-        goToDesktop(initialIdx >= 0 ? initialIdx : 0, { immediate: true });
+      const initialIdx = initialHash ? V5_PAGES.findIndex((p) => p.id === initialHash) : -1;
+      const initDeskTimer = setTimeout(() => {
+        if (initialIdx >= 0) {
+          goToDesktop(initialIdx, { immediate: true });
+        } else if (window.scrollY <= 4) {
+          goToDesktop(0, { immediate: true });
+        } else {
+          syncFromNativeScroll();
+        }
       }, 60);
 
       cleanupBranch = () => {
@@ -827,6 +899,8 @@ export default function V5ScrollController() {
         window.removeEventListener("resize", onResizeDesktop);
         window.removeEventListener("scroll", onNativeScroll);
         window.removeEventListener("v5:stepchange", onStepUpdated);
+        if (deskScrollRaf) cancelAnimationFrame(deskScrollRaf);
+        clearTimeout(initDeskTimer);
         if (resizeTimer) clearTimeout(resizeTimer);
         if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current);
         root.classList.remove("v5-active");

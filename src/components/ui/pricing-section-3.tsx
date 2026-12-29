@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { TimelineContent } from "@/components/ui/timeline-animation";
 import { cn } from "@/lib/utils";
 import { CheckCheck } from "lucide-react";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -17,23 +17,52 @@ export default function PricingSection4() {
   const pricingRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const [isLitePerf, setIsLitePerf] = useState(false);
 
-  const revealVariants = {
-    visible: (i: number) => ({
-      y: 0,
-      opacity: 1,
-      filter: "blur(0px)",
-      transition: {
-        delay: i * 0.2,
-        duration: 0.5,
-      },
-    }),
-    hidden: {
-      filter: "blur(10px)",
-      y: -20,
-      opacity: 0,
-    },
-  };
+  useEffect(() => {
+    const win = window as Window & { __osmisLowEnd?: boolean };
+    const lite =
+      Boolean(win.__osmisLowEnd) ||
+      document.documentElement.dataset.perf === "lite" ||
+      window.innerWidth <= 767;
+    if (lite) setIsLitePerf(true);
+  }, []);
+
+  const revealVariants = useMemo(
+    () =>
+      isLitePerf
+        ? {
+            visible: (i: number) => ({
+              y: 0,
+              opacity: 1,
+              transition: {
+                delay: i * 0.2,
+                duration: 0.5,
+              },
+            }),
+            hidden: {
+              y: -20,
+              opacity: 0,
+            },
+          }
+        : {
+            visible: (i: number) => ({
+              y: 0,
+              opacity: 1,
+              filter: "blur(0px)",
+              transition: {
+                delay: i * 0.2,
+                duration: 0.5,
+              },
+            }),
+            hidden: {
+              filter: "blur(10px)",
+              y: -20,
+              opacity: 0,
+            },
+          },
+    [isLitePerf]
+  );
 
   const missionStepRef = useRef(0);
 

@@ -44,6 +44,13 @@ export default function Navbar() {
       const isScrolledNow = y > 50;
       setScrolled((prev) => (prev === isScrolledNow ? prev : isScrolledNow));
 
+      const isV5Managed =
+        document.documentElement.classList.contains('v5-active') ||
+        document.documentElement.classList.contains('v5m-active');
+      if (isV5Managed) {
+        return;
+      }
+
       const now = performance.now();
       if (cachedOffsets.length === 0 || now - lastMeasureTime > 2000) {
         measureOffsets();
