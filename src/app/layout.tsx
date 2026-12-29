@@ -9,6 +9,7 @@ import MatraChat from '../components/MatraChat';
 import ImageProtection from '../components/ImageProtection';
 import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
 import V5ScrollController from '../components/V5ScrollController';
+import MaintenanceGate from '../components/MaintenanceGate';
 import '../styles/globals.css';
 import '../styles/v5-snap.css';
 
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
               <V5ScrollController />
               <MatraChat />
+              <MaintenanceGate />
             </SmoothScrollProvider>
           </LanguageProvider>
         </ThemeProvider>
