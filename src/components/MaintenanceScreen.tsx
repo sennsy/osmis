@@ -152,6 +152,10 @@ function MessageDisplay({
   return (
     <div className={styles.messageLayer}>
       <div className={`${styles.messageInner} ${isVisible ? styles.messageVisible : ''}`}>
+        <div className={styles.warningBadge}>
+          <span className={styles.warningDot} aria-hidden="true" />
+          Peringatan · Sedang Maintenance
+        </div>
         <div className={styles.title}>{title}</div>
         <div className={styles.code}>{code}</div>
         <div className={styles.description}>{message}</div>

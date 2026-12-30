@@ -10,8 +10,13 @@ import ImageProtection from '../components/ImageProtection';
 import { SmoothScrollProvider } from '../components/SmoothScrollProvider';
 import V5ScrollController from '../components/V5ScrollController';
 import MaintenanceGate from '../components/MaintenanceGate';
+import serverOverrides from '../data/overrides.json';
 import '../styles/globals.css';
 import '../styles/v5-snap.css';
+
+const SERVER_MAINTENANCE_ENABLED = Boolean(
+  (serverOverrides as { maintenance?: { enabled?: boolean } }).maintenance?.enabled
+);
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://osmis.web.id'),
@@ -45,8 +50,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning data-osmis-maintenance={SERVER_MAINTENANCE_ENABLED ? '1' : undefined}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(location.pathname.indexOf('/backroom')===0){document.documentElement.removeAttribute('data-osmis-maintenance');return;}if(sessionStorage.getItem('osmis_maintenance_dismissed')==='1'){document.documentElement.removeAttribute('data-osmis-maintenance');return;}var enabled=${SERVER_MAINTENANCE_ENABLED ? 'true' : 'false'};var raw=localStorage.getItem('osmis_data_overrides_v2');if(raw){var p=JSON.parse(raw);if(p&&p.maintenance&&typeof p.maintenance.enabled==='boolean'){enabled=p.maintenance.enabled;}}if(enabled){document.documentElement.setAttribute('data-osmis-maintenance','1');}else{document.documentElement.removeAttribute('data-osmis-maintenance');}}catch(e){}})();`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){

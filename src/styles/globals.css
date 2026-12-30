@@ -195,6 +195,28 @@ html {
   scroll-behavior: auto;
 }
 
+/* Instant pre-paint maintenance curtain (prevents homepage flash before React hydrates) */
+html[data-osmis-maintenance="1"],
+html[data-osmis-maintenance="1"] body {
+  background-color: #000000 !important;
+  overflow: hidden !important;
+}
+
+html[data-osmis-maintenance="1"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  z-index: 999998;
+  pointer-events: auto;
+}
+
+html[data-osmis-maintenance="1"] #v5m-scroller,
+html[data-osmis-maintenance="1"] nav {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
 /* Circular View Transition reveal for AnimatedThemeToggler */
 ::view-transition-old(root),
 ::view-transition-new(root) {
